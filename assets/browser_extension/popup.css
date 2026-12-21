@@ -1,0 +1,25 @@
+:root { --blue: #2563eb; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc; }
+* { box-sizing: border-box; }
+body { margin: 0; width: 360px; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+header { display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+.logo { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.title { font-weight: 600; }
+.subtitle, .meta, .hint, footer { color: var(--muted); font-size: 12px; }
+section { padding: 12px 14px; }
+p { margin: 0 0 10px; }
+button { font: inherit; border: 0; border-radius: 8px; background: var(--blue); color: #fff; padding: 6px 12px; cursor: pointer; }
+button.secondary { background: #fff; color: var(--blue); border: 1px solid var(--line); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+form { display: flex; gap: 8px; }
+input { flex: 1; font: inherit; font-size: 18px; letter-spacing: 6px; text-align: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; }
+ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 330px; overflow: auto; }
+li { display: flex; align-items: center; gap: 8px; padding: 7px 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; }
+li .text { flex: 1; min-width: 0; }
+li .label { font-size: 11px; color: var(--muted); }
+li .value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+li .group { font-size: 10px; color: var(--blue); }
+kbd { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 11px; }
+.error { color: #dc2626; min-height: 1em; }
+footer { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--line); background: #fff; }
+.status { margin: 0; padding: 0 14px 10px; font-size: 12px; background: #fff; }
+.status.ok { color: #15803d; } .status.bad { color: #dc2626; }

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "CSC SmartDesk Form Assistant",
+  "short_name": "SmartDesk",
+  "version": "1.0.0",
+  "description": "Fills the field you select with customer details from CSC SmartDesk on this computer. Never submits forms; never touches password, OTP or CAPTCHA fields.",
+  "minimum_chrome_version": "110",
+  "action": {
+    "default_title": "SmartDesk Form Assistant",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Open SmartDesk Form Assistant"
+    },
+    "fill-next-field": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Fill the selected field with the next SmartDesk value"
+    }
+  }
+}

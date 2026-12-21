@@ -1,0 +1,13 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # Nested freezed models (e.g. a layout's sheet settings) serialise fully.
+          explicit_to_json: true
+      drift_dev:
+        options:
+          databases:
+            app_database: lib/database/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

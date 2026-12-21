@@ -1,0 +1,77 @@
+# Builds the Windows (x64) app: a portable zip and an installer.
+# Run from the Actions tab ("Run workflow") or by pushing to main.
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.1
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Build
+        run: flutter build windows --release
+
+      # Flutter apps need the Visual C++ runtime. Ship it next to the exe
+      # (app-local), so PCs without the redistributable still start it.
+      - name: Add the Visual C++ runtime
+        shell: pwsh
+        run: |
+          $out = "build\windows\x64\runner\Release"
+          foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item "$env:WINDIR\System32\$dll" $out
+          }
+          Get-ChildItem $out
+
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          "APP_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
+          New-Item -ItemType Directory -Force build\dist | Out-Null
+          Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "build\dist\CSCSmartDesk-$v-windows-x64.zip"
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /DAppVersion=$env:APP_VERSION windows\installer\CSCSmartDesk.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item build\installer\*.exe build\dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CSCSmartDesk-windows-x64
+          path: build/dist/*
+          if-no-files-found: error
+
+  # The test suite on Windows. Kept separate so a Windows-only test problem
+  # does not block the download; its result shows how the app fares there.
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.1
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --reporter expanded

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SmartDesk Form Assistant</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">SD</div>
+    <div>
+      <div class="title">SmartDesk Form Assistant</div>
+      <div class="subtitle" id="subtitle">Connecting…</div>
+    </div>
+  </header>
+
+  <section id="offline" hidden>
+    <p>CSC SmartDesk is not reachable. Open the app and turn on <b>Browser link</b> in Auto-Fill Assistant → Browser.</p>
+    <button id="retry">Try again</button>
+  </section>
+
+  <section id="unpaired" hidden>
+    <p>Pair this browser with SmartDesk. In the app, open <b>Auto-Fill Assistant → Browser</b> and press <b>Pair a browser</b>, then enter the 6-digit code.</p>
+    <form id="pairForm">
+      <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="123456" aria-label="Pairing code" />
+      <button type="submit">Pair</button>
+    </form>
+    <p class="error" id="pairError"></p>
+  </section>
+
+  <section id="nosession" hidden>
+    <p>No form is active. In SmartDesk, choose a customer and a form template, then press <b>Start</b>.</p>
+    <button id="refresh">Refresh</button>
+  </section>
+
+  <section id="session" hidden>
+    <div class="meta"><span id="template"></span> · <span id="customer"></span></div>
+    <p class="hint">Click a field on the page, then press <b>Fill</b>. Or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> on the page to fill fields in order.</p>
+    <div id="matching" hidden><button id="fillMatching" class="secondary">Fill matching fields</button></div>
+    <ul id="fields"></ul>
+  </section>
+
+  <footer>
+    <span class="safe">Never submits forms · never fills passwords, OTPs or CAPTCHAs</span>
+    <a href="#" id="unpair" hidden>Unpair</a>
+  </footer>
+  <p class="status" id="status" role="status"></p>
+  <script src="popup.js"></script>
+</body>
+</html>
