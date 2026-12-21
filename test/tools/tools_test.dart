@@ -118,7 +118,10 @@ void main() {
   });
 
   group('file renamer and organiser', () {
-    FileEntry f(String name, {DateTime? at}) => FileEntry(path: '/x/$name', size: 1, modified: at ?? DateTime(2026));
+    // Native separators, as listFolder returns them (\\ on Windows).
+    final x = p.join(p.separator, 'x');
+    FileEntry f(String name, {DateTime? at}) =>
+        FileEntry(path: p.join(x, name), size: 1, modified: at ?? DateTime(2026));
 
     test('new names: replace, prefix, numbering, clean-up and extension case', () {
       const o = RenameOptions(
@@ -185,19 +188,24 @@ void main() {
 
     test('organise by type, month and keywords; clashes get (2)', () async {
       final files = [f('Aadhaar front.jpg', at: DateTime(2026, 3, 5)), f('pan.pdf'), f('notes.txt'), f('song.mp3')];
-      final byType = planOrganise('/x', files, OrganiseBy.type);
+      final byType = planOrganise(x, files, OrganiseBy.type);
       expect(byType.map((m) => p.basename(p.dirname(m.to))), ['Images', 'PDFs', 'Documents', 'Other files']);
-      expect(planOrganise('/x', files, OrganiseBy.type, others: false).length, 3);
-      expect(p.basename(p.dirname(planOrganise('/x', files, OrganiseBy.month).first.to)), '2026-03 March');
+      expect(planOrganise(x, files, OrganiseBy.type, others: false).length, 3);
+      expect(p.basename(p.dirname(planOrganise(x, files, OrganiseBy.month).first.to)), '2026-03 March');
       final rules = parseKeywordRules(defaultKeywordRules);
-      final byWord = planOrganise('/x', files, OrganiseBy.keyword, rules: rules, others: false);
+      final byWord = planOrganise(x, files, OrganiseBy.keyword, rules: rules, others: false);
       expect(
         {for (final m in byWord) p.basename(m.from): p.basename(p.dirname(m.to))},
         {'Aadhaar front.jpg': 'Aadhaar', 'pan.pdf': 'PAN'},
       );
       // "company.pdf" contains "pan" but not as a word start.
       expect(folderFor(f('company.pdf'), OrganiseBy.keyword, rules: rules, others: false), isNull);
-      final clash = planOrganise('/x', [f('pan.pdf')], OrganiseBy.type, taken: {'/x/pdfs/pan.pdf'});
+      final clash = planOrganise(
+        x,
+        [f('pan.pdf')],
+        OrganiseBy.type,
+        taken: {p.join(x, 'PDFs', 'pan.pdf').toLowerCase()},
+      );
       expect(p.basename(clash.single.to), 'pan (2).pdf');
     });
 
