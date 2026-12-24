@@ -12,6 +12,8 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../services/system/desktop_integration_service.dart';
 import '../../../../utils/file_utils.dart';
 import '../../../../widgets/app_messenger.dart';
+import '../../data/repositories/downloads_repository.dart';
+import '../../domain/internal_pages.dart';
 import '../../domain/models/browser_download.dart';
 import '../providers/browser_tabs_provider.dart';
 import '../providers/downloads_provider.dart';
@@ -47,16 +49,15 @@ class DownloadsButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final downloads = ref.watch(downloadsProvider);
-    final running = downloads.where((d) => d.running).toList();
+    final running = ref.watch(downloadsProvider).where((d) => d.running).toList();
     final theme = Theme.of(context);
     final fraction = running.length == 1 ? running.single.fraction : null;
 
     return MenuAnchor(
-      alignmentOffset: const Offset(-300, 4),
-      menuChildren: [_DownloadsPanel(downloads: downloads)],
+      alignmentOffset: const Offset(-340, 4),
+      menuChildren: const [_DownloadsPanel()],
       builder: (context, menu, _) => IconButton(
-        tooltip: downloads.isEmpty ? 'Downloads (none yet)' : 'Downloads',
+        tooltip: 'Downloads',
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
         icon: Stack(
           alignment: Alignment.center,
@@ -82,14 +83,14 @@ class DownloadsButton extends ConsumerWidget {
 }
 
 class _DownloadsPanel extends ConsumerWidget {
-  const _DownloadsPanel({required this.downloads});
-  final List<BrowserDownload> downloads;
+  const _DownloadsPanel();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final downloads = ref.watch(allDownloadsProvider);
     return SizedBox(
-      width: 400,
+      width: 440,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -99,19 +100,12 @@ class _DownloadsPanel extends ConsumerWidget {
             Row(
               children: [
                 Expanded(child: Text('Downloads', style: theme.textTheme.titleMedium)),
-                if (downloads.any((d) => !d.running))
-                  TextButton(
-                    onPressed: ref.read(downloadsProvider.notifier).clearFinished,
-                    child: const Text('Clear list'),
-                  ),
+                TextButton(
+                  onPressed: () => ref.read(browserTabsProvider.notifier).openInternal(InternalPage.downloads),
+                  child: const Text('Show all'),
+                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Saved in your Downloads folder. PDFs and images are also added to Smart Document Studio.',
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: AppSpacing.sm),
             if (downloads.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
@@ -120,7 +114,10 @@ class _DownloadsPanel extends ConsumerWidget {
             else
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 360),
-                child: ListView(shrinkWrap: true, children: [for (final d in downloads) _DownloadRow(download: d)]),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [for (final d in downloads.take(8)) DownloadRow(download: d)],
+                ),
               ),
           ],
         ),
@@ -129,23 +126,27 @@ class _DownloadsPanel extends ConsumerWidget {
   }
 }
 
-class _DownloadRow extends ConsumerWidget {
-  const _DownloadRow({required this.download});
+/// One download: status, progress, and what can be done with it.
+class DownloadRow extends ConsumerWidget {
+  const DownloadRow({super.key, required this.download});
   final BrowserDownload download;
 
-  String _status() {
+  String _status(MaterialLocalizations loc) {
     final d = download;
     String size(int n) => FileUtils.formatBytes(n);
+    final progress = d.total != null ? '${size(d.received)} of ${size(d.total!)}' : size(d.received);
     return switch (d.status) {
-      DownloadStatus.running => d.total != null ? '${size(d.received)} of ${size(d.total!)}' : size(d.received),
-      DownloadStatus.cancelled => 'Stopped',
+      DownloadStatus.running => progress,
+      DownloadStatus.paused => 'Paused · $progress',
+      DownloadStatus.cancelled => d.error ?? 'Stopped',
       DownloadStatus.failed => 'Failed: ${d.error ?? 'unknown error'}',
-      DownloadStatus.done => switch (d.studio) {
-        StudioResult.added => '${size(d.received)} · In Downloads and Document Studio',
-        StudioResult.duplicate => '${size(d.received)} · In Downloads (already in Document Studio)',
-        StudioResult.failed => '${size(d.received)} · In Downloads (not added to Document Studio)',
-        StudioResult.notADocument || null => '${size(d.received)} · In Downloads',
-      },
+      DownloadStatus.done =>
+        '${size(d.received)} · ${switch (d.studio) {
+          StudioResult.added => 'Saved and added to Document Studio',
+          StudioResult.duplicate => 'Saved (already in Document Studio)',
+          StudioResult.failed => 'Saved (not added to Document Studio)',
+          StudioResult.notADocument || null => 'Saved',
+        }} · ${loc.formatShortDate(d.startedAt)}',
     };
   }
 
@@ -157,6 +158,7 @@ class _DownloadRow extends ConsumerWidget {
     final controller = ref.read(downloadsProvider.notifier);
     final path = d.savedPath;
     final mac = ref.read(appPlatformProvider).isMacOS;
+    final exists = path != null && File(path).existsSync();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -165,6 +167,7 @@ class _DownloadRow extends ConsumerWidget {
           Icon(switch (d.status) {
             DownloadStatus.failed => Icons.error_outline_rounded,
             DownloadStatus.cancelled => Icons.block_rounded,
+            DownloadStatus.paused => Icons.pause_circle_outline_rounded,
             _ => FileUtils.isPdf(d.fileName) ? Icons.picture_as_pdf_outlined : Icons.insert_drive_file_outlined,
           }, color: d.status == DownloadStatus.failed ? colors.danger : theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: AppSpacing.sm),
@@ -173,26 +176,43 @@ class _DownloadRow extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(d.fileName, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
-                if (d.running) ...[const SizedBox(height: 2), LinearProgressIndicator(value: d.fraction)],
+                if (d.active) ...[const SizedBox(height: 2), LinearProgressIndicator(value: d.fraction)],
                 const SizedBox(height: 2),
                 Text(
-                  _status(),
+                  _status(MaterialLocalizations.of(context)),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: d.status == DownloadStatus.failed ? colors.danger : colors.muted,
                   ),
                 ),
+                if (d.done && !exists)
+                  Text(
+                    'The file was moved or deleted.',
+                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                  ),
               ],
             ),
           ),
-          if (d.running && controller.canCancel(d.id))
+          if (d.running && controller.canPause(d.id))
+            IconButton(
+              tooltip: 'Pause',
+              onPressed: () => controller.pause(d.id),
+              icon: const Icon(Icons.pause_rounded, size: 18),
+            ),
+          if (d.status == DownloadStatus.paused)
+            IconButton(
+              tooltip: 'Resume',
+              onPressed: () => controller.resume(d.id),
+              icon: const Icon(Icons.play_arrow_rounded, size: 18),
+            ),
+          if (d.active && controller.canCancel(d.id))
             IconButton(
               tooltip: 'Stop',
               onPressed: () => controller.cancel(d.id),
               icon: const Icon(Icons.close_rounded, size: 18),
             ),
-          if (path != null && File(path).existsSync()) ...[
+          if (exists) ...[
             IconButton(
               tooltip: 'Open',
               onPressed: () async {
@@ -217,6 +237,12 @@ class _DownloadRow extends ConsumerWidget {
               tooltip: 'Open in Smart Document Studio',
               onPressed: () => context.go('${AppSections.documentStudio.path}/${d.documentId}'),
               icon: const Icon(Icons.auto_awesome_mosaic_outlined, size: 18),
+            ),
+          if (!d.active)
+            IconButton(
+              tooltip: 'Remove from list (the file stays)',
+              onPressed: () => ref.read(downloadsRepositoryProvider).delete(d.id),
+              icon: const Icon(Icons.playlist_remove_rounded, size: 18),
             ),
         ],
       ),

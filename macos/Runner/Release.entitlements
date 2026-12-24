@@ -17,5 +17,12 @@
 	<true/>
 	<key>com.apple.security.device.usb</key>
 	<true/>
+	<!-- Smart Browser: a site may use the camera / microphone (e.g. a portal's
+	     live photo) only after the operator allows it in SmartDesk, and macOS
+	     asks once as well. -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
 </dict>
 </plist>

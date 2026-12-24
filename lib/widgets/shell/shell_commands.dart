@@ -15,6 +15,7 @@ import '../../features/settings/presentation/settings_controller.dart';
 import '../../features/smart_browser/data/repositories/browser_settings_repository.dart';
 import '../../features/smart_browser/domain/internal_pages.dart';
 import '../../features/smart_browser/presentation/providers/browser_tabs_provider.dart';
+import '../../features/smart_browser/presentation/screens/browser_settings_screen.dart';
 import '../../features/smart_browser/presentation/widgets/bookmark_bar.dart';
 import '../../features/snippets/presentation/snippet_actions.dart';
 import '../../features/tools/presentation/calculator.dart';
@@ -195,6 +196,32 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
       onInvoke: () {
         if (!inBrowser) router.go(AppSections.smartBrowser.path);
         browser().newTab(focusAddressBar: true);
+      },
+    ),
+    AppCommand(
+      id: 'browser.privateTab',
+      label: 'New private tab',
+      icon: Icons.visibility_off_outlined,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyN,
+      alt: true,
+      keywords: const ['incognito', 'private', 'inprivate', 'customer', 'temporary'],
+      onInvoke: () {
+        if (!inBrowser) router.go(AppSections.smartBrowser.path);
+        browser().newTab(private: true, focusAddressBar: true);
+      },
+    ),
+    AppCommand(
+      id: 'browser.clearData',
+      label: 'Clear browsing data…',
+      icon: Icons.cleaning_services_outlined,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.backspace,
+      shift: true,
+      keywords: const ['cookies', 'cache', 'history', 'sign out', 'privacy'],
+      onInvoke: () {
+        final ctx = dialogContext();
+        if (ctx != null) showClearBrowsingDataDialog(ctx, ref);
       },
     ),
     AppCommand(

@@ -47,6 +47,7 @@ class BrowserTab {
     this.canGoForward = false,
     this.favicon,
     this.windowId,
+    this.private = false,
   });
 
   final String id;
@@ -76,6 +77,10 @@ class BrowserTab {
   /// and its pop-up stay connected (sign-in and payment windows need that).
   /// Cleared once the web view has it.
   final int? windowId;
+
+  /// A private tab: its cookies and site data are kept apart and dropped
+  /// when it closes; it is never saved, remembered or put in history.
+  final bool private;
 
   bool get isSecure => isSecureUrl(url);
 
@@ -111,5 +116,6 @@ class BrowserTab {
     canGoForward: canGoForward ?? this.canGoForward,
     favicon: clearFavicon ? null : (favicon ?? this.favicon),
     windowId: clearWindowId ? null : windowId,
+    private: private,
   );
 }

@@ -68,7 +68,12 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc /DAppVersion=$env:APP_VERSION windows\installer\CSCSmartDesk.iss
+          # Microsoft's WebView2 Runtime bootstrapper, run by the installer only
+          # on PCs without the runtime (Smart Browser needs it).
+          New-Item -ItemType Directory -Force build\webview2 | Out-Null
+          $wv2 = (Resolve-Path build\webview2).Path + "\MicrosoftEdgeWebview2Setup.exe"
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $wv2
+          & $iscc /DAppVersion=$env:APP_VERSION /DWebView2Setup=$wv2 windows\installer\CSCSmartDesk.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item build\installer\*.exe build\dist
 

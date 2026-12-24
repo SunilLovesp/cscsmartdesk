@@ -22,6 +22,7 @@ class BrowserTabBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ids = ref.watch(browserTabsProvider.select((s) => [for (final t in s.tabs) t.id]));
     final activeId = ref.watch(browserTabsProvider.select((s) => s.activeId));
+    final temporary = ref.watch(browserTabsProvider.select((s) => s.temporarySession));
     final tabs = ref.read(browserTabsProvider.notifier);
     final mac = ref.watch(appPlatformProvider).isMacOS;
     final theme = Theme.of(context);
@@ -33,7 +34,7 @@ class BrowserTabBar extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           const addWidth = 40.0;
-          final available = constraints.maxWidth - addWidth - AppSpacing.sm;
+          final available = constraints.maxWidth - addWidth - AppSpacing.sm - (temporary ? 210 : 0);
           final width = (available / ids.length).clamp(_minTab, _maxTab);
           return Row(
             children: [
@@ -52,6 +53,17 @@ class BrowserTabBar extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (temporary)
+                Padding(
+                  padding: const EdgeInsets.only(left: AppSpacing.xs),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.visibility_off_rounded, size: 16),
+                    label: const Text('Temporary session · End'),
+                    tooltip: 'Every new tab is private. End: close them all.',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: tabs.endTemporarySession,
+                  ),
+                ),
               SizedBox(
                 width: addWidth,
                 child: IconButton(
@@ -121,7 +133,11 @@ class _TabChipState extends ConsumerState<_TabChip> {
     if (tab == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final active = widget.active;
-    final background = active
+    // Private tabs are tinted so they are never mistaken for normal ones.
+    final private = theme.colorScheme.tertiaryContainer;
+    final background = tab.private
+        ? (active ? private : private.withValues(alpha: _hover ? 0.7 : 0.45))
+        : active
         ? theme.colorScheme.surface
         : (_hover ? theme.colorScheme.surfaceContainerHighest : Colors.transparent);
 
@@ -150,6 +166,13 @@ class _TabChipState extends ConsumerState<_TabChip> {
               child: Row(
                 children: [
                   _TabIcon(tab: tab),
+                  if (tab.private) ...[
+                    const SizedBox(width: 4),
+                    Tooltip(
+                      message: 'Private tab: nothing is recorded; sign-ins end when it closes',
+                      child: Icon(Icons.visibility_off_rounded, size: 13, color: theme.colorScheme.onTertiaryContainer),
+                    ),
+                  ],
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
@@ -192,7 +215,12 @@ class _TabIcon extends StatelessWidget {
     final internal = internalPageOf(tab.url);
     if (internal != null) {
       return Icon(
-        internal == InternalPage.history ? Icons.history_rounded : Icons.bookmarks_outlined,
+        switch (internal) {
+          InternalPage.history => Icons.history_rounded,
+          InternalPage.bookmarks => Icons.bookmarks_outlined,
+          InternalPage.downloads => Icons.download_rounded,
+          InternalPage.settings => Icons.tune_rounded,
+        },
         size: 16,
         color: Theme.of(context).colorScheme.primary,
       );

@@ -39,6 +39,9 @@ class BrowserEngine {
 
 final _log = Logger('BrowserEngine');
 
+/// Set by "Clear browsing data" on Windows (see BrowserPrivacyService).
+const wipeBrowserDataOnStartKey = 'smartBrowser.wipeDataOnStart';
+
 /// Folder for the browser's cookies, cache and site data (Windows).
 /// On macOS WKWebView keeps them inside the app's sandbox container.
 Directory browserDataDir(Directory support) => Directory(p.join(support.path, 'browser', 'default'));
@@ -51,6 +54,18 @@ final browserEngineProvider = FutureProvider<BrowserEngine>((ref) async {
   final version = await WebViewEnvironment.getAvailableVersion();
   if (version == null) return const BrowserEngine(BrowserEngineStatus.runtimeMissing);
   final dir = browserDataDir(ref.watch(appDirectoriesProvider).support);
+  // "Clear browsing data" asked for site storage to go: done before WebView2
+  // opens the folder (it cannot be cleared while in use).
+  final prefs = ref.read(sharedPreferencesProvider);
+  if (prefs.getBool(wipeBrowserDataOnStartKey) ?? false) {
+    try {
+      if (await dir.exists()) await dir.delete(recursive: true);
+      _log.info('Browser data folder wiped as requested');
+    } catch (e) {
+      _log.warning('Could not wipe the browser data folder', e);
+    }
+    await prefs.remove(wipeBrowserDataOnStartKey);
+  }
   await dir.create(recursive: true);
   final env = await WebViewEnvironment.create(settings: WebViewEnvironmentSettings(userDataFolder: dir.path));
   ref.onDispose(env.dispose);

@@ -2,7 +2,9 @@ import 'dart:typed_data';
 
 import 'package:cscsmartdesk/core/providers/core_providers.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/browser_session_repository.dart';
+import 'package:cscsmartdesk/features/smart_browser/data/repositories/downloads_repository.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/history_repository.dart';
+import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_download.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -86,4 +88,16 @@ Future<ProviderContainer> browserContainer([
   await Future<void>.delayed(Duration.zero);
   await Future<void>.delayed(Duration.zero);
   return c;
+}
+
+/// Saved downloads in memory, newest first.
+class MemoryDownloads implements DownloadsStore {
+  final items = <BrowserDownload>[];
+  BrowserDownload get latest => items.first;
+  @override
+  Future<void> save(BrowserDownload d) async {
+    items
+      ..removeWhere((x) => x.id == d.id)
+      ..insert(0, d);
+  }
 }

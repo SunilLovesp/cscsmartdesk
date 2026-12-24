@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/navigation/app_sections.dart';
+import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../widgets/app_messenger.dart';
+import '../../../documents/presentation/widgets/file_drop_zone.dart';
 import '../../../license/data/license_controller.dart';
 import '../../../license/domain/entitlements.dart';
 import '../../domain/internal_pages.dart';
@@ -17,6 +20,8 @@ import '../widgets/browser_toolbar.dart';
 import '../widgets/browser_web_view.dart';
 import 'bookmarks_screen.dart';
 import 'browser_history_screen.dart';
+import 'browser_settings_screen.dart';
+import 'downloads_screen.dart';
 
 /// The Smart Browser's route. The browser itself is [SmartBrowserHost],
 /// kept in the app shell so tabs and their pages survive visits to other
@@ -92,7 +97,9 @@ class SmartBrowserView extends ConsumerWidget {
               const BrowserToolbar(),
               const BookmarkBar(),
               const _ProgressLine(),
-              Expanded(child: _Pages(environment: e.environment)),
+              Expanded(
+                child: _UploadDropHint(child: _Pages(environment: e.environment)),
+              ),
             ],
           ),
         ),
@@ -127,9 +134,32 @@ class _Pages extends ConsumerWidget {
           switch (t.page) {
             InternalPage.history => BrowserHistoryScreen(key: ValueKey(t.id)),
             InternalPage.bookmarks => BookmarksScreen(key: ValueKey(t.id)),
+            InternalPage.downloads => DownloadsScreen(key: ValueKey(t.id)),
+            InternalPage.settings => BrowserSettingsScreen(key: ValueKey(t.id)),
             null => BrowserWebView(key: ValueKey(t.id), tabId: t.id, environment: environment),
           },
       ],
+    );
+  }
+}
+
+/// Windows: files dragged onto a web page reach SmartDesk, not the page
+/// (WebView2 is drawn by Flutter here), so they cannot be handed to the
+/// site's upload area. Say how to upload instead of offering SmartDesk's
+/// own "what to do with these files". On macOS the page takes the drop.
+class _UploadDropHint extends ConsumerWidget {
+  const _UploadDropHint({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(appPlatformProvider).isWindows) return child;
+    return FileDropZone(
+      label: "To upload, use the page's Choose file / Upload button",
+      onFiles: (_) => showAppMessage(
+        "Files can't be dropped onto web pages here. Click the page's Choose file or Upload button and pick the file.",
+      ),
+      child: child,
     );
   }
 }

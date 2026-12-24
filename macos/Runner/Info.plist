@@ -32,6 +32,10 @@
 	     relaxes App Transport Security for web-view content only (the app's own
 	     connections still require HTTPS); such pages show "Not secure".
 	     Certificate checks are never disabled. -->
+	<key>NSCameraUsageDescription</key>
+	<string>A website open in Smart Browser asked to use the camera (for example a portal's live photo). SmartDesk asks you first for each site.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>A website open in Smart Browser asked to use the microphone. SmartDesk asks you first for each site.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoadsInWebContent</key>

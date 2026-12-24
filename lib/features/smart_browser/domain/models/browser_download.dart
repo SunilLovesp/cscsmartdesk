@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum DownloadStatus { running, done, failed, cancelled }
+enum DownloadStatus { running, paused, done, failed, cancelled }
 
 /// What happened in the Document Studio for a finished download.
 enum StudioResult {
@@ -58,6 +58,11 @@ class BrowserDownload {
   double? get fraction => total == null || total! <= 0 ? null : (received / total!).clamp(0.0, 1.0);
 
   bool get running => status == DownloadStatus.running;
+
+  bool get done => status == DownloadStatus.done;
+
+  /// Running or paused: not finished yet.
+  bool get active => status == DownloadStatus.running || status == DownloadStatus.paused;
 
   BrowserDownload copyWith({
     String? fileName,

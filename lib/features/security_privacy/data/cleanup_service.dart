@@ -14,6 +14,9 @@ import '../../../utils/file_utils.dart';
 import '../../autofill/presentation/fill_session_controller.dart';
 import '../../crm/domain/crm_models.dart';
 import '../../customers/data/customer_repository.dart';
+import '../../smart_browser/data/repositories/history_repository.dart';
+import '../../smart_browser/presentation/providers/browser_tabs_provider.dart';
+import '../../smart_browser/services/browser_privacy_service.dart';
 
 /// What the end-of-day cleanup can remove.
 enum CleanupItem {
@@ -25,14 +28,27 @@ enum CleanupItem {
   temporaryCustomers('Temporary customers', 'Except those with dues or open applications'),
   fillSession('Auto-fill session', 'Customer details loaded for filling forms and shared with the browser'),
   browserPairings('Browser pairings', 'Paired browsers must pair again before they can fill forms'),
-  clipboard('Clipboard', 'Whatever was last copied');
+  clipboard('Clipboard', 'Whatever was last copied'),
+  browserHistory('Smart Browser history', 'Visited pages and the download list (downloaded files stay)'),
+  browserTabs('Smart Browser tabs', 'Every open tab closes and is not brought back at the next start'),
+  browserData('Smart Browser cookies and cache', 'Signs out of portals and websites; removes their stored data');
 
   const CleanupItem(this.label, this.description);
   final String label;
   final String description;
 
   /// Selected by default: removes only temporary material.
-  static const defaults = {scans, workFiles, appTemp, orphanFiles, temporaryCustomers, fillSession, clipboard};
+  static const defaults = {
+    scans,
+    workFiles,
+    appTemp,
+    orphanFiles,
+    temporaryCustomers,
+    fillSession,
+    clipboard,
+    browserHistory,
+    browserTabs,
+  };
 }
 
 /// Which Document Studio documents go.
@@ -217,6 +233,12 @@ class CleanupService {
             count: (await PairingStore(_ref.read(secureStorageProvider)).list()).length,
           ),
           CleanupItem.clipboard => CleanupLine(item, count: 1),
+          CleanupItem.browserHistory => CleanupLine(
+            item,
+            count: (await _ref.read(historyRepositoryProvider).watch().first).length,
+          ),
+          CleanupItem.browserTabs => CleanupLine(item, count: _ref.read(browserTabsProvider).tabs.length),
+          CleanupItem.browserData => CleanupLine(item, count: 1),
           _ => _line(item, await _filesFor(item, age)),
         });
       } catch (e) {
@@ -287,6 +309,18 @@ class CleanupService {
           case CleanupItem.clipboard:
             await Clipboard.setData(const ClipboardData(text: ''));
             lines.add(CleanupLine(item, count: 1));
+          case CleanupItem.browserHistory:
+            final n = await _ref.read(historyRepositoryProvider).clear();
+            await _ref.read(browserPrivacyServiceProvider).clear({BrowserDataKind.downloads});
+            lines.add(CleanupLine(item, count: n));
+          case CleanupItem.browserTabs:
+            lines.add(CleanupLine(item, count: await _ref.read(browserTabsProvider.notifier).resetTabs()));
+          case CleanupItem.browserData:
+            final note = await _ref.read(browserPrivacyServiceProvider).clear({
+              BrowserDataKind.cookies,
+              BrowserDataKind.cache,
+            });
+            lines.add(CleanupLine(item, count: 1, note: note ?? ''));
           default:
             lines.add(await _deleteFiles(item, await _filesFor(item, age)));
         }

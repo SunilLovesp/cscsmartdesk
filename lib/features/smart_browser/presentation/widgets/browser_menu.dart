@@ -9,6 +9,7 @@ import '../../../portals/presentation/portal_editor.dart';
 import '../../data/repositories/browser_settings_repository.dart';
 import '../../domain/internal_pages.dart';
 import '../providers/browser_tabs_provider.dart';
+import '../screens/browser_settings_screen.dart';
 
 /// The page menu (⋮): add the site to the Portal Dashboard, open it in the
 /// computer's browser, copy its address.
@@ -22,6 +23,7 @@ class BrowserMenu extends ConsumerWidget {
     final portals = ref.watch(portalsProvider).value ?? const <Portal>[];
     final known = portalForUrl(portals, tab.url);
     final showBar = ref.watch(browserSettingsProvider.select((s) => s.showBookmarksBar));
+    final temporary = ref.watch(browserTabsProvider.select((s) => s.temporarySession));
 
     return MenuAnchor(
       menuChildren: [
@@ -34,6 +36,34 @@ class BrowserMenu extends ConsumerWidget {
           leadingIcon: const Icon(Icons.bookmarks_outlined),
           onPressed: () => ref.read(browserTabsProvider.notifier).openInternal(InternalPage.bookmarks),
           child: const Text('Bookmarks'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.download_rounded),
+          onPressed: () => ref.read(browserTabsProvider.notifier).openInternal(InternalPage.downloads),
+          child: const Text('Downloads'),
+        ),
+        const Divider(),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.visibility_off_outlined),
+          onPressed: () => ref.read(browserTabsProvider.notifier).newTab(private: true, focusAddressBar: true),
+          child: const Text('New private tab'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.privacy_tip_outlined),
+          onPressed: temporary
+              ? ref.read(browserTabsProvider.notifier).endTemporarySession
+              : ref.read(browserTabsProvider.notifier).startTemporarySession,
+          child: Text(temporary ? 'End temporary session' : 'Start temporary session'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.cleaning_services_outlined),
+          onPressed: () => showClearBrowsingDataDialog(context, ref),
+          child: const Text('Clear browsing data…'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.tune_rounded),
+          onPressed: () => ref.read(browserTabsProvider.notifier).openInternal(InternalPage.settings),
+          child: const Text('Browser settings'),
         ),
         MenuItemButton(
           leadingIcon: Icon(showBar ? Icons.check_box_outlined : Icons.check_box_outline_blank),

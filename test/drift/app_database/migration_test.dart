@@ -15,6 +15,7 @@ import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
+import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
@@ -286,9 +287,9 @@ void main() {
   test('migration from v6 to the latest version seeds portals and links starter services', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 6,
-      newVersion: 14,
+      newVersion: 15,
       createOld: v6.DatabaseAtV6.new,
-      createNew: v14.DatabaseAtV14.new,
+      createNew: v15.DatabaseAtV15.new,
       openTestedDatabase: (e) => AppDatabase(
         e,
         const [],
@@ -379,9 +380,9 @@ void main() {
     final blob = Uint8List.fromList([5]);
     await verifier.testWithDataIntegrity(
       oldVersion: 7,
-      newVersion: 14,
+      newVersion: 15,
       createOld: v7.DatabaseAtV7.new,
-      createNew: v14.DatabaseAtV14.new,
+      createNew: v15.DatabaseAtV15.new,
       openTestedDatabase: (e) => AppDatabase(
         e,
         const [],
@@ -720,6 +721,29 @@ void main() {
       reason: 'a folder takes its bookmarks with it',
     );
     expect((await db.select(db.browserHistory).getSingle()).title, '');
+    await db.close();
+  });
+
+  test('v14 to v15 keeps bookmarks and adds the downloads list', () async {
+    final schema = await verifier.schemaAt(14);
+    final old = v14.DatabaseAtV14(schema.newConnection());
+    await old.customStatement(
+      "INSERT INTO browser_bookmarks (id, title, url, created_at) VALUES ('b', 'Saral', 'https://saralharyana.gov.in/', 1)",
+    );
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    expect((await db.select(db.browserBookmarks).getSingle()).title, 'Saral');
+    await db
+        .into(db.browserDownloads)
+        .insert(
+          BrowserDownloadsCompanion.insert(
+            id: 'd',
+            fileName: 'a.pdf',
+            status: 'done',
+            startedAt: DateTime(2026, 12, 24),
+          ),
+        );
+    expect((await db.select(db.browserDownloads).getSingle()).sizeBytes, 0);
     await db.close();
   });
 }

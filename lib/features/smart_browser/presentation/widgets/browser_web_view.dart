@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../widgets/app_messenger.dart';
+import '../../data/repositories/site_permissions_repository.dart';
 import '../../domain/browser_url_policy.dart';
 import '../../domain/models/browser_tab.dart';
 import '../../services/download_service.dart';
@@ -17,8 +18,10 @@ import '../providers/downloads_provider.dart';
 
 final _log = Logger('SmartBrowser');
 
-/// Settings shared by every page.
-InAppWebViewSettings browserSettings() => InAppWebViewSettings(
+/// Settings for a page; [private] keeps its cookies and site data in
+/// memory, apart from other tabs, dropped when it closes.
+InAppWebViewSettings browserSettings({bool private = false}) => InAppWebViewSettings(
+  incognito: private,
   // Every navigation goes through [decideUrl].
   useShouldOverrideUrlLoading: true,
   // Files go to Downloads and the Document Studio (see onDownloadStarting).
@@ -196,12 +199,52 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
       contentLength: req.contentLength,
     );
     final downloads = ref.read(downloadsProvider.notifier);
+    final private = ref.read(browserTabProvider(_id))?.private ?? false;
     if (defaultTargetPlatform == TargetPlatform.windows) {
-      return DownloadStartResponse(handled: true, resultFilePath: await downloads.nativeDownloadPath(r));
+      return DownloadStartResponse(
+        handled: true,
+        resultFilePath: await downloads.nativeDownloadPath(r, private: private),
+      );
     }
     final page = _commands;
-    if (page != null) unawaited(downloads.downloadFromPage(r, page));
+    if (page != null) unawaited(downloads.downloadFromPage(r, page, private: private));
     return DownloadStartResponse(handled: true, action: DownloadStartResponseAction.CANCEL);
+  }
+
+  /// Camera and microphone: the remembered answer for the site, or ask.
+  /// Location and other device access are always refused.
+  Future<PermissionResponse> _onPermission(InAppWebViewController c, PermissionRequest request) async {
+    PermissionResponse answer(bool allow) => PermissionResponse(
+      resources: request.resources,
+      action: allow ? PermissionResponseAction.GRANT : PermissionResponseAction.DENY,
+    );
+    final wanted = <SitePermission>{};
+    for (final r in request.resources) {
+      if (r == PermissionResourceType.CAMERA) {
+        wanted.add(SitePermission.camera);
+      } else if (r == PermissionResourceType.MICROPHONE) {
+        wanted.add(SitePermission.microphone);
+      } else {
+        _log.info('Refused ${r.toNativeValue()} for ${request.origin.host}');
+        return answer(false);
+      }
+    }
+    if (wanted.isEmpty) return answer(false);
+    final host = request.origin.host;
+    final rules = ref.read(sitePermissionsProvider.notifier);
+    final known = [for (final p in wanted) rules.decision(host, p)];
+    if (known.contains(false)) return answer(false);
+    if (known.every((d) => d == true)) return answer(true);
+    if (!mounted) return answer(false);
+    final private = ref.read(browserTabProvider(_id))?.private ?? false;
+    final choice = await showSitePermissionDialog(context, host: host, wanted: wanted, canRemember: !private);
+    if (choice == null) return answer(false);
+    if (choice.remember) {
+      for (final p in wanted) {
+        await rules.remember(host, p, allowed: choice.allow);
+      }
+    }
+    return answer(choice.allow);
   }
 
   /// A link with target="_blank", window.open() or "Open link in new
@@ -271,7 +314,7 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
           // A pop-up takes over the engine's window; otherwise start at the tab's address.
           windowId: windowId,
           initialUrlRequest: windowId == null ? URLRequest(url: WebUri.uri(_initial.url)) : null,
-          initialSettings: browserSettings(),
+          initialSettings: browserSettings(private: _initial.private),
           onWebViewCreated: _created,
           shouldOverrideUrlLoading: _onNavigate,
           onCreateWindow: _onCreateWindow,
@@ -290,10 +333,7 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
             _refreshHistory(c);
           },
           onReceivedError: _onError,
-          // Camera, microphone and location are refused until the browser has
-          // per-site permission settings (a later phase).
-          onPermissionRequest: (_, request) async =>
-              PermissionResponse(resources: request.resources, action: PermissionResponseAction.DENY),
+          onPermissionRequest: _onPermission,
           // The page's process crashed (memory pressure): load it again.
           onWebContentProcessDidTerminate: (c) => c.reload(),
         ),
@@ -386,4 +426,48 @@ class _ErrorPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Asks whether [host] may use the camera / microphone. Null if dismissed.
+Future<({bool allow, bool remember})?> showSitePermissionDialog(
+  BuildContext context, {
+  required String host,
+  required Set<SitePermission> wanted,
+  required bool canRemember,
+}) {
+  var remember = canRemember;
+  final what = wanted.map((p) => p.label.toLowerCase()).join(' and ');
+  return showDialog<({bool allow, bool remember})>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        icon: Icon(wanted.contains(SitePermission.camera) ? Icons.videocam_outlined : Icons.mic_none_rounded),
+        title: Text('Allow $host to use your $what?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Only allow sites you trust, such as an official portal asking for a live photo.'),
+            if (canRemember)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: remember,
+                onChanged: (v) => setState(() => remember = v ?? false),
+                title: const Text('Remember for this site'),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, (allow: false, remember: remember)),
+            child: const Text('Block'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, (allow: true, remember: remember)),
+            child: const Text('Allow'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

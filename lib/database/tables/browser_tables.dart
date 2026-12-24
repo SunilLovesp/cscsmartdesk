@@ -56,3 +56,30 @@ class BrowserHistory extends Table {
   TextColumn get title => text().withDefault(const Constant(''))();
   DateTimeColumn get visitedAt => dateTime()();
 }
+
+/// Files downloaded in the Smart Browser (v15), for the downloads list.
+/// The address is stored without secrets (see historySafeUrl); deleting an
+/// entry never deletes the file.
+@DataClassName('BrowserDownloadRow')
+@TableIndex(name: 'browser_downloads_started', columns: {#startedAt})
+class BrowserDownloads extends Table {
+  TextColumn get id => text()();
+  TextColumn get fileName => text()();
+
+  /// Where it came from (empty for files the page made itself).
+  TextColumn get url => text().withDefault(const Constant(''))();
+  TextColumn get savedPath => text().nullable()();
+  IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
+
+  /// DownloadStatus.name.
+  TextColumn get status => text()();
+
+  /// StudioResult.name, when finished.
+  TextColumn get studio => text().nullable()();
+  TextColumn get documentId => text().nullable()();
+  TextColumn get error => text().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

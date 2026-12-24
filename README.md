@@ -344,6 +344,52 @@ Each feature (`dashboard`, `documents`, `scanner`, `settings`, `lock`, `security
   - Links the starter services to the new portal records, unless the operator had renamed the portal.
   - Deleting a portal unlinks its services but keeps their portal name (`ON DELETE SET NULL`).
 
+### CSC Smart Browser
+
+A built-in browser (sidebar → Smart Browser) on the system web engine: **WKWebView** on macOS, **Microsoft Edge
+WebView2** on Windows, through `flutter_inappwebview` (pinned to 6.2.0-beta.3: the first release with Swift Package
+Manager support on macOS and with downloads, favicons and certificate events on Windows).
+
+- **Browsing:** Chrome-style tabs (own history each; kept while other modules are open; restored at start unless turned
+  off), address bar (site names get `https://`, words become a Google search), back / forward / reload / stop / home,
+  HTTPS sign, favicon and title, SmartDesk error pages (offline, not found, timeout, bad certificate). Certificate
+  checks are never disabled.
+- **Safety:** `file:`, `javascript:` and other apps' links are refused; mail/phone links ask first; typed scripts are
+  only searched for. Passwords and form entries are never saved by the browser.
+- **Portals:** Portal Dashboard links, the Service Guide and Wallet open portals in a new tab; a Portals menu in the
+  toolbar; a badge in the address bar on Portal Dashboard sites (look-alike hosts don't match); "Add this site to
+  Portal Dashboard". Each portal's ⋮ menu can still open it in the default browser.
+- **Bookmarks** (schema v14): ☆ in the address bar, bookmarks bar, folders, search, edit/move, import/export in the
+  standard bookmarks file format (Chrome, Edge, Firefox, Safari).
+- **History** (schema v14): grouped by day, search, reopen, delete, clear, kept for a chosen period. Addresses are
+  stored without anything that looks like a password, OTP, token, session or ID number.
+- **Downloads** (schema v15): saved in Downloads (or "ask where to save"); PDFs and images also go into Smart Document
+  Studio. Progress, pause/resume (when SmartDesk fetches the file), open, show in Finder/Explorer, history.
+  **Save file** keeps a PDF/image the site opened in the browser (e-Aadhaar).
+  - macOS: the web view hands downloads to SmartDesk, which fetches them with the page's cookies (falling back to a
+    fetch inside the page; `blob:`/`data:` files are read from the page). Downloads made by submitting a form (POST)
+    may fail.
+  - Windows: WebView2 saves the file itself (sign-in, forms and page-made files work); it cannot be paused.
+- **Uploads:** sites' Choose file buttons open the system file dialog. Dropping files onto a page works on macOS; on
+  Windows (WebView2 is drawn by Flutter) a hint says to use the Choose file button.
+- **Privacy:** private tabs (nothing recorded; sign-ins dropped when the tab closes — macOS keeps each private tab
+  apart, Windows InPrivate tabs share one session); temporary session for serving a customer; Clear browsing data
+  (on Windows, site storage is wiped at the next start); end-of-day cleanup items for browser history, tabs and
+  cookies/cache; camera/microphone asked per site and optionally remembered; location always refused.
+- **Shortcuts** (Browser menu on macOS): ⌘/Ctrl+E address bar (⌘L stays Lock), T new tab, W close tab, ⇧T reopen,
+  ⌥←/→ previous/next tab, R reload, `.` stop, [ ] back/forward, ⇧H home, D bookmark, ⇧B bookmarks bar, Y history,
+  ⇧O bookmarks, ⌥N private tab, ⇧⌫ clear data. Windows also: F5, F6 / Alt+D, Alt+←/→, Alt+Home, Ctrl+Tab. While the
+  cursor is inside a page on Windows, WebView2's own keys work (F5, Ctrl+R, Alt+←/→, Ctrl+F) but SmartDesk's Ctrl
+  shortcuts do not (use the toolbar).
+- **Platform setup:** macOS: Info.plist `NSAllowsArbitraryLoadsInWebContent` (http-only portals; web content only),
+  camera/microphone entitlements with usage text; macOS also asks once. Copy/paste reach web pages through
+  `MainFlutterWindow.swift` (Flutter's menu bar replaces the Edit menu). Windows: WebView2 data lives in the app data
+  folder (not Program Files); the installer installs the WebView2 Runtime when missing; CI sets up NuGet for the
+  plugin's build.
+- **Tests:** unit and widget tests under `test/smart_browser/`; `integration_test/smart_browser_test.dart` drives the
+  real web view (needs internet; run with the app closed: `flutter test integration_test/smart_browser_test.dart -d
+  macos`).
+
 ### Customers & Auto-Fill
 
 - **Profiles** (`lib/features/customers/`). Name, father/spouse name, gender, date of birth, mobile, email, address, document numbers, custom fields and notes. Profiles are reusable. A profile can be marked *temporary*.

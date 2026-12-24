@@ -58,7 +58,8 @@ class BrowserTabsController extends Notifier<BrowserSession> {
     return BrowserSession(tabs: [first], activeId: first.id);
   }
 
-  static BrowserTab _newTab(Uri url, {int? windowId}) => BrowserTab(id: _uuid.v4(), url: url, windowId: windowId);
+  static BrowserTab _newTab(Uri url, {int? windowId, bool private = false}) =>
+      BrowserTab(id: _uuid.v4(), url: url, windowId: windowId, private: private);
 
   // ---------------------------------------------------------------- session
 
@@ -67,6 +68,10 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   /// tab gives way.
   Future<void> _restore() async {
     List<SavedTab> saved = const [];
+    if (!ref.read(browserSettingsProvider).restoreTabs) {
+      state = state.copyWith(restored: true);
+      return;
+    }
     try {
       saved = await ref.read(browserSessionStoreProvider).load();
     } catch (e, st) {
@@ -102,9 +107,11 @@ class BrowserTabsController extends Notifier<BrowserSession> {
     _saveTimer = Timer(const Duration(milliseconds: 600), () {
       if (!ref.mounted || !state.restored) return;
       final s = state;
+      // Private tabs are never saved; with "restore tabs" off nothing is.
+      final keep = ref.read(browserSettingsProvider).restoreTabs;
       final tabs = <SavedTab>[
         for (final t in s.tabs)
-          if (decideUrl(t.url, mainFrame: true) == UrlDecision.load && t.url.host.isNotEmpty)
+          if (keep && !t.private && decideUrl(t.url, mainFrame: true) == UrlDecision.load && t.url.host.isNotEmpty)
             (id: t.id, url: t.url.toString(), title: t.title, active: t.id == s.activeId),
       ];
       ref.read(browserSessionStoreProvider).save(tabs).catchError((Object e, StackTrace st) {
@@ -171,7 +178,7 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   void titleChanged(String id, String? title) {
     _update(id, (t) => t.copyWith(title: title ?? ''), save: true);
     final tab = state.byId(id);
-    final safe = tab == null ? null : historySafeUrl(tab.url);
+    final safe = tab == null || tab.private ? null : historySafeUrl(tab.url);
     if (safe != null && _historyOn) {
       _history((h) => h.updateTitle(safe, tab!.title));
     }
@@ -183,7 +190,7 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   /// passwords, OTPs, tokens or ID numbers from the address).
   void _recordVisit(String id) {
     final tab = state.byId(id);
-    if (tab == null || tab.error != null || !_historyOn) return;
+    if (tab == null || tab.private || tab.error != null || !_historyOn) return;
     final safe = historySafeUrl(tab.url);
     if (safe == null) return;
     _history((h) => h.record(safe, tab.title, DateTime.now()));
@@ -220,10 +227,16 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   // ------------------------------------------------------------------- tabs
 
   /// Opens a new tab in front (⌘T / Ctrl+T), at the home page unless [url].
-  String newTab({Uri? url, bool focusAddressBar = false}) {
-    final tab = _newTab(url ?? BrowserUrls.home);
+  /// It is private if asked, or during a temporary session.
+  String newTab({Uri? url, bool focusAddressBar = false, bool? private}) {
+    final tab = _newTab(url ?? BrowserUrls.home, private: private ?? state.temporarySession);
     _setTabs([...state.tabs, tab], activeId: tab.id);
-    if (focusAddressBar) WidgetsBinding.instance.addPostFrameCallback((_) => this.focusAddressBar());
+    if (focusAddressBar) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // The browser may have gone in the meantime (locked, closed).
+        if (ref.mounted) this.focusAddressBar();
+      });
+    }
     return tab.id;
   }
 
@@ -245,7 +258,9 @@ class BrowserTabsController extends Notifier<BrowserSession> {
 
   /// A pop-up from tab [fromId]: a new tab right after it, in front.
   void openPopup({required String fromId, required int windowId, Uri? url}) {
-    final tab = _newTab(url ?? Uri.parse('about:blank'), windowId: windowId);
+    // A pop-up shares its page's session, so it is private if the page is.
+    final opener = state.byId(fromId);
+    final tab = _newTab(url ?? Uri.parse('about:blank'), windowId: windowId, private: opener?.private ?? false);
     final i = state.tabs.indexWhere((t) => t.id == fromId);
     final tabs = [...state.tabs]..insert(i < 0 ? state.tabs.length : i + 1, tab);
     _setTabs(tabs, activeId: tab.id);
@@ -271,7 +286,7 @@ class BrowserTabsController extends Notifier<BrowserSession> {
     final tab = tabs[i];
     final closed = [
       ...state.closed,
-      if (decideUrl(tab.url, mainFrame: true) == UrlDecision.load && tab.url.host.isNotEmpty)
+      if (!tab.private && decideUrl(tab.url, mainFrame: true) == UrlDecision.load && tab.url.host.isNotEmpty)
         ClosedTab(url: tab.url, title: tab.title, index: i),
     ];
     final trimmed = closed.length > BrowserSession.closedLimit
@@ -279,7 +294,7 @@ class BrowserTabsController extends Notifier<BrowserSession> {
         : closed;
     final rest = [...tabs]..removeAt(i);
     if (rest.isEmpty) {
-      final fresh = _newTab(BrowserUrls.home);
+      final fresh = _newTab(BrowserUrls.home, private: state.temporarySession);
       _setTabs([fresh], activeId: fresh.id, closed: trimmed);
       return;
     }
@@ -298,10 +313,47 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   void duplicateTab(String id) {
     final tab = state.byId(id);
     if (tab == null) return;
-    final copy = _newTab(tab.url);
+    final copy = _newTab(tab.url, private: tab.private);
     final i = state.tabs.indexWhere((t) => t.id == id);
     _setTabs([...state.tabs]..insert(i + 1, copy), activeId: copy.id);
   }
+
+  /// Temporary session (serving a customer): every new tab is private until
+  /// it ends. Opens a private tab to start with.
+  void startTemporarySession() {
+    state = state.copyWith(temporarySession: true);
+    newTab(private: true, focusAddressBar: true);
+  }
+
+  /// Ends the temporary session: every private tab closes, and with it
+  /// their cookies and site data.
+  void endTemporarySession() {
+    state = state.copyWith(temporarySession: false);
+    closePrivateTabs();
+  }
+
+  /// Closes every private tab (nothing of them is kept).
+  void closePrivateTabs() {
+    for (final t in [...state.tabs]) {
+      if (t.private) closeTab(t.id);
+    }
+  }
+
+  /// Closes every tab (end of the day): one home tab is left, closed tabs
+  /// are forgotten, the saved tabs too, and a temporary session ends.
+  /// Returns how many tabs were open.
+  Future<int> resetTabs() async {
+    final n = state.tabs.length;
+    final fresh = _newTab(BrowserUrls.home);
+    final previous = state.activeId;
+    state = BrowserSession(tabs: [fresh], activeId: fresh.id, restored: true);
+    unawaited(_pages[previous]?.releaseFocus());
+    await forgetSavedTabs();
+    return n;
+  }
+
+  /// Forgets the tabs saved for the next start.
+  Future<void> forgetSavedTabs() => ref.read(browserSessionStoreProvider).save(const []);
 
   /// Opens the most recently closed tab again, where it was.
   bool reopenClosedTab() {

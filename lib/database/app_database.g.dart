@@ -12965,6 +12965,520 @@ class BrowserHistoryCompanion extends UpdateCompanion<BrowserHistoryRow> {
   }
 }
 
+class $BrowserDownloadsTable extends BrowserDownloads with TableInfo<$BrowserDownloadsTable, BrowserDownloadRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BrowserDownloadsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta('fileName');
+  @override
+  late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
+    'file_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _savedPathMeta = const VerificationMeta('savedPath');
+  @override
+  late final GeneratedColumn<String> savedPath = GeneratedColumn<String>(
+    'saved_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta('sizeBytes');
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _studioMeta = const VerificationMeta('studio');
+  @override
+  late final GeneratedColumn<String> studio = GeneratedColumn<String>(
+    'studio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta('documentId');
+  @override
+  late final GeneratedColumn<String> documentId = GeneratedColumn<String>(
+    'document_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _errorMeta = const VerificationMeta('error');
+  @override
+  late final GeneratedColumn<String> error = GeneratedColumn<String>(
+    'error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    fileName,
+    url,
+    savedPath,
+    sizeBytes,
+    status,
+    studio,
+    documentId,
+    error,
+    startedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'browser_downloads';
+  @override
+  VerificationContext validateIntegrity(Insertable<BrowserDownloadRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('file_name')) {
+      context.handle(_fileNameMeta, fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta));
+    } else if (isInserting) {
+      context.missing(_fileNameMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(_urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
+    }
+    if (data.containsKey('saved_path')) {
+      context.handle(_savedPathMeta, savedPath.isAcceptableOrUnknown(data['saved_path']!, _savedPathMeta));
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(_sizeBytesMeta, sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('studio')) {
+      context.handle(_studioMeta, studio.isAcceptableOrUnknown(data['studio']!, _studioMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(_documentIdMeta, documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta));
+    }
+    if (data.containsKey('error')) {
+      context.handle(_errorMeta, error.isAcceptableOrUnknown(data['error']!, _errorMeta));
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(_startedAtMeta, startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta));
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BrowserDownloadRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BrowserDownloadRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      fileName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_name'])!,
+      url: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}url'])!,
+      savedPath: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}saved_path']),
+      sizeBytes: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}size_bytes'])!,
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      studio: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}studio']),
+      documentId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}document_id']),
+      error: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}error']),
+      startedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}started_at'])!,
+    );
+  }
+
+  @override
+  $BrowserDownloadsTable createAlias(String alias) {
+    return $BrowserDownloadsTable(attachedDatabase, alias);
+  }
+}
+
+class BrowserDownloadRow extends DataClass implements Insertable<BrowserDownloadRow> {
+  final String id;
+  final String fileName;
+
+  /// Where it came from (empty for files the page made itself).
+  final String url;
+  final String? savedPath;
+  final int sizeBytes;
+
+  /// DownloadStatus.name.
+  final String status;
+
+  /// StudioResult.name, when finished.
+  final String? studio;
+  final String? documentId;
+  final String? error;
+  final DateTime startedAt;
+  const BrowserDownloadRow({
+    required this.id,
+    required this.fileName,
+    required this.url,
+    this.savedPath,
+    required this.sizeBytes,
+    required this.status,
+    this.studio,
+    this.documentId,
+    this.error,
+    required this.startedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['file_name'] = Variable<String>(fileName);
+    map['url'] = Variable<String>(url);
+    if (!nullToAbsent || savedPath != null) {
+      map['saved_path'] = Variable<String>(savedPath);
+    }
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || studio != null) {
+      map['studio'] = Variable<String>(studio);
+    }
+    if (!nullToAbsent || documentId != null) {
+      map['document_id'] = Variable<String>(documentId);
+    }
+    if (!nullToAbsent || error != null) {
+      map['error'] = Variable<String>(error);
+    }
+    map['started_at'] = Variable<DateTime>(startedAt);
+    return map;
+  }
+
+  BrowserDownloadsCompanion toCompanion(bool nullToAbsent) {
+    return BrowserDownloadsCompanion(
+      id: Value(id),
+      fileName: Value(fileName),
+      url: Value(url),
+      savedPath: savedPath == null && nullToAbsent ? const Value.absent() : Value(savedPath),
+      sizeBytes: Value(sizeBytes),
+      status: Value(status),
+      studio: studio == null && nullToAbsent ? const Value.absent() : Value(studio),
+      documentId: documentId == null && nullToAbsent ? const Value.absent() : Value(documentId),
+      error: error == null && nullToAbsent ? const Value.absent() : Value(error),
+      startedAt: Value(startedAt),
+    );
+  }
+
+  factory BrowserDownloadRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BrowserDownloadRow(
+      id: serializer.fromJson<String>(json['id']),
+      fileName: serializer.fromJson<String>(json['fileName']),
+      url: serializer.fromJson<String>(json['url']),
+      savedPath: serializer.fromJson<String?>(json['savedPath']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      status: serializer.fromJson<String>(json['status']),
+      studio: serializer.fromJson<String?>(json['studio']),
+      documentId: serializer.fromJson<String?>(json['documentId']),
+      error: serializer.fromJson<String?>(json['error']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'fileName': serializer.toJson<String>(fileName),
+      'url': serializer.toJson<String>(url),
+      'savedPath': serializer.toJson<String?>(savedPath),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'status': serializer.toJson<String>(status),
+      'studio': serializer.toJson<String?>(studio),
+      'documentId': serializer.toJson<String?>(documentId),
+      'error': serializer.toJson<String?>(error),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+    };
+  }
+
+  BrowserDownloadRow copyWith({
+    String? id,
+    String? fileName,
+    String? url,
+    Value<String?> savedPath = const Value.absent(),
+    int? sizeBytes,
+    String? status,
+    Value<String?> studio = const Value.absent(),
+    Value<String?> documentId = const Value.absent(),
+    Value<String?> error = const Value.absent(),
+    DateTime? startedAt,
+  }) => BrowserDownloadRow(
+    id: id ?? this.id,
+    fileName: fileName ?? this.fileName,
+    url: url ?? this.url,
+    savedPath: savedPath.present ? savedPath.value : this.savedPath,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    status: status ?? this.status,
+    studio: studio.present ? studio.value : this.studio,
+    documentId: documentId.present ? documentId.value : this.documentId,
+    error: error.present ? error.value : this.error,
+    startedAt: startedAt ?? this.startedAt,
+  );
+  BrowserDownloadRow copyWithCompanion(BrowserDownloadsCompanion data) {
+    return BrowserDownloadRow(
+      id: data.id.present ? data.id.value : this.id,
+      fileName: data.fileName.present ? data.fileName.value : this.fileName,
+      url: data.url.present ? data.url.value : this.url,
+      savedPath: data.savedPath.present ? data.savedPath.value : this.savedPath,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      status: data.status.present ? data.status.value : this.status,
+      studio: data.studio.present ? data.studio.value : this.studio,
+      documentId: data.documentId.present ? data.documentId.value : this.documentId,
+      error: data.error.present ? data.error.value : this.error,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrowserDownloadRow(')
+          ..write('id: $id, ')
+          ..write('fileName: $fileName, ')
+          ..write('url: $url, ')
+          ..write('savedPath: $savedPath, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('status: $status, ')
+          ..write('studio: $studio, ')
+          ..write('documentId: $documentId, ')
+          ..write('error: $error, ')
+          ..write('startedAt: $startedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, fileName, url, savedPath, sizeBytes, status, studio, documentId, error, startedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BrowserDownloadRow &&
+          other.id == this.id &&
+          other.fileName == this.fileName &&
+          other.url == this.url &&
+          other.savedPath == this.savedPath &&
+          other.sizeBytes == this.sizeBytes &&
+          other.status == this.status &&
+          other.studio == this.studio &&
+          other.documentId == this.documentId &&
+          other.error == this.error &&
+          other.startedAt == this.startedAt);
+}
+
+class BrowserDownloadsCompanion extends UpdateCompanion<BrowserDownloadRow> {
+  final Value<String> id;
+  final Value<String> fileName;
+  final Value<String> url;
+  final Value<String?> savedPath;
+  final Value<int> sizeBytes;
+  final Value<String> status;
+  final Value<String?> studio;
+  final Value<String?> documentId;
+  final Value<String?> error;
+  final Value<DateTime> startedAt;
+  final Value<int> rowid;
+  const BrowserDownloadsCompanion({
+    this.id = const Value.absent(),
+    this.fileName = const Value.absent(),
+    this.url = const Value.absent(),
+    this.savedPath = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.status = const Value.absent(),
+    this.studio = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.error = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BrowserDownloadsCompanion.insert({
+    required String id,
+    required String fileName,
+    this.url = const Value.absent(),
+    this.savedPath = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    required String status,
+    this.studio = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.error = const Value.absent(),
+    required DateTime startedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       fileName = Value(fileName),
+       status = Value(status),
+       startedAt = Value(startedAt);
+  static Insertable<BrowserDownloadRow> custom({
+    Expression<String>? id,
+    Expression<String>? fileName,
+    Expression<String>? url,
+    Expression<String>? savedPath,
+    Expression<int>? sizeBytes,
+    Expression<String>? status,
+    Expression<String>? studio,
+    Expression<String>? documentId,
+    Expression<String>? error,
+    Expression<DateTime>? startedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (fileName != null) 'file_name': fileName,
+      if (url != null) 'url': url,
+      if (savedPath != null) 'saved_path': savedPath,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (status != null) 'status': status,
+      if (studio != null) 'studio': studio,
+      if (documentId != null) 'document_id': documentId,
+      if (error != null) 'error': error,
+      if (startedAt != null) 'started_at': startedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BrowserDownloadsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? fileName,
+    Value<String>? url,
+    Value<String?>? savedPath,
+    Value<int>? sizeBytes,
+    Value<String>? status,
+    Value<String?>? studio,
+    Value<String?>? documentId,
+    Value<String?>? error,
+    Value<DateTime>? startedAt,
+    Value<int>? rowid,
+  }) {
+    return BrowserDownloadsCompanion(
+      id: id ?? this.id,
+      fileName: fileName ?? this.fileName,
+      url: url ?? this.url,
+      savedPath: savedPath ?? this.savedPath,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      status: status ?? this.status,
+      studio: studio ?? this.studio,
+      documentId: documentId ?? this.documentId,
+      error: error ?? this.error,
+      startedAt: startedAt ?? this.startedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (fileName.present) {
+      map['file_name'] = Variable<String>(fileName.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (savedPath.present) {
+      map['saved_path'] = Variable<String>(savedPath.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (studio.present) {
+      map['studio'] = Variable<String>(studio.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<String>(documentId.value);
+    }
+    if (error.present) {
+      map['error'] = Variable<String>(error.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrowserDownloadsCompanion(')
+          ..write('id: $id, ')
+          ..write('fileName: $fileName, ')
+          ..write('url: $url, ')
+          ..write('savedPath: $savedPath, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('status: $status, ')
+          ..write('studio: $studio, ')
+          ..write('documentId: $documentId, ')
+          ..write('error: $error, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12997,6 +13511,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BrowserSessionTabsTable browserSessionTabs = $BrowserSessionTabsTable(this);
   late final $BrowserBookmarksTable browserBookmarks = $BrowserBookmarksTable(this);
   late final $BrowserHistoryTable browserHistory = $BrowserHistoryTable(this);
+  late final $BrowserDownloadsTable browserDownloads = $BrowserDownloadsTable(this);
   late final Index documentsCustomer = Index(
     'documents_customer',
     'CREATE INDEX documents_customer ON documents (customer_id)',
@@ -13077,6 +13592,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'browser_history_url',
     'CREATE INDEX browser_history_url ON browser_history (url)',
   );
+  late final Index browserDownloadsStarted = Index(
+    'browser_downloads_started',
+    'CREATE INDEX browser_downloads_started ON browser_downloads (started_at)',
+  );
   late final DocumentsDao documentsDao = DocumentsDao(this as AppDatabase);
   late final ImagePresetsDao imagePresetsDao = ImagePresetsDao(this as AppDatabase);
   @override
@@ -13112,6 +13631,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     browserSessionTabs,
     browserBookmarks,
     browserHistory,
+    browserDownloads,
     documentsCustomer,
     documentsHash,
     documentsExpires,
@@ -13135,6 +13655,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     documentVersionsDocument,
     browserHistoryVisited,
     browserHistoryUrl,
+    browserDownloadsStarted,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -22677,6 +23198,239 @@ typedef $$BrowserHistoryTableProcessedTableManager =
       BrowserHistoryRow,
       PrefetchHooks Function()
     >;
+typedef $$BrowserDownloadsTableCreateCompanionBuilder = BrowserDownloadsCompanion Function({
+  required String id,
+  required String fileName,
+  Value<String> url,
+  Value<String?> savedPath,
+  Value<int> sizeBytes,
+  required String status,
+  Value<String?> studio,
+  Value<String?> documentId,
+  Value<String?> error,
+  required DateTime startedAt,
+  Value<int> rowid,
+});
+typedef $$BrowserDownloadsTableUpdateCompanionBuilder = BrowserDownloadsCompanion Function({
+  Value<String> id,
+  Value<String> fileName,
+  Value<String> url,
+  Value<String?> savedPath,
+  Value<int> sizeBytes,
+  Value<String> status,
+  Value<String?> studio,
+  Value<String?> documentId,
+  Value<String?> error,
+  Value<DateTime> startedAt,
+  Value<int> rowid,
+});
+
+class $$BrowserDownloadsTableFilterComposer extends Composer<_$AppDatabase, $BrowserDownloadsTable> {
+  $$BrowserDownloadsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get url => $composableBuilder(column: $table.url, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get savedPath =>
+      $composableBuilder(column: $table.savedPath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get studio =>
+      $composableBuilder(column: $table.studio, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get documentId =>
+      $composableBuilder(column: $table.documentId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get error =>
+      $composableBuilder(column: $table.error, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$BrowserDownloadsTableOrderingComposer extends Composer<_$AppDatabase, $BrowserDownloadsTable> {
+  $$BrowserDownloadsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get savedPath =>
+      $composableBuilder(column: $table.savedPath, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get studio =>
+      $composableBuilder(column: $table.studio, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get documentId =>
+      $composableBuilder(column: $table.documentId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get error =>
+      $composableBuilder(column: $table.error, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BrowserDownloadsTableAnnotationComposer extends Composer<_$AppDatabase, $BrowserDownloadsTable> {
+  $$BrowserDownloadsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get fileName => $composableBuilder(column: $table.fileName, builder: (column) => column);
+
+  GeneratedColumn<String> get url => $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<String> get savedPath => $composableBuilder(column: $table.savedPath, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes => $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get studio => $composableBuilder(column: $table.studio, builder: (column) => column);
+
+  GeneratedColumn<String> get documentId => $composableBuilder(column: $table.documentId, builder: (column) => column);
+
+  GeneratedColumn<String> get error => $composableBuilder(column: $table.error, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt => $composableBuilder(column: $table.startedAt, builder: (column) => column);
+}
+
+class $$BrowserDownloadsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BrowserDownloadsTable,
+          BrowserDownloadRow,
+          $$BrowserDownloadsTableFilterComposer,
+          $$BrowserDownloadsTableOrderingComposer,
+          $$BrowserDownloadsTableAnnotationComposer,
+          $$BrowserDownloadsTableCreateCompanionBuilder,
+          $$BrowserDownloadsTableUpdateCompanionBuilder,
+          (BrowserDownloadRow, BaseReferences<_$AppDatabase, $BrowserDownloadsTable, BrowserDownloadRow>),
+          BrowserDownloadRow,
+          PrefetchHooks Function()
+        > {
+  $$BrowserDownloadsTableTableManager(_$AppDatabase db, $BrowserDownloadsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$BrowserDownloadsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BrowserDownloadsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BrowserDownloadsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> fileName = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<String?> savedPath = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> studio = const Value.absent(),
+                Value<String?> documentId = const Value.absent(),
+                Value<String?> error = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BrowserDownloadsCompanion(
+                id: id,
+                fileName: fileName,
+                url: url,
+                savedPath: savedPath,
+                sizeBytes: sizeBytes,
+                status: status,
+                studio: studio,
+                documentId: documentId,
+                error: error,
+                startedAt: startedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String fileName,
+                Value<String> url = const Value.absent(),
+                Value<String?> savedPath = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                required String status,
+                Value<String?> studio = const Value.absent(),
+                Value<String?> documentId = const Value.absent(),
+                Value<String?> error = const Value.absent(),
+                required DateTime startedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BrowserDownloadsCompanion.insert(
+                id: id,
+                fileName: fileName,
+                url: url,
+                savedPath: savedPath,
+                sizeBytes: sizeBytes,
+                status: status,
+                studio: studio,
+                documentId: documentId,
+                error: error,
+                startedAt: startedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BrowserDownloadsTable, BrowserDownloadRow>(table),
+                  BaseReferences<_$AppDatabase, $BrowserDownloadsTable, BrowserDownloadRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BrowserDownloadsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BrowserDownloadsTable,
+      BrowserDownloadRow,
+      $$BrowserDownloadsTableFilterComposer,
+      $$BrowserDownloadsTableOrderingComposer,
+      $$BrowserDownloadsTableAnnotationComposer,
+      $$BrowserDownloadsTableCreateCompanionBuilder,
+      $$BrowserDownloadsTableUpdateCompanionBuilder,
+      (BrowserDownloadRow, BaseReferences<_$AppDatabase, $BrowserDownloadsTable, BrowserDownloadRow>),
+      BrowserDownloadRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -22718,4 +23472,6 @@ class $AppDatabaseManager {
   $$BrowserBookmarksTableTableManager get browserBookmarks =>
       $$BrowserBookmarksTableTableManager(_db, _db.browserBookmarks);
   $$BrowserHistoryTableTableManager get browserHistory => $$BrowserHistoryTableTableManager(_db, _db.browserHistory);
+  $$BrowserDownloadsTableTableManager get browserDownloads =>
+      $$BrowserDownloadsTableTableManager(_db, _db.browserDownloads);
 }

@@ -4,7 +4,9 @@ library;
 
 enum InternalPage {
   history('History'),
-  bookmarks('Bookmarks');
+  bookmarks('Bookmarks'),
+  downloads('Downloads'),
+  settings('Browser settings');
 
   const InternalPage(this.label);
   final String label;

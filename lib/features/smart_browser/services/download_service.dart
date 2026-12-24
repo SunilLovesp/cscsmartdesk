@@ -11,9 +11,11 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/providers/core_providers.dart';
 import '../domain/download_names.dart';
 
-/// Lets a running download be stopped.
+/// Lets a running download be stopped, or paused (the part already
+/// downloaded is kept so it can continue).
 class DownloadCancel {
   var _cancelled = false;
+  var _keepPart = false;
   HttpClientRequest? _request;
   bool get cancelled => _cancelled;
 
@@ -21,19 +23,32 @@ class DownloadCancel {
     _cancelled = true;
     _request?.abort();
   }
+
+  void pause() {
+    _keepPart = true;
+    cancel();
+  }
 }
 
 class DownloadCancelled implements Exception {
-  const DownloadCancelled();
+  const DownloadCancelled({this.paused = false});
+
+  /// Stopped by a pause: the part file was kept.
+  final bool paused;
 }
 
 /// Saving downloads to the computer's Downloads folder.
 class DownloadService {
-  DownloadService({required this.fallbackDir, Future<Directory?> Function()? downloadsDir})
-    : _downloadsDir = downloadsDir ?? getDownloadsDirectory;
+  DownloadService({required this.fallbackDir, Directory? stagingDir, Future<Directory?> Function()? downloadsDir})
+    : stagingDir = stagingDir ?? Directory(p.join(fallbackDir.path, '.staging')),
+      _downloadsDir = downloadsDir ?? getDownloadsDirectory;
 
   /// Used when the system has no Downloads folder.
   final Directory fallbackDir;
+
+  /// Private holding folder for downloads that are saved where the operator
+  /// chooses once they are complete.
+  final Directory stagingDir;
   final Future<Directory?> Function() _downloadsDir;
 
   /// The Downloads folder (on macOS SmartDesk may use it: the
@@ -61,33 +76,48 @@ class DownloadService {
     return File(p.join(dir.path, unique));
   }
 
+  /// A new file in the holding folder (for "ask where to save").
+  Future<File> staging(String name) async {
+    final dir = Directory(p.join(stagingDir.path, '${DateTime.now().microsecondsSinceEpoch}'));
+    await dir.create(recursive: true);
+    return File(p.join(dir.path, name));
+  }
+
   /// Downloads [url] into [out] with the page's [headers] (cookies, so a
   /// signed-in portal's files come too). Written to `out.part` first and
-  /// renamed when complete, so a half file never looks finished.
+  /// renamed when complete, so a half file never looks finished. With
+  /// [resume], continues a paused `out.part` if the site allows (HTTP
+  /// Range); otherwise starts again.
   Future<void> fetch(
     Uri url,
     File out, {
     Map<String, String> headers = const {},
     void Function(int received, int? total)? onProgress,
     DownloadCancel? cancel,
+    bool resume = false,
   }) async {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
     final part = File('${out.path}.part');
+    final already = resume && part.existsSync() ? part.lengthSync() : 0;
     IOSink? sink;
     try {
       final request = await client.getUrl(url);
       cancel?._request = request;
       headers.forEach(request.headers.set);
+      if (already > 0) request.headers.set(HttpHeaders.rangeHeader, 'bytes=$already-');
       final response = await request.close();
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw AppException('The site answered ${response.statusCode}');
       }
-      final total = response.contentLength >= 0 ? response.contentLength : null;
-      sink = part.openWrite();
-      var received = 0;
+      // 206: the site sends the rest; 200: it starts again from the beginning.
+      final continuing = already > 0 && response.statusCode == HttpStatus.partialContent;
+      final rest = response.contentLength >= 0 ? response.contentLength : null;
+      final total = rest == null ? null : (continuing ? already + rest : rest);
+      sink = part.openWrite(mode: continuing ? FileMode.append : FileMode.write);
+      var received = continuing ? already : 0;
       var lastReport = DateTime.fromMillisecondsSinceEpoch(0);
       await for (final chunk in response) {
-        if (cancel?.cancelled ?? false) throw const DownloadCancelled();
+        if (cancel?.cancelled ?? false) throw DownloadCancelled(paused: cancel!._keepPart);
         sink.add(chunk);
         received += chunk.length;
         final now = DateTime.now();
@@ -103,8 +133,9 @@ class DownloadService {
       await part.rename(out.path);
     } catch (e) {
       await sink?.close();
-      if (await part.exists()) await part.delete();
-      if (cancel?.cancelled ?? false) throw const DownloadCancelled();
+      final paused = cancel?._keepPart ?? false;
+      if (!paused && await part.exists()) await part.delete();
+      if (cancel?.cancelled ?? false) throw DownloadCancelled(paused: paused);
       rethrow;
     } finally {
       client.close(force: true);
@@ -161,5 +192,8 @@ Uint8List bytesOfDataUrl(Uri url) => UriData.fromUri(url).contentAsBytes();
 }
 
 final downloadServiceProvider = Provider<DownloadService>(
-  (ref) => DownloadService(fallbackDir: Directory(p.join(ref.watch(appDirectoriesProvider).support.path, 'Downloads'))),
+  (ref) => DownloadService(
+    fallbackDir: Directory(p.join(ref.watch(appDirectoriesProvider).support.path, 'Downloads')),
+    stagingDir: Directory(p.join(ref.watch(appDirectoriesProvider).support.path, 'download_staging')),
+  ),
 );

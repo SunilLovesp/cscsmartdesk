@@ -9,21 +9,46 @@ import '../../domain/models/browser_history.dart';
 /// Smart Browser preferences.
 @immutable
 class BrowserSettings {
-  const BrowserSettings({this.historyRetention = HistoryRetention.threeMonths, this.showBookmarksBar = true});
+  const BrowserSettings({
+    this.historyRetention = HistoryRetention.threeMonths,
+    this.showBookmarksBar = true,
+    this.askWhereToSave = false,
+    this.restoreTabs = true,
+  });
 
   final HistoryRetention historyRetention;
   final bool showBookmarksBar;
 
-  BrowserSettings copyWith({HistoryRetention? historyRetention, bool? showBookmarksBar}) => BrowserSettings(
+  /// Ask for a place and name for each download (otherwise: Downloads).
+  final bool askWhereToSave;
+
+  /// Bring back the tabs from last time when SmartDesk starts.
+  final bool restoreTabs;
+
+  BrowserSettings copyWith({
+    HistoryRetention? historyRetention,
+    bool? showBookmarksBar,
+    bool? askWhereToSave,
+    bool? restoreTabs,
+  }) => BrowserSettings(
     historyRetention: historyRetention ?? this.historyRetention,
     showBookmarksBar: showBookmarksBar ?? this.showBookmarksBar,
+    askWhereToSave: askWhereToSave ?? this.askWhereToSave,
+    restoreTabs: restoreTabs ?? this.restoreTabs,
   );
 
-  Map<String, Object?> toJson() => {'historyRetention': historyRetention.name, 'showBookmarksBar': showBookmarksBar};
+  Map<String, Object?> toJson() => {
+    'historyRetention': historyRetention.name,
+    'showBookmarksBar': showBookmarksBar,
+    'askWhereToSave': askWhereToSave,
+    'restoreTabs': restoreTabs,
+  };
 
   static BrowserSettings fromJson(Map<String, Object?> j) => BrowserSettings(
     historyRetention: HistoryRetention.parse(j['historyRetention'] as String?),
     showBookmarksBar: j['showBookmarksBar'] as bool? ?? true,
+    askWhereToSave: j['askWhereToSave'] as bool? ?? false,
+    restoreTabs: j['restoreTabs'] as bool? ?? true,
   );
 }
 
@@ -50,6 +75,10 @@ class BrowserSettingsController extends Notifier<BrowserSettings> {
   Future<void> setHistoryRetention(HistoryRetention r) => _save(state.copyWith(historyRetention: r));
 
   Future<void> toggleBookmarksBar() => _save(state.copyWith(showBookmarksBar: !state.showBookmarksBar));
+
+  Future<void> setAskWhereToSave(bool value) => _save(state.copyWith(askWhereToSave: value));
+
+  Future<void> setRestoreTabs(bool value) => _save(state.copyWith(restoreTabs: value));
 }
 
 final browserSettingsProvider = NotifierProvider<BrowserSettingsController, BrowserSettings>(
