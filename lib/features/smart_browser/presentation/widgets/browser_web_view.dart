@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -19,13 +20,17 @@ import '../providers/downloads_provider.dart';
 
 final _log = Logger('SmartBrowser');
 
+/// What Safari 18 on macOS sends (Apple keeps the macOS version at 10_15_7).
+const safariUserAgent =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15';
+
 /// Settings for a page; [private] keeps its cookies and site data in
 /// memory, apart from other tabs, dropped when it closes.
 InAppWebViewSettings browserSettings({bool private = false}) => InAppWebViewSettings(
   incognito: private,
-  // macOS: identify as Safari (WKWebView's own name lacks the Safari part,
-  // and sites such as WhatsApp Web then refuse it as unsupported).
-  applicationNameForUserAgent: defaultTargetPlatform == TargetPlatform.macOS ? 'Version/18.2 Safari/605.1.15' : null,
+  // macOS: identify as Safari. WKWebView's own name lacks the Safari part,
+  // and sites such as WhatsApp Web then refuse it ("works with Safari 15+").
+  userAgent: defaultTargetPlatform == TargetPlatform.macOS ? safariUserAgent : null,
   // Every navigation goes through [decideUrl].
   useShouldOverrideUrlLoading: true,
   // Files go to Downloads and the Document Studio (see onDownloadStarting).
@@ -76,6 +81,65 @@ class _WebPageCommands implements PageCommands {
   @override
   Future<void> printPage() async {
     await _web.printCurrentPage();
+  }
+
+  @override
+  Future<Object?> evaluate(String js) => _web.evaluateJavascript(source: js);
+
+  /// Builds the files in the page; then drops them on WhatsApp's open chat
+  /// (its own drop handling shows the send preview), or puts them in the
+  /// page's upload field (the focused one, else the only one) and fires the
+  /// events a real choice fires.
+  static const _attachJs = r'''
+const dt = new DataTransfer();
+for (const f of files) {
+  const bin = atob(f.data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  dt.items.add(new File([bytes], f.name, {type: f.type}));
+}
+if (whatsapp) {
+  const main = document.querySelector('#main');
+  if (!main) return 'no-chat';
+  for (const type of ['dragenter', 'dragover', 'drop']) {
+    main.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, composed: true, dataTransfer: dt}));
+  }
+  return 'dropped';
+}
+const shown = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+const inputs = [...document.querySelectorAll('input[type=file]')].filter((i) => !i.disabled);
+let input = document.activeElement && document.activeElement.type === 'file' ? document.activeElement : null;
+if (!input) {
+  const visible = inputs.filter(shown);
+  input = visible.length === 1 ? visible[0] : (inputs.length === 1 ? inputs[0] : null);
+}
+if (!input) return inputs.length ? 'many-inputs' : 'no-input';
+if (!input.multiple && dt.files.length > 1) return 'single-only';
+input.files = dt.files;
+input.dispatchEvent(new Event('input', {bubbles: true}));
+input.dispatchEvent(new Event('change', {bubbles: true}));
+return 'set:' + dt.files.length;
+''';
+
+  @override
+  Future<String?> attachFiles(List<AttachedFile> files, {required bool whatsapp}) async {
+    try {
+      final result = await _web.callAsyncJavaScript(
+        functionBody: _attachJs,
+        arguments: {
+          'whatsapp': whatsapp,
+          'files': [
+            for (final f in files) {'name': f.name, 'type': f.mimeType, 'data': base64.encode(f.bytes)},
+          ],
+        },
+      );
+      if (result?.error != null) _log.info('Attach failed in page: ${result!.error}');
+      final value = result?.value;
+      return value is String ? value : null;
+    } catch (e) {
+      _log.info('Attach failed: $e');
+      return null;
+    }
   }
 
   @override

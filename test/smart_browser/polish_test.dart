@@ -1,6 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cscsmartdesk/core/providers/core_providers.dart';
 import 'package:cscsmartdesk/core/theme/app_theme.dart';
 import 'package:cscsmartdesk/database/app_database.dart';
+import 'package:cscsmartdesk/features/documents/data/drift_documents_repository.dart';
+import 'package:cscsmartdesk/features/documents/domain/document_item.dart';
 import 'package:cscsmartdesk/features/portals/data/portal_repository.dart';
 import 'package:cscsmartdesk/features/portals/data/portal_seeds.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/browser_session_repository.dart';
@@ -10,19 +15,25 @@ import 'package:cscsmartdesk/features/smart_browser/domain/browser_url_policy.da
 import 'package:cscsmartdesk/features/smart_browser/domain/internal_pages.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/screens/start_page_screen.dart';
+import 'package:cscsmartdesk/features/smart_browser/presentation/widgets/studio_attach.dart';
+import 'package:cscsmartdesk/services/files/file_service.dart';
+import 'package:cscsmartdesk/widgets/app_messenger.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../crm/crm_ui_test.dart' show write;
+import '../helpers/fakes.dart';
 import '../id_cards/id_cards_flow_test.dart' show until;
 import 'browser_test_helpers.dart';
 
 Uri u(String s) => Uri.parse(s);
 
 void main() {
+  attachFromStudioTests();
   group('tabs', () {
     test('dragging moves a tab where it was dropped', () async {
       final c = await browserContainer();
@@ -161,6 +172,67 @@ void main() {
     await t.testTextInput.receiveAction(TextInputAction.go);
     await t.pump();
     expect(c.read(browserProvider).url.toString(), 'https://www.google.com/search?q=pm+kisan+status');
+
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
+    c.dispose();
+    await t.pump(const Duration(seconds: 1));
+    await t.runAsync(db.close);
+  });
+}
+
+void attachFromStudioTests() {
+  testWidgets('attach from Document Studio: chosen PDFs reach the page as files', (t) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    final dirs = (await t.runAsync(tempAppDirectories))!;
+    final repo = DriftDocumentsRepository(db.documentsDao, FileService(dirs));
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await t.runAsync(SharedPreferences.getInstance);
+    final c = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        appDirectoriesProvider.overrideWithValue(dirs),
+        documentsRepositoryProvider.overrideWithValue(repo),
+        sharedPreferencesProvider.overrideWithValue(prefs!),
+        browserSessionStoreProvider.overrideWithValue(MemorySessionStore()),
+        historyStoreProvider.overrideWithValue(MemoryHistory()),
+      ],
+    );
+    final pdf = File(p.join(dirs.support.path, 'Ramesh Aadhaar.pdf'));
+    await t.runAsync(() => pdf.writeAsBytes(utf8.encode('%PDF-1.4 ramesh')));
+    await write(t, () => repo.importFile(pdf.path, DocumentSource.picker));
+    final page = FakePage();
+    final tabs = c.read(browserTabsProvider.notifier);
+    final id = tabs.newTab(url: u('https://portal.example.gov.in/upload'));
+    tabs.attach(id, page);
+
+    await t.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          scaffoldMessengerKey: scaffoldMessengerKey,
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) =>
+                  TextButton(onPressed: () => attachFromStudio(context, ref), child: const Text('attach')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('attach'));
+    await until(t, () => find.text('Ramesh Aadhaar.pdf').evaluate().isNotEmpty);
+    expect(find.text('Upload from Document Studio'), findsOneWidget);
+    await t.tap(find.text('Ramesh Aadhaar.pdf'));
+    await t.pump();
+    await t.tap(find.text('Attach 1'));
+    await until(t, () => page.attached.isNotEmpty);
+    expect(page.calls.last, 'attach');
+    expect(page.attached.single.name, 'Ramesh Aadhaar.pdf');
+    expect(utf8.decode(page.attached.single.bytes), '%PDF-1.4 ramesh');
+    expect(page.attached.single.mimeType, 'application/pdf');
+    await until(t, () => find.textContaining('put in the upload field').evaluate().isNotEmpty);
 
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 1));

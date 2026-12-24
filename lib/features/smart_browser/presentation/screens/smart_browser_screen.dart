@@ -21,6 +21,7 @@ import '../widgets/browser_tab_bar.dart';
 import '../widgets/browser_toolbar.dart';
 import '../widgets/browser_web_view.dart';
 import '../widgets/find_bar.dart';
+import '../widgets/studio_attach.dart';
 import 'bookmarks_screen.dart';
 import 'browser_history_screen.dart';
 import 'browser_settings_screen.dart';
@@ -179,12 +180,20 @@ class _WhatsAppHeader extends ConsumerWidget {
             Badge(label: Text('$unread'), backgroundColor: const Color(0xFF25D366)),
           ],
           const Spacer(),
+          TextButton.icon(
+            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+            onPressed: () => attachFromStudio(context, ref),
+            icon: const Icon(Icons.attach_file_rounded, size: 18),
+            label: const Text('Attach from Document Studio'),
+          ),
           IconButton(
             tooltip: 'Reload WhatsApp',
+            visualDensity: VisualDensity.compact,
             onPressed: ref.read(browserTabsProvider.notifier).reload,
             icon: const Icon(Icons.refresh_rounded, size: 20),
           ),
           TextButton.icon(
+            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             onPressed: () => GoRouter.of(context).go(AppSections.smartBrowser.path),
             icon: const Icon(Icons.tab_outlined, size: 18),
             label: const Text('Show browser tabs'),

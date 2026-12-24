@@ -19,6 +19,7 @@ import '../../features/smart_browser/presentation/providers/browser_tabs_provide
 import '../../features/smart_browser/presentation/screens/browser_settings_screen.dart';
 import '../../features/smart_browser/presentation/widgets/bookmark_bar.dart';
 import '../../features/smart_browser/presentation/widgets/find_bar.dart';
+import '../../features/smart_browser/presentation/widgets/studio_attach.dart';
 import '../../features/snippets/presentation/snippet_actions.dart';
 import '../../features/tools/presentation/calculator.dart';
 import '../../security/app_lock_controller.dart';
@@ -313,6 +314,18 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
       onInvoke: () {
         if (!inBrowser) router.go(AppSections.smartBrowser.path);
         browser().openInternal(InternalPage.bookmarks);
+      },
+    ),
+    AppCommand(
+      id: 'browser.attach',
+      label: 'Attach from Document Studio',
+      icon: Icons.attach_file_rounded,
+      group: CommandGroup.browser,
+      enabled: inBrowser,
+      keywords: const ['upload', 'whatsapp', 'send', 'pdf', 'document', 'attach'],
+      onInvoke: () {
+        final ctx = dialogContext();
+        if (ctx != null) attachFromStudio(ctx, ref);
       },
     ),
     AppCommand(

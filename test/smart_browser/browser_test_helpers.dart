@@ -74,6 +74,19 @@ class FakePage implements PageCommands {
 
   @override
   Future<void> printPage() async => calls.add('print');
+
+  /// What attachFiles returns.
+  String? attachResult = 'set:1';
+  final attached = <AttachedFile>[];
+  @override
+  Future<String?> attachFiles(List<AttachedFile> files, {required bool whatsapp}) async {
+    calls.add(whatsapp ? 'attach to whatsapp' : 'attach');
+    attached.addAll(files);
+    return attachResult;
+  }
+
+  @override
+  Future<Object?> evaluate(String js) async => null;
 }
 
 /// Visits in memory.

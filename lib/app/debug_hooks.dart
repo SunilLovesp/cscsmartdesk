@@ -26,6 +26,22 @@ void registerDebugHooks(Ref ref, GoRouter router) {
     if (path != null) router.go(path);
     return developer.ServiceExtensionResponse.result(jsonEncode({'ok': true}));
   });
+  // Runs JavaScript in the tab in front and returns the value.
+  developer.registerExtension('ext.smartdesk.eval', (method, params) async {
+    final tabs = ref.read(browserTabsProvider.notifier);
+    final page = tabs.pageFor(ref.read(browserProvider).id);
+    final value = await page?.evaluate(params['js'] ?? '');
+    return developer.ServiceExtensionResponse.result(jsonEncode({'value': '$value'}));
+  });
+  // Attaches a small test file to the tab in front (as "Attach from
+  // Document Studio" does).
+  developer.registerExtension('ext.smartdesk.attach', (method, params) async {
+    final page = ref.read(browserTabsProvider.notifier).pageFor(ref.read(browserProvider).id);
+    final result = await page?.attachFiles([
+      (name: params['name'] ?? 'test.pdf', mimeType: 'application/pdf', bytes: utf8.encode('%PDF-1.4 test')),
+    ], whatsapp: params['whatsapp'] == 'true');
+    return developer.ServiceExtensionResponse.result(jsonEncode({'result': result}));
+  });
   // The native web views' state (macOS): hidden, place, site.
   developer.registerExtension('ext.smartdesk.webviews', (method, params) async {
     final views = await const MethodChannel('cscsmartdesk/webviews').invokeMethod<List<Object?>>('describe');

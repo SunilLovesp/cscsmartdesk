@@ -50,7 +50,20 @@ abstract interface class PageCommands {
 
   /// Opens the system print dialog for the page.
   Future<void> printPage();
+
+  /// Hands [files] to the page as if the operator had chosen them: into the
+  /// open WhatsApp chat ([whatsapp]: shown in its send preview) or into the
+  /// page's upload field. Nothing is sent or submitted. Returns the result:
+  /// `dropped`, `set:<n>`, `no-chat`, `no-input`, `many-inputs`,
+  /// `single-only`, or null if the page could not be reached.
+  Future<String?> attachFiles(List<AttachedFile> files, {required bool whatsapp});
+
+  /// Runs [js] in the page and returns its value (debug checks only).
+  Future<Object?> evaluate(String js);
 }
+
+/// A file handed to a web page.
+typedef AttachedFile = ({String name, String mimeType, Uint8List bytes});
 
 /// Zoom steps for ⌘+ / ⌘−.
 const zoomSteps = [0.5, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];

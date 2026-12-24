@@ -8,6 +8,7 @@ import 'address_bar.dart';
 import 'browser_menu.dart';
 import 'downloads_button.dart';
 import 'portals_menu.dart';
+import 'studio_attach.dart';
 
 /// Back, forward, reload / stop, home and the address bar.
 class BrowserToolbar extends ConsumerWidget {
@@ -63,6 +64,11 @@ class BrowserToolbar extends ConsumerWidget {
           const _ZoomChip(),
           const SizedBox(width: AppSpacing.xs),
           const PortalsMenuButton(),
+          IconButton(
+            tooltip: 'Upload a file from Document Studio to this page',
+            onPressed: () => attachFromStudio(context, ref),
+            icon: const Icon(Icons.attach_file_rounded),
+          ),
           const SaveShownFileButton(),
           const DownloadsButton(),
           const BrowserMenu(),
