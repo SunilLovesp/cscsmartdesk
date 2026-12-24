@@ -176,6 +176,12 @@ final _log = Logger('License');
 /// with the server, and activates, starts trials and deactivates.
 class LicenseController extends Notifier<LicenseState> {
   Timer? _timer;
+  Completer<void> _started = Completer<void>();
+
+  /// Completes when the start-up work is done: the stored license read and
+  /// its first online check finished (or failed: offline). That check runs
+  /// quietly, after `busy` has already cleared.
+  Future<void> get started => _started.future;
 
   /// Results that arrive after the app closed this controller are dropped.
   void _set(LicenseState s) {
@@ -191,7 +197,11 @@ class LicenseController extends Notifier<LicenseState> {
   @override
   LicenseState build() {
     final config = ref.watch(licenseConfigProvider);
-    if (!config.configured) return const LicenseState(status: LicenseStatus.notConfigured);
+    _started = Completer<void>();
+    if (!config.configured) {
+      _started.complete();
+      return const LicenseState(status: LicenseStatus.notConfigured);
+    }
     ref.onDispose(() => _timer?.cancel());
     // Re-check every few hours while the app runs.
     _timer = Timer.periodic(const Duration(hours: 6), (_) => unawaited(refresh(quiet: true)));
@@ -246,6 +256,7 @@ class LicenseController extends Notifier<LicenseState> {
   }
 
   Future<void> _load() async {
+    final started = _started;
     try {
       final c = await _verified(await _secure.read(LicenseKeys.token));
       await _apply(c);
@@ -253,6 +264,8 @@ class LicenseController extends Notifier<LicenseState> {
     } catch (e, st) {
       _log.severe('Loading the license failed', e, st);
       _set(LicenseState(status: LicenseStatus.unlicensed, message: '$e'));
+    } finally {
+      if (!started.isCompleted) started.complete();
     }
   }
 

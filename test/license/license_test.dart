@@ -55,10 +55,10 @@ class Install {
     );
     c.read(licenseProvider.notifier).clock = clock;
     c.listen(licenseProvider, (_, _) {});
-    // Let the stored license load (and the first online check finish).
-    for (var i = 0; i < 100 && c.read(licenseProvider).busy; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
+    // Let the stored license load and its first online check finish. That
+    // check runs after `busy` clears; offline it can take seconds (Windows
+    // takes about 2 s to refuse a connection to a closed local port).
+    await c.read(licenseProvider.notifier).started.timeout(const Duration(seconds: 30));
     return c;
   }
 }
@@ -178,13 +178,20 @@ void main() {
     var c = await pc.launch();
     await c.read(licenseProvider.notifier).activate(lic.key);
     c.dispose();
+    final port = server.http.port;
     await server.http.close(force: true); // offline from now on
 
+    // As on Windows, where a closed local port takes about 2 s to refuse a
+    // connection: something on the port drops each connection after 2.5 s.
+    // The first check after start-up must still be waited for.
+    final slow = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
+    slow.listen((s) => Future<void>.delayed(const Duration(milliseconds: 2500), s.destroy));
     pc.clock = () => DateTime.now().add(const Duration(days: 6));
     c = await pc.launch();
     expect(c.read(licenseProvider).status, LicenseStatus.active, reason: 'within the grace period');
     expect(c.read(licenseProvider).message, contains('Offline'));
     c.dispose();
+    await slow.close();
 
     pc.clock = () => DateTime.now().add(const Duration(days: 8));
     c = await pc.launch();
