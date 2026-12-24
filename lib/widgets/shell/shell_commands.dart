@@ -12,7 +12,10 @@ import '../../features/search/presentation/command_palette.dart';
 import '../../features/search/presentation/shortcuts_sheet.dart';
 import '../../features/security_privacy/presentation/cleanup_dialog.dart';
 import '../../features/settings/presentation/settings_controller.dart';
+import '../../features/smart_browser/data/repositories/browser_settings_repository.dart';
+import '../../features/smart_browser/domain/internal_pages.dart';
 import '../../features/smart_browser/presentation/providers/browser_tabs_provider.dart';
+import '../../features/smart_browser/presentation/widgets/bookmark_bar.dart';
 import '../../features/snippets/presentation/snippet_actions.dart';
 import '../../features/tools/presentation/calculator.dart';
 import '../../security/app_lock_controller.dart';
@@ -235,6 +238,53 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
       alt: true,
       enabled: inBrowser,
       onInvoke: () => browser().selectNext(backwards: true),
+    ),
+    AppCommand(
+      id: 'browser.bookmark',
+      label: 'Bookmark this page',
+      icon: Icons.star_border_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyD,
+      enabled: inBrowser,
+      onInvoke: () {
+        final ctx = dialogContext();
+        if (ctx != null) bookmarkCurrentPage(ctx, ref);
+      },
+    ),
+    AppCommand(
+      id: 'browser.bookmarksBar',
+      label: 'Show or hide the bookmarks bar',
+      icon: Icons.bookmarks_outlined,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyB,
+      shift: true,
+      enabled: inBrowser,
+      onInvoke: () => ref.read(browserSettingsProvider.notifier).toggleBookmarksBar(),
+    ),
+    AppCommand(
+      id: 'browser.history',
+      label: 'Browser history',
+      icon: Icons.history_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyY,
+      keywords: const ['browser', 'visited', 'history', 'recent pages'],
+      onInvoke: () {
+        if (!inBrowser) router.go(AppSections.smartBrowser.path);
+        browser().openInternal(InternalPage.history);
+      },
+    ),
+    AppCommand(
+      id: 'browser.bookmarks',
+      label: 'Bookmarks',
+      icon: Icons.bookmarks_outlined,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyO,
+      shift: true,
+      keywords: const ['browser', 'favourites', 'favorites', 'bookmarks', 'saved sites'],
+      onInvoke: () {
+        if (!inBrowser) router.go(AppSections.smartBrowser.path);
+        browser().openInternal(InternalPage.bookmarks);
+      },
     ),
     AppCommand(
       id: 'browser.reload',

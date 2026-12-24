@@ -12291,6 +12291,680 @@ class BrowserSessionTabsCompanion extends UpdateCompanion<BrowserSessionTab> {
   }
 }
 
+class $BrowserBookmarksTable extends BrowserBookmarks with TableInfo<$BrowserBookmarksTable, BrowserBookmarkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BrowserBookmarksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta('parentId');
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES browser_bookmarks (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _rootMeta = const VerificationMeta('root');
+  @override
+  late final GeneratedColumn<String> root = GeneratedColumn<String>(
+    'root',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('bar'),
+  );
+  static const VerificationMeta _isFolderMeta = const VerificationMeta('isFolder');
+  @override
+  late final GeneratedColumn<bool> isFolder = GeneratedColumn<bool>(
+    'is_folder',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_folder" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta('position');
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, parentId, root, isFolder, title, url, position, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'browser_bookmarks';
+  @override
+  VerificationContext validateIntegrity(Insertable<BrowserBookmarkRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(_parentIdMeta, parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta));
+    }
+    if (data.containsKey('root')) {
+      context.handle(_rootMeta, root.isAcceptableOrUnknown(data['root']!, _rootMeta));
+    }
+    if (data.containsKey('is_folder')) {
+      context.handle(_isFolderMeta, isFolder.isAcceptableOrUnknown(data['is_folder']!, _isFolderMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(_urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta, position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BrowserBookmarkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BrowserBookmarkRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      parentId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}parent_id']),
+      root: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}root'])!,
+      isFolder: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}is_folder'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      url: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}url'])!,
+      position: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $BrowserBookmarksTable createAlias(String alias) {
+    return $BrowserBookmarksTable(attachedDatabase, alias);
+  }
+}
+
+class BrowserBookmarkRow extends DataClass implements Insertable<BrowserBookmarkRow> {
+  final String id;
+
+  /// The folder it is in, or null at the top of [root].
+  final String? parentId;
+
+  /// 'bar' (shown under the toolbar) or 'other'.
+  final String root;
+  final bool isFolder;
+  final String title;
+
+  /// Empty for folders.
+  final String url;
+  final int position;
+  final DateTime createdAt;
+  const BrowserBookmarkRow({
+    required this.id,
+    this.parentId,
+    required this.root,
+    required this.isFolder,
+    required this.title,
+    required this.url,
+    required this.position,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
+    map['root'] = Variable<String>(root);
+    map['is_folder'] = Variable<bool>(isFolder);
+    map['title'] = Variable<String>(title);
+    map['url'] = Variable<String>(url);
+    map['position'] = Variable<int>(position);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  BrowserBookmarksCompanion toCompanion(bool nullToAbsent) {
+    return BrowserBookmarksCompanion(
+      id: Value(id),
+      parentId: parentId == null && nullToAbsent ? const Value.absent() : Value(parentId),
+      root: Value(root),
+      isFolder: Value(isFolder),
+      title: Value(title),
+      url: Value(url),
+      position: Value(position),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BrowserBookmarkRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BrowserBookmarkRow(
+      id: serializer.fromJson<String>(json['id']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
+      root: serializer.fromJson<String>(json['root']),
+      isFolder: serializer.fromJson<bool>(json['isFolder']),
+      title: serializer.fromJson<String>(json['title']),
+      url: serializer.fromJson<String>(json['url']),
+      position: serializer.fromJson<int>(json['position']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'parentId': serializer.toJson<String?>(parentId),
+      'root': serializer.toJson<String>(root),
+      'isFolder': serializer.toJson<bool>(isFolder),
+      'title': serializer.toJson<String>(title),
+      'url': serializer.toJson<String>(url),
+      'position': serializer.toJson<int>(position),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  BrowserBookmarkRow copyWith({
+    String? id,
+    Value<String?> parentId = const Value.absent(),
+    String? root,
+    bool? isFolder,
+    String? title,
+    String? url,
+    int? position,
+    DateTime? createdAt,
+  }) => BrowserBookmarkRow(
+    id: id ?? this.id,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    root: root ?? this.root,
+    isFolder: isFolder ?? this.isFolder,
+    title: title ?? this.title,
+    url: url ?? this.url,
+    position: position ?? this.position,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  BrowserBookmarkRow copyWithCompanion(BrowserBookmarksCompanion data) {
+    return BrowserBookmarkRow(
+      id: data.id.present ? data.id.value : this.id,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      root: data.root.present ? data.root.value : this.root,
+      isFolder: data.isFolder.present ? data.isFolder.value : this.isFolder,
+      title: data.title.present ? data.title.value : this.title,
+      url: data.url.present ? data.url.value : this.url,
+      position: data.position.present ? data.position.value : this.position,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrowserBookmarkRow(')
+          ..write('id: $id, ')
+          ..write('parentId: $parentId, ')
+          ..write('root: $root, ')
+          ..write('isFolder: $isFolder, ')
+          ..write('title: $title, ')
+          ..write('url: $url, ')
+          ..write('position: $position, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, parentId, root, isFolder, title, url, position, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BrowserBookmarkRow &&
+          other.id == this.id &&
+          other.parentId == this.parentId &&
+          other.root == this.root &&
+          other.isFolder == this.isFolder &&
+          other.title == this.title &&
+          other.url == this.url &&
+          other.position == this.position &&
+          other.createdAt == this.createdAt);
+}
+
+class BrowserBookmarksCompanion extends UpdateCompanion<BrowserBookmarkRow> {
+  final Value<String> id;
+  final Value<String?> parentId;
+  final Value<String> root;
+  final Value<bool> isFolder;
+  final Value<String> title;
+  final Value<String> url;
+  final Value<int> position;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const BrowserBookmarksCompanion({
+    this.id = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.root = const Value.absent(),
+    this.isFolder = const Value.absent(),
+    this.title = const Value.absent(),
+    this.url = const Value.absent(),
+    this.position = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BrowserBookmarksCompanion.insert({
+    required String id,
+    this.parentId = const Value.absent(),
+    this.root = const Value.absent(),
+    this.isFolder = const Value.absent(),
+    required String title,
+    this.url = const Value.absent(),
+    this.position = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       createdAt = Value(createdAt);
+  static Insertable<BrowserBookmarkRow> custom({
+    Expression<String>? id,
+    Expression<String>? parentId,
+    Expression<String>? root,
+    Expression<bool>? isFolder,
+    Expression<String>? title,
+    Expression<String>? url,
+    Expression<int>? position,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (parentId != null) 'parent_id': parentId,
+      if (root != null) 'root': root,
+      if (isFolder != null) 'is_folder': isFolder,
+      if (title != null) 'title': title,
+      if (url != null) 'url': url,
+      if (position != null) 'position': position,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BrowserBookmarksCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? parentId,
+    Value<String>? root,
+    Value<bool>? isFolder,
+    Value<String>? title,
+    Value<String>? url,
+    Value<int>? position,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return BrowserBookmarksCompanion(
+      id: id ?? this.id,
+      parentId: parentId ?? this.parentId,
+      root: root ?? this.root,
+      isFolder: isFolder ?? this.isFolder,
+      title: title ?? this.title,
+      url: url ?? this.url,
+      position: position ?? this.position,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
+    if (root.present) {
+      map['root'] = Variable<String>(root.value);
+    }
+    if (isFolder.present) {
+      map['is_folder'] = Variable<bool>(isFolder.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrowserBookmarksCompanion(')
+          ..write('id: $id, ')
+          ..write('parentId: $parentId, ')
+          ..write('root: $root, ')
+          ..write('isFolder: $isFolder, ')
+          ..write('title: $title, ')
+          ..write('url: $url, ')
+          ..write('position: $position, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BrowserHistoryTable extends BrowserHistory with TableInfo<$BrowserHistoryTable, BrowserHistoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BrowserHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _visitedAtMeta = const VerificationMeta('visitedAt');
+  @override
+  late final GeneratedColumn<DateTime> visitedAt = GeneratedColumn<DateTime>(
+    'visited_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, url, title, visitedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'browser_history';
+  @override
+  VerificationContext validateIntegrity(Insertable<BrowserHistoryRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('url')) {
+      context.handle(_urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
+    } else if (isInserting) {
+      context.missing(_urlMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('visited_at')) {
+      context.handle(_visitedAtMeta, visitedAt.isAcceptableOrUnknown(data['visited_at']!, _visitedAtMeta));
+    } else if (isInserting) {
+      context.missing(_visitedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BrowserHistoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BrowserHistoryRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      url: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}url'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      visitedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}visited_at'])!,
+    );
+  }
+
+  @override
+  $BrowserHistoryTable createAlias(String alias) {
+    return $BrowserHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class BrowserHistoryRow extends DataClass implements Insertable<BrowserHistoryRow> {
+  final int id;
+  final String url;
+  final String title;
+  final DateTime visitedAt;
+  const BrowserHistoryRow({required this.id, required this.url, required this.title, required this.visitedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['url'] = Variable<String>(url);
+    map['title'] = Variable<String>(title);
+    map['visited_at'] = Variable<DateTime>(visitedAt);
+    return map;
+  }
+
+  BrowserHistoryCompanion toCompanion(bool nullToAbsent) {
+    return BrowserHistoryCompanion(id: Value(id), url: Value(url), title: Value(title), visitedAt: Value(visitedAt));
+  }
+
+  factory BrowserHistoryRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BrowserHistoryRow(
+      id: serializer.fromJson<int>(json['id']),
+      url: serializer.fromJson<String>(json['url']),
+      title: serializer.fromJson<String>(json['title']),
+      visitedAt: serializer.fromJson<DateTime>(json['visitedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'url': serializer.toJson<String>(url),
+      'title': serializer.toJson<String>(title),
+      'visitedAt': serializer.toJson<DateTime>(visitedAt),
+    };
+  }
+
+  BrowserHistoryRow copyWith({int? id, String? url, String? title, DateTime? visitedAt}) => BrowserHistoryRow(
+    id: id ?? this.id,
+    url: url ?? this.url,
+    title: title ?? this.title,
+    visitedAt: visitedAt ?? this.visitedAt,
+  );
+  BrowserHistoryRow copyWithCompanion(BrowserHistoryCompanion data) {
+    return BrowserHistoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      url: data.url.present ? data.url.value : this.url,
+      title: data.title.present ? data.title.value : this.title,
+      visitedAt: data.visitedAt.present ? data.visitedAt.value : this.visitedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrowserHistoryRow(')
+          ..write('id: $id, ')
+          ..write('url: $url, ')
+          ..write('title: $title, ')
+          ..write('visitedAt: $visitedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, url, title, visitedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BrowserHistoryRow &&
+          other.id == this.id &&
+          other.url == this.url &&
+          other.title == this.title &&
+          other.visitedAt == this.visitedAt);
+}
+
+class BrowserHistoryCompanion extends UpdateCompanion<BrowserHistoryRow> {
+  final Value<int> id;
+  final Value<String> url;
+  final Value<String> title;
+  final Value<DateTime> visitedAt;
+  const BrowserHistoryCompanion({
+    this.id = const Value.absent(),
+    this.url = const Value.absent(),
+    this.title = const Value.absent(),
+    this.visitedAt = const Value.absent(),
+  });
+  BrowserHistoryCompanion.insert({
+    this.id = const Value.absent(),
+    required String url,
+    this.title = const Value.absent(),
+    required DateTime visitedAt,
+  }) : url = Value(url),
+       visitedAt = Value(visitedAt);
+  static Insertable<BrowserHistoryRow> custom({
+    Expression<int>? id,
+    Expression<String>? url,
+    Expression<String>? title,
+    Expression<DateTime>? visitedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (url != null) 'url': url,
+      if (title != null) 'title': title,
+      if (visitedAt != null) 'visited_at': visitedAt,
+    });
+  }
+
+  BrowserHistoryCompanion copyWith({
+    Value<int>? id,
+    Value<String>? url,
+    Value<String>? title,
+    Value<DateTime>? visitedAt,
+  }) {
+    return BrowserHistoryCompanion(
+      id: id ?? this.id,
+      url: url ?? this.url,
+      title: title ?? this.title,
+      visitedAt: visitedAt ?? this.visitedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (visitedAt.present) {
+      map['visited_at'] = Variable<DateTime>(visitedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrowserHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('url: $url, ')
+          ..write('title: $title, ')
+          ..write('visitedAt: $visitedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12321,6 +12995,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BackupHistoryTable backupHistory = $BackupHistoryTable(this);
   late final $DocumentVersionsTable documentVersions = $DocumentVersionsTable(this);
   late final $BrowserSessionTabsTable browserSessionTabs = $BrowserSessionTabsTable(this);
+  late final $BrowserBookmarksTable browserBookmarks = $BrowserBookmarksTable(this);
+  late final $BrowserHistoryTable browserHistory = $BrowserHistoryTable(this);
   late final Index documentsCustomer = Index(
     'documents_customer',
     'CREATE INDEX documents_customer ON documents (customer_id)',
@@ -12393,6 +13069,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'document_versions_document',
     'CREATE INDEX document_versions_document ON document_versions (document_id)',
   );
+  late final Index browserHistoryVisited = Index(
+    'browser_history_visited',
+    'CREATE INDEX browser_history_visited ON browser_history (visited_at)',
+  );
+  late final Index browserHistoryUrl = Index(
+    'browser_history_url',
+    'CREATE INDEX browser_history_url ON browser_history (url)',
+  );
   late final DocumentsDao documentsDao = DocumentsDao(this as AppDatabase);
   late final ImagePresetsDao imagePresetsDao = ImagePresetsDao(this as AppDatabase);
   @override
@@ -12426,6 +13110,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     backupHistory,
     documentVersions,
     browserSessionTabs,
+    browserBookmarks,
+    browserHistory,
     documentsCustomer,
     documentsHash,
     documentsExpires,
@@ -12447,6 +13133,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     walletEntriesTo,
     walletChecksAccount,
     documentVersionsDocument,
+    browserHistoryVisited,
+    browserHistoryUrl,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -12533,6 +13221,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('documents', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('document_versions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('browser_bookmarks', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('browser_bookmarks', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -21549,6 +22241,442 @@ typedef $$BrowserSessionTabsTableProcessedTableManager =
       BrowserSessionTab,
       PrefetchHooks Function()
     >;
+typedef $$BrowserBookmarksTableCreateCompanionBuilder = BrowserBookmarksCompanion Function({
+  required String id,
+  Value<String?> parentId,
+  Value<String> root,
+  Value<bool> isFolder,
+  required String title,
+  Value<String> url,
+  Value<int> position,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$BrowserBookmarksTableUpdateCompanionBuilder = BrowserBookmarksCompanion Function({
+  Value<String> id,
+  Value<String?> parentId,
+  Value<String> root,
+  Value<bool> isFolder,
+  Value<String> title,
+  Value<String> url,
+  Value<int> position,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+final class $$BrowserBookmarksTableReferences
+    extends BaseReferences<_$AppDatabase, $BrowserBookmarksTable, BrowserBookmarkRow> {
+  $$BrowserBookmarksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BrowserBookmarksTable _parentIdTable(_$AppDatabase db) =>
+      db.browserBookmarks.createAlias('browser_bookmarks__parent_id__browser_bookmarks__id');
+
+  $$BrowserBookmarksTableProcessedTableManager? get parentId {
+    final $_column = $_itemColumn<String>('parent_id');
+    if ($_column == null) return null;
+    final manager = $$BrowserBookmarksTableTableManager(
+      $_db,
+      $_db.browserBookmarks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_parentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$BrowserBookmarksTableFilterComposer extends Composer<_$AppDatabase, $BrowserBookmarksTable> {
+  $$BrowserBookmarksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get root => $composableBuilder(column: $table.root, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isFolder =>
+      $composableBuilder(column: $table.isFolder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get url => $composableBuilder(column: $table.url, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$BrowserBookmarksTableFilterComposer get parentId {
+    final $$BrowserBookmarksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.browserBookmarks,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BrowserBookmarksTableFilterComposer(
+            $db: $db,
+            $table: $db.browserBookmarks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrowserBookmarksTableOrderingComposer extends Composer<_$AppDatabase, $BrowserBookmarksTable> {
+  $$BrowserBookmarksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get root =>
+      $composableBuilder(column: $table.root, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isFolder =>
+      $composableBuilder(column: $table.isFolder, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$BrowserBookmarksTableOrderingComposer get parentId {
+    final $$BrowserBookmarksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.browserBookmarks,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BrowserBookmarksTableOrderingComposer(
+            $db: $db,
+            $table: $db.browserBookmarks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrowserBookmarksTableAnnotationComposer extends Composer<_$AppDatabase, $BrowserBookmarksTable> {
+  $$BrowserBookmarksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get root => $composableBuilder(column: $table.root, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFolder => $composableBuilder(column: $table.isFolder, builder: (column) => column);
+
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get url => $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<int> get position => $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$BrowserBookmarksTableAnnotationComposer get parentId {
+    final $$BrowserBookmarksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.browserBookmarks,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BrowserBookmarksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.browserBookmarks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrowserBookmarksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BrowserBookmarksTable,
+          BrowserBookmarkRow,
+          $$BrowserBookmarksTableFilterComposer,
+          $$BrowserBookmarksTableOrderingComposer,
+          $$BrowserBookmarksTableAnnotationComposer,
+          $$BrowserBookmarksTableCreateCompanionBuilder,
+          $$BrowserBookmarksTableUpdateCompanionBuilder,
+          (BrowserBookmarkRow, $$BrowserBookmarksTableReferences),
+          BrowserBookmarkRow,
+          PrefetchHooks Function({bool parentId})
+        > {
+  $$BrowserBookmarksTableTableManager(_$AppDatabase db, $BrowserBookmarksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$BrowserBookmarksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BrowserBookmarksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BrowserBookmarksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
+                Value<String> root = const Value.absent(),
+                Value<bool> isFolder = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BrowserBookmarksCompanion(
+                id: id,
+                parentId: parentId,
+                root: root,
+                isFolder: isFolder,
+                title: title,
+                url: url,
+                position: position,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> parentId = const Value.absent(),
+                Value<String> root = const Value.absent(),
+                Value<bool> isFolder = const Value.absent(),
+                required String title,
+                Value<String> url = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BrowserBookmarksCompanion.insert(
+                id: id,
+                parentId: parentId,
+                root: root,
+                isFolder: isFolder,
+                title: title,
+                url: url,
+                position: position,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BrowserBookmarksTable, BrowserBookmarkRow>(table),
+                  $$BrowserBookmarksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({parentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (parentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.parentId,
+                        referencedTable: $$BrowserBookmarksTableReferences._parentIdTable(db),
+                        referencedColumn: $$BrowserBookmarksTableReferences._parentIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BrowserBookmarksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BrowserBookmarksTable,
+      BrowserBookmarkRow,
+      $$BrowserBookmarksTableFilterComposer,
+      $$BrowserBookmarksTableOrderingComposer,
+      $$BrowserBookmarksTableAnnotationComposer,
+      $$BrowserBookmarksTableCreateCompanionBuilder,
+      $$BrowserBookmarksTableUpdateCompanionBuilder,
+      (BrowserBookmarkRow, $$BrowserBookmarksTableReferences),
+      BrowserBookmarkRow,
+      PrefetchHooks Function({bool parentId})
+    >;
+typedef $$BrowserHistoryTableCreateCompanionBuilder = BrowserHistoryCompanion Function({
+  Value<int> id,
+  required String url,
+  Value<String> title,
+  required DateTime visitedAt,
+});
+typedef $$BrowserHistoryTableUpdateCompanionBuilder = BrowserHistoryCompanion Function({
+  Value<int> id,
+  Value<String> url,
+  Value<String> title,
+  Value<DateTime> visitedAt,
+});
+
+class $$BrowserHistoryTableFilterComposer extends Composer<_$AppDatabase, $BrowserHistoryTable> {
+  $$BrowserHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get url => $composableBuilder(column: $table.url, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get visitedAt =>
+      $composableBuilder(column: $table.visitedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$BrowserHistoryTableOrderingComposer extends Composer<_$AppDatabase, $BrowserHistoryTable> {
+  $$BrowserHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get visitedAt =>
+      $composableBuilder(column: $table.visitedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BrowserHistoryTableAnnotationComposer extends Composer<_$AppDatabase, $BrowserHistoryTable> {
+  $$BrowserHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get url => $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get visitedAt => $composableBuilder(column: $table.visitedAt, builder: (column) => column);
+}
+
+class $$BrowserHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BrowserHistoryTable,
+          BrowserHistoryRow,
+          $$BrowserHistoryTableFilterComposer,
+          $$BrowserHistoryTableOrderingComposer,
+          $$BrowserHistoryTableAnnotationComposer,
+          $$BrowserHistoryTableCreateCompanionBuilder,
+          $$BrowserHistoryTableUpdateCompanionBuilder,
+          (BrowserHistoryRow, BaseReferences<_$AppDatabase, $BrowserHistoryTable, BrowserHistoryRow>),
+          BrowserHistoryRow,
+          PrefetchHooks Function()
+        > {
+  $$BrowserHistoryTableTableManager(_$AppDatabase db, $BrowserHistoryTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$BrowserHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BrowserHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BrowserHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> url = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<DateTime> visitedAt = const Value.absent(),
+          }) => BrowserHistoryCompanion(id: id, url: url, title: title, visitedAt: visitedAt),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String url,
+            Value<String> title = const Value.absent(),
+            required DateTime visitedAt,
+          }) => BrowserHistoryCompanion.insert(id: id, url: url, title: title, visitedAt: visitedAt),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BrowserHistoryTable, BrowserHistoryRow>(table),
+                  BaseReferences<_$AppDatabase, $BrowserHistoryTable, BrowserHistoryRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BrowserHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BrowserHistoryTable,
+      BrowserHistoryRow,
+      $$BrowserHistoryTableFilterComposer,
+      $$BrowserHistoryTableOrderingComposer,
+      $$BrowserHistoryTableAnnotationComposer,
+      $$BrowserHistoryTableCreateCompanionBuilder,
+      $$BrowserHistoryTableUpdateCompanionBuilder,
+      (BrowserHistoryRow, BaseReferences<_$AppDatabase, $BrowserHistoryTable, BrowserHistoryRow>),
+      BrowserHistoryRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -21587,4 +22715,7 @@ class $AppDatabaseManager {
       $$DocumentVersionsTableTableManager(_db, _db.documentVersions);
   $$BrowserSessionTabsTableTableManager get browserSessionTabs =>
       $$BrowserSessionTabsTableTableManager(_db, _db.browserSessionTabs);
+  $$BrowserBookmarksTableTableManager get browserBookmarks =>
+      $$BrowserBookmarksTableTableManager(_db, _db.browserBookmarks);
+  $$BrowserHistoryTableTableManager get browserHistory => $$BrowserHistoryTableTableManager(_db, _db.browserHistory);
 }

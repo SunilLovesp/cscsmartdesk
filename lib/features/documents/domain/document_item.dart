@@ -2,7 +2,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'document_item.freezed.dart';
 
-enum DocumentSource { picker, drop, scanner, photoTools }
+/// Where a document came from. `browser`: downloaded in the Smart Browser.
+enum DocumentSource { picker, drop, scanner, photoTools, browser }
 
 /// What a document is, for filing and naming.
 enum DocType {

@@ -8,11 +8,15 @@ import '../../../../core/navigation/app_sections.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../license/data/license_controller.dart';
 import '../../../license/domain/entitlements.dart';
+import '../../domain/internal_pages.dart';
 import '../../services/browser_service.dart';
 import '../providers/browser_tabs_provider.dart';
+import '../widgets/bookmark_bar.dart';
 import '../widgets/browser_tab_bar.dart';
 import '../widgets/browser_toolbar.dart';
 import '../widgets/browser_web_view.dart';
+import 'bookmarks_screen.dart';
+import 'browser_history_screen.dart';
 
 /// The Smart Browser's route. The browser itself is [SmartBrowserHost],
 /// kept in the app shell so tabs and their pages survive visits to other
@@ -86,6 +90,7 @@ class SmartBrowserView extends ConsumerWidget {
             children: [
               const BrowserTabBar(),
               const BrowserToolbar(),
+              const BookmarkBar(),
               const _ProgressLine(),
               Expanded(child: _Pages(environment: e.environment)),
             ],
@@ -109,12 +114,22 @@ class _Pages extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final restored = ref.watch(browserTabsProvider.select((s) => s.restored));
     if (!restored) return const Center(child: CircularProgressIndicator());
-    final ids = ref.watch(browserTabsProvider.select((s) => [for (final t in s.tabs) t.id]));
+    // Each tab: its web page, or a SmartDesk page (History, Bookmarks).
+    final tabs = ref.watch(
+      browserTabsProvider.select((s) => [for (final t in s.tabs) (id: t.id, page: internalPageOf(t.url))]),
+    );
     final index = ref.watch(browserTabsProvider.select((s) => s.activeIndex));
     return IndexedStack(
       index: index,
       sizing: StackFit.expand,
-      children: [for (final id in ids) BrowserWebView(key: ValueKey(id), tabId: id, environment: environment)],
+      children: [
+        for (final t in tabs)
+          switch (t.page) {
+            InternalPage.history => BrowserHistoryScreen(key: ValueKey(t.id)),
+            InternalPage.bookmarks => BookmarksScreen(key: ValueKey(t.id)),
+            null => BrowserWebView(key: ValueKey(t.id), tabId: t.id, environment: environment),
+          },
+      ],
     );
   }
 }

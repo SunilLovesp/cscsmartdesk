@@ -1,11 +1,14 @@
+import 'package:cscsmartdesk/core/providers/core_providers.dart';
 import 'package:cscsmartdesk/database/app_database.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/browser_session_repository.dart';
+import 'package:cscsmartdesk/features/smart_browser/data/repositories/history_repository.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/browser_url_policy.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_session.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'browser_test_helpers.dart';
 
@@ -165,7 +168,15 @@ void main() {
 
     test('a portal opened before the saved tabs are back stays in front, after them', () async {
       final store = MemorySessionStore([(id: 's1', url: 'https://saved.example.org/', title: 'Saved', active: true)]);
-      c = ProviderContainer(overrides: [browserSessionStoreProvider.overrideWithValue(store)]);
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      c = ProviderContainer(
+        overrides: [
+          browserSessionStoreProvider.overrideWithValue(store),
+          historyStoreProvider.overrideWithValue(MemoryHistory()),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+      );
       c.read(browserTabsProvider.notifier).open(u('https://pmkisan.gov.in/'));
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);

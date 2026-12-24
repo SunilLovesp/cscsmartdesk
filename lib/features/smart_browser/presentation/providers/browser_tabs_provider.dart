@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +7,12 @@ import 'package:logging/logging.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../data/repositories/browser_session_repository.dart';
+import '../../data/repositories/browser_settings_repository.dart';
+import '../../data/repositories/history_repository.dart';
 import '../../domain/address_input.dart';
 import '../../domain/browser_url_policy.dart';
+import '../../domain/internal_pages.dart';
+import '../../domain/models/browser_history.dart';
 import '../../domain/models/browser_session.dart';
 import '../../domain/models/browser_tab.dart';
 
@@ -22,6 +27,15 @@ abstract interface class PageCommands {
 
   /// Gives keyboard focus back to SmartDesk (from the native web view).
   Future<void> releaseFocus();
+
+  /// [url] fetched by the page itself: its own `blob:` files (an e-Aadhaar
+  /// PDF the site generated) or files that need its sign-in. Null if the
+  /// page cannot.
+  Future<({Uint8List bytes, String? mimeType})?> fetchInPage(Uri url);
+
+  /// Headers that make a download request look like the page's own:
+  /// its cookies for [url], user agent and the page address (referrer).
+  Future<Map<String, String>> requestHeaders(Uri url);
 }
 
 final _log = Logger('BrowserTabs');
@@ -124,6 +138,9 @@ class BrowserTabsController extends Notifier<BrowserSession> {
     _update(id, (t) => t.windowId == null ? t : t.copyWith(clearWindowId: true));
   }
 
+  /// The page of tab [id], if its web view is up.
+  PageCommands? pageFor(String id) => _pages[id];
+
   void detach(String id, PageCommands page) {
     if (identical(_pages[id], page)) _pages.remove(id);
   }
@@ -146,10 +163,41 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   void progressChanged(String id, int progress) =>
       _update(id, (t) => t.progress == progress ? t : t.copyWith(progress: progress.clamp(0, 100)));
 
-  void loadStopped(String id, Uri? url) =>
-      _update(id, (t) => t.copyWith(url: url, loading: false, progress: 100), save: true);
+  void loadStopped(String id, Uri? url) {
+    _update(id, (t) => t.copyWith(url: url, loading: false, progress: 100), save: true);
+    _recordVisit(id);
+  }
 
-  void titleChanged(String id, String? title) => _update(id, (t) => t.copyWith(title: title ?? ''), save: true);
+  void titleChanged(String id, String? title) {
+    _update(id, (t) => t.copyWith(title: title ?? ''), save: true);
+    final tab = state.byId(id);
+    final safe = tab == null ? null : historySafeUrl(tab.url);
+    if (safe != null && _historyOn) {
+      _history((h) => h.updateTitle(safe, tab!.title));
+    }
+  }
+
+  bool get _historyOn => ref.read(browserSettingsProvider).historyRetention != HistoryRetention.off;
+
+  /// Records the page in history (web pages only, made safe first: no
+  /// passwords, OTPs, tokens or ID numbers from the address).
+  void _recordVisit(String id) {
+    final tab = state.byId(id);
+    if (tab == null || tab.error != null || !_historyOn) return;
+    final safe = historySafeUrl(tab.url);
+    if (safe == null) return;
+    _history((h) => h.record(safe, tab.title, DateTime.now()));
+  }
+
+  void _history(Future<void> Function(HistoryStore h) write) {
+    try {
+      write(ref.read(historyStoreProvider)).catchError((Object e, StackTrace st) {
+        _log.warning('Could not record history', e, st);
+      });
+    } catch (e, st) {
+      _log.warning('History unavailable', e, st);
+    }
+  }
 
   /// In-page navigation (history.pushState, #anchors) without a new load.
   void urlChanged(String id, Uri? url) =>
@@ -182,6 +230,18 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   /// Opens [url] in a new tab in front (portals and links from elsewhere in
   /// SmartDesk), whether or not the browser is on screen.
   void open(Uri url) => newTab(url: url);
+
+  /// Opens a SmartDesk page (History, Bookmarks) as a tab, or brings its
+  /// tab to front if it is open.
+  void openInternal(InternalPage page) {
+    final open = state.tabs.where((t) => internalPageOf(t.url) == page).firstOrNull;
+    if (open != null) {
+      select(open.id);
+      return;
+    }
+    final tab = BrowserTab(id: _uuid.v4(), url: page.url, title: page.label);
+    _setTabs([...state.tabs, tab], activeId: tab.id);
+  }
 
   /// A pop-up from tab [fromId]: a new tab right after it, in front.
   void openPopup({required String fromId, required int windowId, Uri? url}) {
@@ -265,6 +325,9 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   }
 
   void goHome() => _navigate(state.activeId, BrowserUrls.home);
+
+  /// Opens [url] in the tab in front (a bookmark, a history entry).
+  void openHere(Uri url) => _navigate(state.activeId, url);
 
   void goBack() {
     if (state.active.canGoBack) _pages[state.activeId]?.goBack();

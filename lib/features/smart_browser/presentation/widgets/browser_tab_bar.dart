@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../domain/internal_pages.dart';
 import '../../domain/models/browser_tab.dart';
 import '../providers/browser_tabs_provider.dart';
 
@@ -188,6 +189,14 @@ class _TabIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallback = Icon(Icons.public_rounded, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final internal = internalPageOf(tab.url);
+    if (internal != null) {
+      return Icon(
+        internal == InternalPage.history ? Icons.history_rounded : Icons.bookmarks_outlined,
+        size: 16,
+        color: Theme.of(context).colorScheme.primary,
+      );
+    }
     return SizedBox.square(
       dimension: 16,
       child: tab.loading

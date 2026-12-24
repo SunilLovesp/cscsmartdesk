@@ -15,6 +15,7 @@ import '../../features/drop/global_drop.dart';
 import '../../features/license/presentation/license_screen.dart';
 import '../../features/notifications/presentation/notifications_controller.dart';
 import '../../features/settings/presentation/settings_controller.dart';
+import '../../features/smart_browser/data/repositories/history_repository.dart';
 import '../../features/smart_browser/presentation/screens/smart_browser_screen.dart';
 import 'app_sidebar.dart';
 import 'app_top_bar.dart';
@@ -37,6 +38,7 @@ class AppShell extends ConsumerWidget {
     ref.watch(storageNoticesProvider);
     ref.watch(autoBackupProvider);
     ref.watch(documentExpiryAlertsProvider);
+    ref.watch(historyMaintenanceProvider);
     final platform = ref.watch(appPlatformProvider);
     final userCollapsed = ref.watch(settingsControllerProvider.select((s) => s.sidebarCollapsed));
     final narrow = MediaQuery.sizeOf(context).width < AppBreakpoints.sidebarAutoCollapse;

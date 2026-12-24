@@ -14,6 +14,7 @@ import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
+import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
@@ -285,9 +286,9 @@ void main() {
   test('migration from v6 to the latest version seeds portals and links starter services', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 6,
-      newVersion: 13,
+      newVersion: 14,
       createOld: v6.DatabaseAtV6.new,
-      createNew: v13.DatabaseAtV13.new,
+      createNew: v14.DatabaseAtV14.new,
       openTestedDatabase: (e) => AppDatabase(
         e,
         const [],
@@ -378,9 +379,9 @@ void main() {
     final blob = Uint8List.fromList([5]);
     await verifier.testWithDataIntegrity(
       oldVersion: 7,
-      newVersion: 13,
+      newVersion: 14,
       createOld: v7.DatabaseAtV7.new,
-      createNew: v13.DatabaseAtV13.new,
+      createNew: v14.DatabaseAtV14.new,
       openTestedDatabase: (e) => AppDatabase(
         e,
         const [],
@@ -667,6 +668,58 @@ void main() {
       (tab.url, tab.title, tab.active),
       ('https://saralharyana.gov.in/', '', false),
     );
+    await db.close();
+  });
+
+  test('v13 to v14 keeps saved tabs and adds bookmarks and history', () async {
+    final schema = await verifier.schemaAt(13);
+    final old = v13.DatabaseAtV13(schema.newConnection());
+    await old.customStatement(
+      "INSERT INTO browser_session_tabs (id, position, url) VALUES ('t1', 0, 'https://saralharyana.gov.in/')",
+    );
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    expect(
+      (await db.select(db.browserSessionTabs).getSingle()).url,
+      'https://saralharyana.gov.in/',
+    );
+    final now = DateTime(2026, 12, 24);
+    await db
+        .into(db.browserBookmarks)
+        .insert(
+          BrowserBookmarksCompanion.insert(
+            id: 'f',
+            title: 'Haryana',
+            createdAt: now,
+            isFolder: const Value(true),
+          ),
+        );
+    await db
+        .into(db.browserBookmarks)
+        .insert(
+          BrowserBookmarksCompanion.insert(
+            id: 'b',
+            title: 'Saral',
+            createdAt: now,
+            parentId: const Value('f'),
+            url: const Value('https://saralharyana.gov.in/'),
+          ),
+        );
+    await db
+        .into(db.browserHistory)
+        .insert(
+          BrowserHistoryCompanion.insert(
+            url: 'https://pmkisan.gov.in/',
+            visitedAt: now,
+          ),
+        );
+    await db.customStatement("DELETE FROM browser_bookmarks WHERE id = 'f'");
+    expect(
+      await db.select(db.browserBookmarks).get(),
+      isEmpty,
+      reason: 'a folder takes its bookmarks with it',
+    );
+    expect((await db.select(db.browserHistory).getSingle()).title, '');
     await db.close();
   });
 }

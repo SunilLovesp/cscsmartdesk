@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../widgets/app_messenger.dart';
+import '../../../portals/data/portal_repository.dart';
+import '../../../portals/domain/portal.dart';
+import '../../../portals/presentation/portal_editor.dart';
+import '../../data/repositories/browser_settings_repository.dart';
+import '../../domain/internal_pages.dart';
+import '../providers/browser_tabs_provider.dart';
+
+/// The page menu (⋮): add the site to the Portal Dashboard, open it in the
+/// computer's browser, copy its address.
+class BrowserMenu extends ConsumerWidget {
+  const BrowserMenu({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tab = ref.watch(browserProvider);
+    final web = tab.url.scheme == 'https' || tab.url.scheme == 'http';
+    final portals = ref.watch(portalsProvider).value ?? const <Portal>[];
+    final known = portalForUrl(portals, tab.url);
+    final showBar = ref.watch(browserSettingsProvider.select((s) => s.showBookmarksBar));
+
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.history_rounded),
+          onPressed: () => ref.read(browserTabsProvider.notifier).openInternal(InternalPage.history),
+          child: const Text('History'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.bookmarks_outlined),
+          onPressed: () => ref.read(browserTabsProvider.notifier).openInternal(InternalPage.bookmarks),
+          child: const Text('Bookmarks'),
+        ),
+        MenuItemButton(
+          leadingIcon: Icon(showBar ? Icons.check_box_outlined : Icons.check_box_outline_blank),
+          onPressed: ref.read(browserSettingsProvider.notifier).toggleBookmarksBar,
+          child: const Text('Show bookmarks bar'),
+        ),
+        const Divider(),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.add_link_rounded),
+          onPressed: !web || known != null
+              ? null
+              : () => showPortalEditor(
+                  context,
+                  name: tab.title.trim().isEmpty ? tab.url.host : tab.title.trim(),
+                  // The page's address without its query (session ids, search terms).
+                  url: Uri(
+                    scheme: tab.url.scheme,
+                    host: tab.url.host,
+                    port: tab.url.hasPort ? tab.url.port : null,
+                    path: tab.url.path.isEmpty ? '/' : tab.url.path,
+                  ).toString(),
+                ),
+          child: Text(known != null ? 'In Portal Dashboard: ${known.name}' : 'Add this site to Portal Dashboard…'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.open_in_new_rounded),
+          onPressed: !web
+              ? null
+              : () async {
+                  if (!await ref.read(portalLauncherProvider).openExternally(tab.url)) {
+                    showAppMessage('Could not open the default browser.', error: true);
+                  }
+                },
+          child: const Text('Open in default browser'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.link_rounded),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: tab.url.toString()));
+            showAppMessage('Address copied');
+          },
+          child: const Text('Copy page address'),
+        ),
+      ],
+      builder: (context, menu, _) => IconButton(
+        tooltip: 'More',
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        icon: const Icon(Icons.more_vert_rounded),
+      ),
+    );
+  }
+}

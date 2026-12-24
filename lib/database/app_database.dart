@@ -47,6 +47,8 @@ part 'app_database.g.dart';
     BackupHistory,
     DocumentVersions,
     BrowserSessionTabs,
+    BrowserBookmarks,
+    BrowserHistory,
   ],
   daos: [DocumentsDao, ImagePresetsDao],
 )
@@ -77,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
   final List<(WalletAccountsCompanion, String?)> walletSeeds;
   final List<SnippetsCompanion> snippetSeeds;
 
-  static const currentSchemaVersion = 13;
+  static const currentSchemaVersion = 14;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -306,6 +308,13 @@ class AppDatabase extends _$AppDatabase {
             from12To13: (m, schema) async {
               // Smart Browser: tabs restored at the next start.
               await m.createTable(schema.browserSessionTabs);
+            },
+            from13To14: (m, schema) async {
+              // Smart Browser: bookmarks and history.
+              await m.createTable(schema.browserBookmarks);
+              await m.createTable(schema.browserHistory);
+              await m.createIndex(schema.browserHistoryVisited);
+              await m.createIndex(schema.browserHistoryUrl);
             },
           ),
         );

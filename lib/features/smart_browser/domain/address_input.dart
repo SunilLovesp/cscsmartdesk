@@ -23,17 +23,23 @@ final _hostLike = RegExp(
 Uri? resolveAddressInput(String input) {
   final text = input.trim();
   if (text.isEmpty) return null;
-  if (!text.contains(RegExp(r'\s'))) {
-    final lower = text.toLowerCase();
-    if (lower.startsWith('http://') || lower.startsWith('https://')) {
-      final uri = Uri.tryParse(text);
-      if (uri != null && uri.host.isNotEmpty && decideUrl(uri, mainFrame: true) == UrlDecision.load) return uri;
-    } else if (!lower.contains('://') && _hostLike.hasMatch(text)) {
-      final uri = Uri.tryParse('https://$text');
-      if (uri != null && uri.host.isNotEmpty) return uri;
-    }
+  return parseWebAddress(text) ?? googleSearch(text);
+}
+
+/// [input] as a web address (`https://` added to a bare site name), or
+/// null if it is not one (words, other schemes).
+Uri? parseWebAddress(String input) {
+  final text = input.trim();
+  if (text.isEmpty || text.contains(RegExp(r'\s'))) return null;
+  final lower = text.toLowerCase();
+  if (lower.startsWith('http://') || lower.startsWith('https://')) {
+    final uri = Uri.tryParse(text);
+    if (uri != null && uri.host.isNotEmpty && decideUrl(uri, mainFrame: true) == UrlDecision.load) return uri;
+  } else if (!lower.contains('://') && _hostLike.hasMatch(text)) {
+    final uri = Uri.tryParse('https://$text');
+    if (uri != null && uri.host.isNotEmpty) return uri;
   }
-  return googleSearch(text);
+  return null;
 }
 
 /// The address as shown when the address bar is not being edited:

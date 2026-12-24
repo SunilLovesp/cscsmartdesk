@@ -1,6 +1,11 @@
+import 'dart:typed_data';
+
+import 'package:cscsmartdesk/core/providers/core_providers.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/browser_session_repository.dart';
+import 'package:cscsmartdesk/features/smart_browser/data/repositories/history_repository.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Saved tabs in memory.
 class MemorySessionStore implements BrowserSessionStore {
@@ -20,6 +25,13 @@ class MemorySessionStore implements BrowserSessionStore {
 
 /// Records what the toolbar asked a page to do.
 class FakePage implements PageCommands {
+  FakePage({this.files = const {}, this.cookie});
+
+  /// What [fetchInPage] returns, by address.
+  final Map<String, ({Uint8List bytes, String? mimeType})> files;
+
+  /// Sent as the page's Cookie header.
+  final String? cookie;
   final calls = <String>[];
   @override
   Future<void> load(Uri url) async => calls.add('load $url');
@@ -33,12 +45,42 @@ class FakePage implements PageCommands {
   Future<void> stopLoading() async => calls.add('stop');
   @override
   Future<void> releaseFocus() async => calls.add('release focus');
+  @override
+  Future<({Uint8List bytes, String? mimeType})?> fetchInPage(Uri url) async {
+    calls.add('fetch in page ${url.scheme}');
+    return files[url.toString()];
+  }
+
+  @override
+  Future<Map<String, String>> requestHeaders(Uri url) async => {'Cookie': ?cookie};
 }
 
-/// A container with in-memory tab storage, after the (empty) restore.
-Future<ProviderContainer> browserContainer([MemorySessionStore? store]) async {
+/// Visits in memory.
+class MemoryHistory implements HistoryStore {
+  final visits = <(String url, String title)>[];
+  @override
+  Future<void> record(Uri url, String title, DateTime at) async => visits.add((url.toString(), title));
+  @override
+  Future<void> updateTitle(Uri url, String title) async {
+    if (visits.isNotEmpty && visits.last.$1 == url.toString()) visits.last = (url.toString(), title);
+  }
+}
+
+/// A container with in-memory tab storage and history, after the (empty)
+/// restore.
+Future<ProviderContainer> browserContainer([
+  MemorySessionStore? store,
+  MemoryHistory? history,
+  Map<String, Object> prefs = const {},
+]) async {
+  SharedPreferences.setMockInitialValues(prefs);
+  final sharedPrefs = await SharedPreferences.getInstance();
   final c = ProviderContainer(
-    overrides: [browserSessionStoreProvider.overrideWithValue(store ?? MemorySessionStore())],
+    overrides: [
+      browserSessionStoreProvider.overrideWithValue(store ?? MemorySessionStore()),
+      historyStoreProvider.overrideWithValue(history ?? MemoryHistory()),
+      sharedPreferencesProvider.overrideWithValue(sharedPrefs),
+    ],
   );
   c.read(browserTabsProvider);
   await Future<void>.delayed(Duration.zero);

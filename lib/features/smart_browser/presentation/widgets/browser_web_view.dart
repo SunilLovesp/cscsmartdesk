@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -9,7 +11,9 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../widgets/app_messenger.dart';
 import '../../domain/browser_url_policy.dart';
 import '../../domain/models/browser_tab.dart';
+import '../../services/download_service.dart';
 import '../providers/browser_tabs_provider.dart';
+import '../providers/downloads_provider.dart';
 
 final _log = Logger('SmartBrowser');
 
@@ -17,6 +21,8 @@ final _log = Logger('SmartBrowser');
 InAppWebViewSettings browserSettings() => InAppWebViewSettings(
   // Every navigation goes through [decideUrl].
   useShouldOverrideUrlLoading: true,
+  // Files go to Downloads and the Document Studio (see onDownloadStarting).
+  useOnDownloadStart: true,
   // Pop-ups only from a click, never opened by a script on its own.
   javaScriptCanOpenWindowsAutomatically: false,
   mediaPlaybackRequiresUserGesture: true,
@@ -66,6 +72,55 @@ class _WebPageCommands implements PageCommands {
     } catch (_) {
       // Not supported everywhere; focus then moves on the next click.
     }
+  }
+
+  /// Reads the file in the page (with its sign-in) and hands it over as a
+  /// data URL.
+  static const _fetchJs = '''
+const r = await fetch(url, {credentials: 'include'});
+if (!r.ok) throw new Error('HTTP ' + r.status);
+const b = await r.blob();
+const data = await new Promise((resolve, reject) => {
+  const f = new FileReader();
+  f.onload = () => resolve(f.result);
+  f.onerror = () => reject(f.error);
+  f.readAsDataURL(b);
+});
+return {data: data, type: b.type};
+''';
+
+  @override
+  Future<({Uint8List bytes, String? mimeType})?> fetchInPage(Uri url) async {
+    try {
+      final result = await _web.callAsyncJavaScript(functionBody: _fetchJs, arguments: {'url': url.toString()});
+      final value = result?.value;
+      if (result?.error != null || value is! Map || value['data'] is! String) {
+        _log.info('Page could not fetch ${url.scheme}: ${result?.error}');
+        return null;
+      }
+      final decoded = decodeDataUrlString(value['data'] as String);
+      final type = value['type'];
+      return (bytes: decoded.bytes, mimeType: type is String && type.isNotEmpty ? type : decoded.mimeType);
+    } catch (e) {
+      _log.info('Page fetch failed: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<Map<String, String>> requestHeaders(Uri url) async {
+    final headers = <String, String>{};
+    try {
+      final cookies = await CookieManager.instance().getCookies(url: WebUri.uri(url), webViewController: _web);
+      if (cookies.isNotEmpty) headers['Cookie'] = [for (final c in cookies) '${c.name}=${c.value}'].join('; ');
+      final agent = await _web.evaluateJavascript(source: 'navigator.userAgent');
+      if (agent is String && agent.isNotEmpty) headers['User-Agent'] = agent;
+      final page = await _web.getUrl();
+      if (page != null && (page.scheme == 'https' || page.scheme == 'http')) headers['Referer'] = page.toString();
+    } catch (e) {
+      _log.fine('Some download headers unavailable: $e');
+    }
+    return headers;
   }
 }
 
@@ -126,6 +181,27 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
         if (mainFrame) showAppMessage('Blocked a "${uri.scheme}:" link for your safety.', error: true);
         return NavigationActionPolicy.CANCEL;
     }
+  }
+
+  /// A file the page wants to download: saved in Downloads and, if it is a
+  /// PDF or image, added to the Document Studio. On Windows WebView2 saves
+  /// it itself (to the path SmartDesk picks); on macOS the web view hands
+  /// it over and SmartDesk fetches it with the page's sign-in.
+  Future<DownloadStartResponse?> _onDownload(InAppWebViewController c, DownloadStartRequest req) async {
+    final r = (
+      url: Uri.parse(req.url.toString()),
+      suggestedName: req.suggestedFilename,
+      mimeType: req.mimeType,
+      contentDisposition: req.contentDisposition,
+      contentLength: req.contentLength,
+    );
+    final downloads = ref.read(downloadsProvider.notifier);
+    if (defaultTargetPlatform == TargetPlatform.windows) {
+      return DownloadStartResponse(handled: true, resultFilePath: await downloads.nativeDownloadPath(r));
+    }
+    final page = _commands;
+    if (page != null) unawaited(downloads.downloadFromPage(r, page));
+    return DownloadStartResponse(handled: true, action: DownloadStartResponseAction.CANCEL);
   }
 
   /// A link with target="_blank", window.open() or "Open link in new
@@ -199,6 +275,7 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
           onWebViewCreated: _created,
           shouldOverrideUrlLoading: _onNavigate,
           onCreateWindow: _onCreateWindow,
+          onDownloadStarting: _onDownload,
           onCloseWindow: (_) => _tabs.closeTab(_id),
           onLoadStart: (_, url) => _tabs.loadStarted(_id, url),
           onProgressChanged: (_, p) => _tabs.progressChanged(_id, p),

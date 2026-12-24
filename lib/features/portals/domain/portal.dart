@@ -141,3 +141,32 @@ String? portalUrlProblem(String input) {
 const verificationMaxAge = Duration(days: 180);
 
 bool verificationStale(DateTime? on, DateTime now) => on == null || now.difference(on) > verificationMaxAge;
+
+/// The portal [url] belongs to: same site (with or without "www.", or a
+/// part of it such as login.example.gov.in), preferring the portal whose
+/// address matches the most of the page's path. A page made by the site
+/// (`blob:https://…`) counts as the site. Null for other sites.
+Portal? portalForUrl(Iterable<Portal> portals, Uri url) {
+  final page = url.scheme == 'blob' ? Uri.tryParse(url.path) : url;
+  if (page == null || page.host.isEmpty) return null;
+  String bare(String host) =>
+      host.toLowerCase().startsWith('www.') ? host.substring(4).toLowerCase() : host.toLowerCase();
+  final host = bare(page.host);
+  Portal? best;
+  var bestScore = -1;
+  for (final portal in portals) {
+    final target = Uri.tryParse(portal.url.trim());
+    if (target == null || target.host.isEmpty) continue;
+    final portalHost = bare(target.host);
+    if (host != portalHost && !host.endsWith('.$portalHost')) continue;
+    final path = target.path.toLowerCase();
+    final onPath = path.isEmpty || path == '/' || page.path.toLowerCase().startsWith(path);
+    // Same site first, then the longest matching path.
+    final score = (host == portalHost ? 10000 : 0) + (onPath ? path.length : -1);
+    if (score > bestScore) {
+      best = portal;
+      bestScore = score;
+    }
+  }
+  return best;
+}

@@ -5,6 +5,9 @@ import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../providers/browser_tabs_provider.dart';
 import 'address_bar.dart';
+import 'browser_menu.dart';
+import 'downloads_button.dart';
+import 'portals_menu.dart';
 
 /// Back, forward, reload / stop, home and the address bar.
 class BrowserToolbar extends ConsumerWidget {
@@ -57,7 +60,12 @@ class BrowserToolbar extends ConsumerWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           const Expanded(child: AddressBar()),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.xs),
+          const PortalsMenuButton(),
+          const SaveShownFileButton(),
+          const DownloadsButton(),
+          const BrowserMenu(),
+          const SizedBox(width: AppSpacing.xs),
         ],
       ),
     );

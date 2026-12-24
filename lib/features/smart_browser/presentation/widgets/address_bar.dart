@@ -6,6 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../domain/address_input.dart';
 import '../providers/browser_tabs_provider.dart';
+import 'bookmark_bar.dart';
+import 'portals_menu.dart';
 
 /// Rounded address bar: security sign, the page's address, and typing an
 /// address or a Google search. Esc puts the current address back.
@@ -98,6 +100,8 @@ class _AddressBarState extends ConsumerState<AddressBar> {
             borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.5),
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 36),
+          suffixIcon: const Row(mainAxisSize: MainAxisSize.min, children: [OfficialPortalBadge(), BookmarkStar()]),
+          suffixIconConstraints: const BoxConstraints(minHeight: 24),
           prefixIcon: Tooltip(
             message: secure
                 ? 'Secure connection (HTTPS)'

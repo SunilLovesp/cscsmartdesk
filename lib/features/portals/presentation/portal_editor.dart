@@ -11,22 +11,26 @@ import '../data/portal_repository.dart';
 import '../domain/portal.dart';
 
 /// Adds or edits a portal.
-Future<void> showPortalEditor(BuildContext context, {Portal? original}) => showDialog<void>(
+/// Edits [original], or adds a portal (pre-filled with [name] and [url],
+/// e.g. the page open in the Smart Browser).
+Future<void> showPortalEditor(BuildContext context, {Portal? original, String? name, String? url}) => showDialog<void>(
   context: context,
-  builder: (_) => _PortalEditor(original: original),
+  builder: (_) => _PortalEditor(original: original, name: name, url: url),
 );
 
 class _PortalEditor extends ConsumerStatefulWidget {
-  const _PortalEditor({this.original});
+  const _PortalEditor({this.original, this.name, this.url});
   final Portal? original;
+  final String? name;
+  final String? url;
 
   @override
   ConsumerState<_PortalEditor> createState() => _PortalEditorState();
 }
 
 class _PortalEditorState extends ConsumerState<_PortalEditor> {
-  late final _name = TextEditingController(text: widget.original?.name ?? '');
-  late final _url = TextEditingController(text: widget.original?.url ?? 'https://');
+  late final _name = TextEditingController(text: widget.original?.name ?? widget.name ?? '');
+  late final _url = TextEditingController(text: widget.original?.url ?? widget.url ?? 'https://');
   late final _notes = TextEditingController(text: widget.original?.notes ?? '');
   late final _how = TextEditingController();
   late PortalCategory _category = widget.original?.category ?? PortalCategory.other;

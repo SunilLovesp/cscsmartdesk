@@ -18,3 +18,41 @@ class BrowserSessionTabs extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// Smart Browser bookmarks and their folders (v14). Each sits in a folder
+/// ([parentId]) or at the top of the bookmarks bar / other bookmarks
+/// ([root]).
+@DataClassName('BrowserBookmarkRow')
+class BrowserBookmarks extends Table {
+  TextColumn get id => text()();
+
+  /// The folder it is in, or null at the top of [root].
+  TextColumn get parentId => text().nullable().references(BrowserBookmarks, #id, onDelete: KeyAction.cascade)();
+
+  /// 'bar' (shown under the toolbar) or 'other'.
+  TextColumn get root => text().withDefault(const Constant('bar'))();
+  BoolColumn get isFolder => boolean().withDefault(const Constant(false))();
+  TextColumn get title => text()();
+
+  /// Empty for folders.
+  TextColumn get url => text().withDefault(const Constant(''))();
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Pages visited in the Smart Browser (v14), kept for the chosen number of
+/// days. Addresses are stored without anything that looks like a password,
+/// OTP, token or ID number (see historySafeUrl); private tabs are never
+/// recorded.
+@DataClassName('BrowserHistoryRow')
+@TableIndex(name: 'browser_history_visited', columns: {#visitedAt})
+@TableIndex(name: 'browser_history_url', columns: {#url})
+class BrowserHistory extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get url => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  DateTimeColumn get visitedAt => dateTime()();
+}
