@@ -2,7 +2,7 @@ import 'package:cscsmartdesk/core/providers/core_providers.dart';
 import 'package:cscsmartdesk/database/app_database.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/browser_session_repository.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/history_repository.dart';
-import 'package:cscsmartdesk/features/smart_browser/domain/browser_url_policy.dart';
+import 'package:cscsmartdesk/features/smart_browser/domain/internal_pages.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_session.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:drift/native.dart';
@@ -26,7 +26,7 @@ void main() {
 
     test('starts with one home tab', () {
       expect(session().tabs, hasLength(1));
-      expect(session().active.url, BrowserUrls.home);
+      expect(session().active.url, InternalPage.start.url, reason: 'the SmartDesk start page');
       expect(session().restored, isTrue);
     });
 
@@ -34,7 +34,7 @@ void main() {
       final first = session().activeId;
       final second = tabs().newTab(url: u('https://a.example.org/'));
       expect(session().activeId, second);
-      expect(hosts(), ['www.google.com', 'a.example.org']);
+      expect(hosts(), ['start', 'a.example.org']);
       tabs().select(first);
       expect(session().activeId, first);
       tabs().selectNext();
@@ -75,15 +75,15 @@ void main() {
       final cTab = tabs().newTab(url: u('https://c.example.org/'));
       tabs().select(b);
       tabs().closeTab(b);
-      expect(hosts(), ['www.google.com', 'c.example.org']);
+      expect(hosts(), ['start', 'c.example.org']);
       expect(session().activeId, cTab, reason: 'the tab to the right');
       tabs().closeActiveTab();
       expect(session().activeId, a, reason: 'no tab to the right: the one to the left');
 
       expect(tabs().reopenClosedTab(), isTrue);
-      expect(hosts(), ['www.google.com', 'c.example.org']);
+      expect(hosts(), ['start', 'c.example.org']);
       expect(tabs().reopenClosedTab(), isTrue);
-      expect(hosts(), ['www.google.com', 'b.example.org', 'c.example.org'], reason: 'back where it was');
+      expect(hosts(), ['start', 'b.example.org', 'c.example.org'], reason: 'back where it was');
       expect(session().active.url.host, 'b.example.org');
       expect(tabs().reopenClosedTab(), isFalse);
 
@@ -91,7 +91,7 @@ void main() {
       expect(hosts(), ['b.example.org']);
       tabs().closeActiveTab();
       expect(session().tabs, hasLength(1));
-      expect(session().active.url, BrowserUrls.home, reason: 'never left without a tab');
+      expect(session().active.url, InternalPage.start.url, reason: 'never left without a tab');
     });
 
     test('only the last ten closed tabs are remembered', () {
@@ -107,7 +107,7 @@ void main() {
       tabs().newTab(url: u('https://other.example.org/'));
       tabs().select(a);
       tabs().openPopup(fromId: a, windowId: 7, url: u('https://login.example.org/'));
-      expect(hosts(), ['www.google.com', 'login.example.org', 'other.example.org']);
+      expect(hosts(), ['start', 'login.example.org', 'other.example.org']);
       final popup = session().active;
       expect(popup.windowId, 7);
       tabs().attach(popup.id, FakePage());
@@ -124,7 +124,7 @@ void main() {
 
     test('open() puts a portal in a new tab', () {
       tabs().open(u('https://saralharyana.gov.in/'));
-      expect(hosts(), ['www.google.com', 'saralharyana.gov.in']);
+      expect(hosts(), ['start', 'saralharyana.gov.in']);
       expect(session().active.url.host, 'saralharyana.gov.in');
     });
   });
@@ -137,15 +137,12 @@ void main() {
       tabs().titleChanged(b, 'Bee');
       await Future<void>.delayed(const Duration(milliseconds: 800));
       expect(store.saves, 1, reason: 'several changes, one save');
-      expect(
-        [for (final t in store.saved) (t.url, t.title, t.active)],
-        [('https://www.google.com/', '', false), ('https://b.example.org/x', 'Bee', true)],
-      );
+      expect([for (final t in store.saved) (t.url, t.title, t.active)], [('https://b.example.org/x', 'Bee', true)]);
       c.dispose();
 
       // Next start.
       c = await browserContainer(store);
-      expect(hosts(), ['www.google.com', 'b.example.org']);
+      expect(hosts(), ['b.example.org'], reason: 'the start page is not saved');
       expect(session().active.title, 'Bee');
       expect(session().activeId, b);
       c.dispose();
@@ -162,7 +159,7 @@ void main() {
       expect(hosts(), ['ok.example.org']);
       c.dispose();
       c = await browserContainer(MemorySessionStore([(id: '1', url: 'javascript:alert(1)', title: '', active: true)]));
-      expect(hosts(), ['www.google.com']);
+      expect(hosts(), ['start']);
       c.dispose();
     });
 
@@ -180,7 +177,7 @@ void main() {
       c.read(browserTabsProvider.notifier).open(u('https://pmkisan.gov.in/'));
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
-      expect(hosts(), ['saved.example.org', 'www.google.com', 'pmkisan.gov.in']);
+      expect(hosts(), ['saved.example.org', 'start', 'pmkisan.gov.in']);
       expect(session().active.url.host, 'pmkisan.gov.in');
       c.dispose();
     });

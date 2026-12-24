@@ -80,7 +80,11 @@ class AppShell extends ConsumerWidget {
                       child: ClipRect(
                         // The browser stays alive (tabs, pages) while other modules are open.
                         child: SmartBrowserHost(
-                          visible: AppSections.forLocation(location) == AppSections.smartBrowser,
+                          visible: const {
+                            AppSections.smartBrowser,
+                            AppSections.whatsapp,
+                          }.contains(AppSections.forLocation(location)),
+                          whatsapp: AppSections.forLocation(location) == AppSections.whatsapp,
                           child: child,
                         ),
                       ),

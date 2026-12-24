@@ -60,6 +60,7 @@ class BrowserToolbar extends ConsumerWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           const Expanded(child: AddressBar()),
+          const _ZoomChip(),
           const SizedBox(width: AppSpacing.xs),
           const PortalsMenuButton(),
           const SaveShownFileButton(),
@@ -67,6 +68,26 @@ class BrowserToolbar extends ConsumerWidget {
           const BrowserMenu(),
           const SizedBox(width: AppSpacing.xs),
         ],
+      ),
+    );
+  }
+}
+
+/// The page zoom when it is not 100 % (macOS); click for 100 %.
+class _ZoomChip extends ConsumerWidget {
+  const _ZoomChip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final zoom = ref.watch(browserProvider.select((t) => t.zoom));
+    if ((zoom - 1.0).abs() < 0.001) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(left: AppSpacing.xs),
+      child: ActionChip(
+        visualDensity: VisualDensity.compact,
+        tooltip: 'Zoom: click for 100 % (⌘0)',
+        label: Text('${(zoom * 100).round()} %'),
+        onPressed: ref.read(browserTabsProvider.notifier).resetZoom,
       ),
     );
   }

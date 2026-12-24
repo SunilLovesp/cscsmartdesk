@@ -1,4 +1,5 @@
 import 'package:cscsmartdesk/features/smart_browser/domain/browser_url_policy.dart';
+import 'package:cscsmartdesk/features/smart_browser/domain/internal_pages.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_tab.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/widgets/browser_web_view.dart';
@@ -61,7 +62,7 @@ void main() {
       addTearDown(c.dispose);
       final tabs = c.read(browserTabsProvider.notifier);
       final id = c.read(browserProvider).id;
-      expect(c.read(browserProvider).url, BrowserUrls.home);
+      expect(c.read(browserProvider).url, InternalPage.start.url);
 
       tabs.loadStarted(id, Uri.parse('http://example.org/a'));
       expect(c.read(browserProvider).loading, isTrue);

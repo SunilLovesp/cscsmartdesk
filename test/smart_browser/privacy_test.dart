@@ -6,6 +6,7 @@ import 'package:cscsmartdesk/features/smart_browser/data/repositories/browser_se
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/downloads_repository.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/history_repository.dart';
 import 'package:cscsmartdesk/features/smart_browser/data/repositories/site_permissions_repository.dart';
+import 'package:cscsmartdesk/features/smart_browser/domain/internal_pages.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_download.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/screens/browser_settings_screen.dart';
@@ -39,7 +40,7 @@ void main() {
       expect(c.read(browserProvider).private, isTrue, reason: 'shares its page session');
 
       await Future<void>.delayed(const Duration(milliseconds: 800));
-      expect(store.saved.map((t) => t.url), ['https://www.google.com/'], reason: 'not saved for next start');
+      expect(store.saved, isEmpty, reason: 'not saved for next start (nor the start page)');
 
       tabs.closePrivateTabs();
       expect(c.read(browserTabsProvider).privateCount, 0);
@@ -67,7 +68,7 @@ void main() {
       final store = MemorySessionStore([(id: 's', url: 'https://saved.example.org/', title: '', active: true)]);
       final c = await browserContainer(store, null, {BrowserSettingsController.key: '{"restoreTabs":false}'});
       addTearDown(c.dispose);
-      expect(c.read(browserTabsProvider).tabs.single.url.host, 'www.google.com');
+      expect(c.read(browserTabsProvider).tabs.single.url, InternalPage.start.url);
       c.read(browserTabsProvider.notifier).newTab(url: u('https://x.org/'));
       await Future<void>.delayed(const Duration(milliseconds: 800));
       expect(store.saved, isEmpty);

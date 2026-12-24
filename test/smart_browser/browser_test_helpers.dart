@@ -55,6 +55,25 @@ class FakePage implements PageCommands {
 
   @override
   Future<Map<String, String>> requestHeaders(Uri url) async => {'Cookie': ?cookie};
+  @override
+  Future<void> findAll(String text) async => calls.add('find $text');
+  @override
+  Future<void> findNext({bool forward = true}) async => calls.add(forward ? 'find next' : 'find previous');
+  @override
+  Future<void> clearFind() async => calls.add('clear find');
+  @override
+  Future<void> setZoom(double zoom) async => calls.add('zoom $zoom');
+
+  /// What createPdf returns.
+  Uint8List? pdf;
+  @override
+  Future<Uint8List?> createPdf() async {
+    calls.add('pdf');
+    return pdf;
+  }
+
+  @override
+  Future<void> printPage() async => calls.add('print');
 }
 
 /// Visits in memory.

@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/core_providers.dart';
 import '../../../../widgets/app_messenger.dart';
 import '../../../portals/data/portal_repository.dart';
 import '../../../portals/domain/portal.dart';
 import '../../../portals/presentation/portal_editor.dart';
 import '../../data/repositories/browser_settings_repository.dart';
 import '../../domain/internal_pages.dart';
+import '../page_actions.dart';
 import '../providers/browser_tabs_provider.dart';
 import '../screens/browser_settings_screen.dart';
+import 'find_bar.dart';
 
 /// The page menu (⋮): add the site to the Portal Dashboard, open it in the
 /// computer's browser, copy its address.
@@ -24,9 +27,38 @@ class BrowserMenu extends ConsumerWidget {
     final known = portalForUrl(portals, tab.url);
     final showBar = ref.watch(browserSettingsProvider.select((s) => s.showBookmarksBar));
     final temporary = ref.watch(browserTabsProvider.select((s) => s.temporarySession));
+    final mac = ref.watch(appPlatformProvider).isMacOS;
 
     return MenuAnchor(
       menuChildren: [
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.search_rounded),
+          onPressed: web ? () => openFindBar(ref) : null,
+          child: const Text('Find in page…'),
+        ),
+        if (mac)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.zoom_in_rounded),
+            onPressed: web ? ref.read(browserTabsProvider.notifier).zoomIn : null,
+            child: const Text('Zoom in'),
+          ),
+        if (mac)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.zoom_out_rounded),
+            onPressed: web ? ref.read(browserTabsProvider.notifier).zoomOut : null,
+            child: const Text('Zoom out'),
+          ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.print_outlined),
+          onPressed: web ? () => printPage(ref) : null,
+          child: const Text('Print…'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.picture_as_pdf_outlined),
+          onPressed: web ? () => savePageAsPdf(ref) : null,
+          child: const Text('Save page as PDF to Document Studio'),
+        ),
+        const Divider(),
         MenuItemButton(
           leadingIcon: const Icon(Icons.history_rounded),
           onPressed: () => ref.read(browserTabsProvider.notifier).openInternal(InternalPage.history),

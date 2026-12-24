@@ -92,6 +92,12 @@ class BrowserSettingsScreen extends ConsumerWidget {
             title: const Text('Bring back tabs when SmartDesk starts'),
             subtitle: const Text('Off: tabs are not saved; the browser starts with one new tab.'),
           ),
+          SwitchListTile(
+            value: s.startPage,
+            onChanged: settings.setStartPage,
+            title: const Text('New tabs show the SmartDesk start page'),
+            subtitle: const Text('Search and your portals. Off: new tabs open Google.'),
+          ),
           ListTile(
             title: const Text('Keep history for'),
             subtitle: const Text('Older pages are removed automatically. Secrets in addresses are never recorded.'),

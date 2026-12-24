@@ -39,17 +39,26 @@ class BrowserTabBar extends ConsumerWidget {
           return Row(
             children: [
               Flexible(
-                child: ListView.builder(
+                // Drag a tab to move it.
+                child: ReorderableListView.builder(
                   scrollDirection: Axis.horizontal,
                   shrinkWrap: true,
+                  buildDefaultDragHandles: false,
                   itemCount: ids.length,
-                  itemExtent: width,
-                  itemBuilder: (_, i) => _TabChip(
+                  onReorderItem: tabs.moveTab,
+                  proxyDecorator: (child, _, _) => Material(color: Colors.transparent, elevation: 4, child: child),
+                  itemBuilder: (_, i) => ReorderableDragStartListener(
                     key: ValueKey(ids[i]),
-                    id: ids[i],
-                    active: ids[i] == activeId,
-                    onSelect: () => tabs.select(ids[i]),
-                    onClose: () => tabs.closeTab(ids[i]),
+                    index: i,
+                    child: SizedBox(
+                      width: width,
+                      child: _TabChip(
+                        id: ids[i],
+                        active: ids[i] == activeId,
+                        onSelect: () => tabs.select(ids[i]),
+                        onClose: () => tabs.closeTab(ids[i]),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -83,7 +92,7 @@ class BrowserTabBar extends ConsumerWidget {
 }
 
 class _TabChip extends ConsumerStatefulWidget {
-  const _TabChip({super.key, required this.id, required this.active, required this.onSelect, required this.onClose});
+  const _TabChip({required this.id, required this.active, required this.onSelect, required this.onClose});
 
   final String id;
   final bool active;
@@ -216,6 +225,7 @@ class _TabIcon extends StatelessWidget {
     if (internal != null) {
       return Icon(
         switch (internal) {
+          InternalPage.start => Icons.travel_explore_rounded,
           InternalPage.history => Icons.history_rounded,
           InternalPage.bookmarks => Icons.bookmarks_outlined,
           InternalPage.downloads => Icons.download_rounded,

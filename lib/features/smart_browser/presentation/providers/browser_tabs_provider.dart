@@ -36,7 +36,24 @@ abstract interface class PageCommands {
   /// Headers that make a download request look like the page's own:
   /// its cookies for [url], user agent and the page address (referrer).
   Future<Map<String, String>> requestHeaders(Uri url);
+
+  /// Find in page: highlights every match of [text] and selects the first.
+  Future<void> findAll(String text);
+  Future<void> findNext({bool forward = true});
+  Future<void> clearFind();
+
+  /// Page zoom (1.0 = 100 %); macOS.
+  Future<void> setZoom(double zoom);
+
+  /// The page as a PDF; null if the engine cannot.
+  Future<Uint8List?> createPdf();
+
+  /// Opens the system print dialog for the page.
+  Future<void> printPage();
 }
+
+/// Zoom steps for ⌘+ / ⌘−.
+const zoomSteps = [0.5, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];
 
 final _log = Logger('BrowserTabs');
 const _uuid = Uuid();
@@ -49,10 +66,13 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   Timer? _saveTimer;
   late String _firstTabId;
 
+  /// What a new tab (and Home) opens: the SmartDesk start page, or Google.
+  Uri get _newTabUrl => ref.read(browserSettingsProvider).startPage ? InternalPage.start.url : BrowserUrls.home;
+
   @override
   BrowserSession build() {
     ref.onDispose(() => _saveTimer?.cancel());
-    final first = _newTab(BrowserUrls.home);
+    final first = _newTab(_newTabUrl);
     _firstTabId = first.id;
     Future.microtask(_restore);
     return BrowserSession(tabs: [first], activeId: first.id);
@@ -229,7 +249,7 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   /// Opens a new tab in front (⌘T / Ctrl+T), at the home page unless [url].
   /// It is private if asked, or during a temporary session.
   String newTab({Uri? url, bool focusAddressBar = false, bool? private}) {
-    final tab = _newTab(url ?? BrowserUrls.home, private: private ?? state.temporarySession);
+    final tab = _newTab(url ?? _newTabUrl, private: private ?? state.temporarySession);
     _setTabs([...state.tabs, tab], activeId: tab.id);
     if (focusAddressBar) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -266,6 +286,50 @@ class BrowserTabsController extends Notifier<BrowserSession> {
     _setTabs(tabs, activeId: tab.id);
   }
 
+  /// Drag in the tab strip: moves the tab at [from] so it ends up at
+  /// position [to].
+  void moveTab(int from, int to) {
+    final tabs = [...state.tabs];
+    if (from < 0 || from >= tabs.length || from == to) return;
+    final tab = tabs.removeAt(from);
+    tabs.insert(to.clamp(0, tabs.length), tab);
+    _setTabs(tabs);
+  }
+
+  // ------------------------------------------------- find in page, zoom
+
+  void find(String text) {
+    final page = _pages[state.activeId];
+    if (text.isEmpty) {
+      endFind();
+      return;
+    }
+    page?.findAll(text);
+  }
+
+  void findNext({bool forward = true}) => _pages[state.activeId]?.findNext(forward: forward);
+
+  void endFind() {
+    _pages[state.activeId]?.clearFind();
+    _update(state.activeId, (t) => t.findMatches == null ? t : t.copyWith(clearFind: true));
+  }
+
+  /// The engine's count for the current search in tab [id].
+  void findResult(String id, {required int active, required int matches}) =>
+      _update(id, (t) => t.copyWith(findActive: active, findMatches: matches));
+
+  void zoomIn() => _zoomTo(zoomSteps.firstWhere((z) => z > state.active.zoom + 0.001, orElse: () => zoomSteps.last));
+
+  void zoomOut() => _zoomTo(zoomSteps.lastWhere((z) => z < state.active.zoom - 0.001, orElse: () => zoomSteps.first));
+
+  void resetZoom() => _zoomTo(1.0);
+
+  void _zoomTo(double zoom) {
+    final id = state.activeId;
+    _pages[id]?.setZoom(zoom);
+    _update(id, (t) => t.copyWith(zoom: zoom));
+  }
+
   void select(String id) {
     if (id != state.activeId && state.byId(id) != null) _setTabs(state.tabs, activeId: id);
   }
@@ -294,7 +358,7 @@ class BrowserTabsController extends Notifier<BrowserSession> {
         : closed;
     final rest = [...tabs]..removeAt(i);
     if (rest.isEmpty) {
-      final fresh = _newTab(BrowserUrls.home, private: state.temporarySession);
+      final fresh = _newTab(_newTabUrl, private: state.temporarySession);
       _setTabs([fresh], activeId: fresh.id, closed: trimmed);
       return;
     }
@@ -316,6 +380,17 @@ class BrowserTabsController extends Notifier<BrowserSession> {
     final copy = _newTab(tab.url, private: tab.private);
     final i = state.tabs.indexWhere((t) => t.id == id);
     _setTabs([...state.tabs]..insert(i + 1, copy), activeId: copy.id);
+  }
+
+  /// WhatsApp Web: brings its tab to front, or opens one (a normal tab, so
+  /// the sign-in is kept between runs).
+  void showWhatsApp() {
+    final open = state.tabs.where((t) => !t.private && isWhatsApp(t.url)).firstOrNull;
+    if (open != null) {
+      select(open.id);
+    } else {
+      newTab(url: BrowserUrls.whatsapp, private: false);
+    }
   }
 
   /// Temporary session (serving a customer): every new tab is private until
@@ -344,7 +419,7 @@ class BrowserTabsController extends Notifier<BrowserSession> {
   /// Returns how many tabs were open.
   Future<int> resetTabs() async {
     final n = state.tabs.length;
-    final fresh = _newTab(BrowserUrls.home);
+    final fresh = _newTab(_newTabUrl);
     final previous = state.activeId;
     state = BrowserSession(tabs: [fresh], activeId: fresh.id, restored: true);
     unawaited(_pages[previous]?.releaseFocus());
@@ -376,7 +451,7 @@ class BrowserTabsController extends Notifier<BrowserSession> {
     return true;
   }
 
-  void goHome() => _navigate(state.activeId, BrowserUrls.home);
+  void goHome() => _navigate(state.activeId, _newTabUrl);
 
   /// Opens [url] in the tab in front (a bookmark, a history entry).
   void openHere(Uri url) => _navigate(state.activeId, url);
@@ -439,6 +514,14 @@ final browserProvider = Provider<BrowserTab>((ref) => ref.watch(browserTabsProvi
 final browserTabProvider = Provider.family<BrowserTab?, String>(
   (ref, id) => ref.watch(browserTabsProvider.select((s) => s.byId(id))),
 );
+
+/// Unread WhatsApp chats (from WhatsApp Web's title), for the top bar.
+final whatsappUnreadProvider = Provider<int>((ref) {
+  final title = ref.watch(
+    browserTabsProvider.select((s) => s.tabs.where((t) => !t.private && isWhatsApp(t.url)).firstOrNull?.title ?? ''),
+  );
+  return whatsappUnread(title);
+});
 
 /// Focus of the address bar, shared with the keyboard shortcuts.
 final addressBarFocusProvider = Provider<FocusNode>((ref) {

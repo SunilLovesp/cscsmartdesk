@@ -1,5 +1,5 @@
 import 'package:cscsmartdesk/features/smart_browser/domain/address_input.dart';
-import 'package:cscsmartdesk/features/smart_browser/domain/browser_url_policy.dart';
+import 'package:cscsmartdesk/features/smart_browser/domain/internal_pages.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_tab.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/widgets/browser_web_view.dart';
@@ -97,7 +97,7 @@ void main() {
 
     test('home opens the home page', () {
       ctl().goHome();
-      expect(page.calls, ['load ${BrowserUrls.home}']);
+      expect(page.calls, ['load ${InternalPage.start.url}']);
     });
 
     test('without a page on screen, commands set where the browser opens', () {

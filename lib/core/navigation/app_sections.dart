@@ -238,6 +238,18 @@ abstract final class AppSections {
     keywords: ['browser', 'web', 'internet', 'website', 'google', 'search', 'chrome', 'edge', 'url', 'online'],
   );
 
+  static const whatsapp = AppSection(
+    id: 'whatsapp',
+    label: 'WhatsApp Web',
+    path: '/whatsapp',
+    icon: Icons.chat_outlined,
+    selectedIcon: Icons.chat_rounded,
+    group: SectionGroup.customers,
+    description: 'Message customers on WhatsApp Web without leaving SmartDesk',
+    available: true,
+    keywords: ['whatsapp', 'message', 'chat', 'customer', 'send', 'document', 'status update'],
+  );
+
   static const serviceGuide = AppSection(
     id: 'service-guide',
     label: 'Service & Fee Guide',
@@ -445,6 +457,7 @@ abstract final class AppSections {
     applicationTracker,
     portals,
     smartBrowser,
+    whatsapp,
     serviceGuide,
     billing,
     khata,

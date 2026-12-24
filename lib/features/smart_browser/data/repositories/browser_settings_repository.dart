@@ -14,6 +14,7 @@ class BrowserSettings {
     this.showBookmarksBar = true,
     this.askWhereToSave = false,
     this.restoreTabs = true,
+    this.startPage = true,
   });
 
   final HistoryRetention historyRetention;
@@ -25,16 +26,21 @@ class BrowserSettings {
   /// Bring back the tabs from last time when SmartDesk starts.
   final bool restoreTabs;
 
+  /// New tabs (and Home) show the SmartDesk start page; otherwise Google.
+  final bool startPage;
+
   BrowserSettings copyWith({
     HistoryRetention? historyRetention,
     bool? showBookmarksBar,
     bool? askWhereToSave,
     bool? restoreTabs,
+    bool? startPage,
   }) => BrowserSettings(
     historyRetention: historyRetention ?? this.historyRetention,
     showBookmarksBar: showBookmarksBar ?? this.showBookmarksBar,
     askWhereToSave: askWhereToSave ?? this.askWhereToSave,
     restoreTabs: restoreTabs ?? this.restoreTabs,
+    startPage: startPage ?? this.startPage,
   );
 
   Map<String, Object?> toJson() => {
@@ -42,6 +48,7 @@ class BrowserSettings {
     'showBookmarksBar': showBookmarksBar,
     'askWhereToSave': askWhereToSave,
     'restoreTabs': restoreTabs,
+    'startPage': startPage,
   };
 
   static BrowserSettings fromJson(Map<String, Object?> j) => BrowserSettings(
@@ -49,6 +56,7 @@ class BrowserSettings {
     showBookmarksBar: j['showBookmarksBar'] as bool? ?? true,
     askWhereToSave: j['askWhereToSave'] as bool? ?? false,
     restoreTabs: j['restoreTabs'] as bool? ?? true,
+    startPage: j['startPage'] as bool? ?? true,
   );
 }
 
@@ -79,6 +87,8 @@ class BrowserSettingsController extends Notifier<BrowserSettings> {
   Future<void> setAskWhereToSave(bool value) => _save(state.copyWith(askWhereToSave: value));
 
   Future<void> setRestoreTabs(bool value) => _save(state.copyWith(restoreTabs: value));
+
+  Future<void> setStartPage(bool value) => _save(state.copyWith(startPage: value));
 }
 
 final browserSettingsProvider = NotifierProvider<BrowserSettingsController, BrowserSettings>(

@@ -177,7 +177,7 @@ void main() {
       expect(c.read(browserTabsProvider).tabs, hasLength(3));
       expect(c.read(browserProvider).displayTitle, 'History');
       await Future<void>.delayed(const Duration(milliseconds: 800));
-      expect(store.saved.map((t) => t.url), ['https://www.google.com/'], reason: 'SmartDesk pages are not saved');
+      expect(store.saved, isEmpty, reason: 'SmartDesk pages are not saved');
       tabs.closeTab(historyTab);
       expect(c.read(browserTabsProvider).closed, isEmpty);
     });

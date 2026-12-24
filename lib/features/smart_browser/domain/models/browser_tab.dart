@@ -48,6 +48,9 @@ class BrowserTab {
     this.favicon,
     this.windowId,
     this.private = false,
+    this.zoom = 1.0,
+    this.findMatches,
+    this.findActive,
   });
 
   final String id;
@@ -82,6 +85,14 @@ class BrowserTab {
   /// when it closes; it is never saved, remembered or put in history.
   final bool private;
 
+  /// Page zoom (1.0 = 100 %).
+  final double zoom;
+
+  /// Find in page: how many matches, and which one is selected (1-based).
+  /// Null while not searching.
+  final int? findMatches;
+  final int? findActive;
+
   bool get isSecure => isSecureUrl(url);
 
   /// Page title, or the site's name before the title arrives.
@@ -104,6 +115,10 @@ class BrowserTab {
     Uri? favicon,
     bool clearFavicon = false,
     bool clearWindowId = false,
+    double? zoom,
+    int? findMatches,
+    int? findActive,
+    bool clearFind = false,
   }) => BrowserTab(
     id: id,
     url: url ?? this.url,
@@ -117,5 +132,8 @@ class BrowserTab {
     favicon: clearFavicon ? null : (favicon ?? this.favicon),
     windowId: clearWindowId ? null : windowId,
     private: private,
+    zoom: zoom ?? this.zoom,
+    findMatches: clearFind ? null : (findMatches ?? this.findMatches),
+    findActive: clearFind ? null : (findActive ?? this.findActive),
   );
 }

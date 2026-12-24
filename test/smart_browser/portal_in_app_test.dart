@@ -32,7 +32,7 @@ void main() {
       expect(find.byType(SmartBrowserScreen), findsOneWidget);
       // In a new tab, in front of the home tab.
       final session = c.read(browserTabsProvider);
-      expect([for (final t in session.tabs) t.url.host], ['www.google.com', 'saralharyana.gov.in']);
+      expect([for (final t in session.tabs) t.url.host], ['start', 'saralharyana.gov.in']);
       expect(c.read(browserProvider).url.toString(), 'https://saralharyana.gov.in/');
       await until(t, () => c.read(portalsProvider).value!.firstWhere((p) => p.id == 'p-saral').openCount == 1);
       await disposeApp(t);

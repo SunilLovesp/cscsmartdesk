@@ -3,6 +3,8 @@
 library;
 
 enum InternalPage {
+  /// What a new tab shows: search and the operator's portals.
+  start('New tab'),
   history('History'),
   bookmarks('Bookmarks'),
   downloads('Downloads'),

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/navigation/app_sections.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/shortcuts/app_commands.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../features/notifications/presentation/notifications_panel.dart';
 import '../../features/settings/domain/app_settings.dart';
 import '../../features/settings/presentation/settings_controller.dart';
+import '../../features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import '../../security/app_lock_controller.dart';
 import '../ui_bits.dart';
 
@@ -67,6 +70,7 @@ class AppTopBar extends ConsumerWidget {
             onPressed: _cmd('shortcuts').onInvoke,
             icon: const Icon(Icons.keyboard_outlined),
           ),
+          const _WhatsAppButton(),
           NotificationsButton(tooltip: tip('Notifications', 'notifications')),
           if (pinConfigured) ...[
             const SizedBox(width: AppSpacing.xs),
@@ -133,6 +137,27 @@ class _SearchTriggerState extends State<_SearchTrigger> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// WhatsApp Web, one click away from any module, with the unread count
+/// WhatsApp shows in its title.
+class _WhatsAppButton extends ConsumerWidget {
+  const _WhatsAppButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(whatsappUnreadProvider);
+    return IconButton(
+      tooltip: unread > 0 ? 'WhatsApp Web: $unread unread' : 'WhatsApp Web',
+      onPressed: () => context.go(AppSections.whatsapp.path),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        backgroundColor: const Color(0xFF25D366),
+        label: Text(unread > 99 ? '99+' : '$unread'),
+        child: const Icon(Icons.chat_outlined),
       ),
     );
   }

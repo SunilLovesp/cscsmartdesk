@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/navigation/app_sections.dart';
@@ -19,10 +20,12 @@ import '../widgets/bookmark_bar.dart';
 import '../widgets/browser_tab_bar.dart';
 import '../widgets/browser_toolbar.dart';
 import '../widgets/browser_web_view.dart';
+import '../widgets/find_bar.dart';
 import 'bookmarks_screen.dart';
 import 'browser_history_screen.dart';
 import 'browser_settings_screen.dart';
 import 'downloads_screen.dart';
+import 'start_page_screen.dart';
 
 /// The Smart Browser's route. The browser itself is [SmartBrowserHost],
 /// kept in the app shell so tabs and their pages survive visits to other
@@ -38,10 +41,13 @@ class SmartBrowserScreen extends StatelessWidget {
 /// Smart Browser is opened, then hidden (not destroyed) while another module
 /// is on screen. Hidden pages keep their history and what was typed in them.
 class SmartBrowserHost extends ConsumerStatefulWidget {
-  const SmartBrowserHost({super.key, required this.visible, required this.child});
+  const SmartBrowserHost({super.key, required this.visible, this.whatsapp = false, required this.child});
 
-  /// True while the Smart Browser route is on screen.
+  /// True while the Smart Browser (or WhatsApp Web) route is on screen.
   final bool visible;
+
+  /// WhatsApp Web: the browser shows only WhatsApp's page, full size.
+  final bool whatsapp;
 
   /// The routed page underneath.
   final Widget child;
@@ -52,6 +58,7 @@ class SmartBrowserHost extends ConsumerStatefulWidget {
 
 class _SmartBrowserHostState extends ConsumerState<SmartBrowserHost> {
   late bool _started = widget.visible;
+  var _wasWhatsApp = false;
 
   @override
   void didUpdateWidget(SmartBrowserHost old) {
@@ -77,6 +84,14 @@ class _SmartBrowserHostState extends ConsumerState<SmartBrowserHost> {
     final allowed = ref.watch(licenseProvider.select((s) => s.allows(tierFor(AppSections.smartBrowser))));
     final show = widget.visible && allowed;
     if (show != ref.read(browserOnScreenProvider)) _report(show);
+    // Arriving at WhatsApp Web: its tab comes to front (opened if needed).
+    final whatsapp = show && widget.whatsapp;
+    if (whatsapp && !_wasWhatsApp) {
+      Future.microtask(() {
+        if (mounted) ref.read(browserTabsProvider.notifier).showWhatsApp();
+      });
+    }
+    _wasWhatsApp = whatsapp;
     // macOS: hide the native web views whenever they are not drawn.
     ref.listen(webViewsVisibleProvider, (_, visible) => NativeWebViews.setVisible(visible));
     return Stack(
@@ -86,7 +101,10 @@ class _SmartBrowserHostState extends ConsumerState<SmartBrowserHost> {
         if (_started && allowed)
           Offstage(
             offstage: !show,
-            child: TickerMode(enabled: show, child: const SmartBrowserView()),
+            child: TickerMode(
+              enabled: show,
+              child: SmartBrowserView(focused: widget.whatsapp),
+            ),
           ),
       ],
     );
@@ -95,11 +113,15 @@ class _SmartBrowserHostState extends ConsumerState<SmartBrowserHost> {
 
 /// CSC Smart Browser: tabs, toolbar and pages.
 class SmartBrowserView extends ConsumerWidget {
-  const SmartBrowserView({super.key});
+  const SmartBrowserView({super.key, this.focused = false});
+
+  /// WhatsApp Web: only the page, without tabs and toolbar.
+  final bool focused;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final engine = ref.watch(browserEngineProvider);
+    final section = focused ? AppSections.whatsapp : AppSections.smartBrowser;
     return Material(
       color: Theme.of(context).colorScheme.surface,
       child: switch (engine) {
@@ -107,9 +129,14 @@ class SmartBrowserView extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BrowserTabBar(),
-              const BrowserToolbar(),
-              const BookmarkBar(),
+              if (focused)
+                const _WhatsAppHeader()
+              else ...[
+                const BrowserTabBar(),
+                const BrowserToolbar(),
+                const FindBar(),
+                const BookmarkBar(),
+              ],
               const _ProgressLine(),
               Expanded(
                 child: _UploadDropHint(child: _Pages(environment: e.environment)),
@@ -117,10 +144,53 @@ class SmartBrowserView extends ConsumerWidget {
             ],
           ),
         ),
-        AsyncData(value: final e) => _Unavailable(status: e.status),
-        AsyncError(:final error) => _Unavailable(status: BrowserEngineStatus.unsupported, detail: '$error'),
+        AsyncData(value: final e) => _Unavailable(status: e.status, section: section),
+        AsyncError(:final error) => _Unavailable(
+          status: BrowserEngineStatus.unsupported,
+          section: section,
+          detail: '$error',
+        ),
         _ => const Center(child: CircularProgressIndicator()),
       },
+    );
+  }
+}
+
+/// WhatsApp Web's slim header: title, reload, and the way back to the
+/// browser's tabs.
+class _WhatsAppHeader extends ConsumerWidget {
+  const _WhatsAppHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final unread = ref.watch(whatsappUnreadProvider);
+    return Container(
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Row(
+        children: [
+          Icon(AppSections.whatsapp.selectedIcon, size: 18, color: const Color(0xFF25D366)),
+          const SizedBox(width: AppSpacing.sm),
+          Text(AppSections.whatsapp.label, style: theme.textTheme.titleSmall),
+          if (unread > 0) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Badge(label: Text('$unread'), backgroundColor: const Color(0xFF25D366)),
+          ],
+          const Spacer(),
+          IconButton(
+            tooltip: 'Reload WhatsApp',
+            onPressed: ref.read(browserTabsProvider.notifier).reload,
+            icon: const Icon(Icons.refresh_rounded, size: 20),
+          ),
+          TextButton.icon(
+            onPressed: () => GoRouter.of(context).go(AppSections.smartBrowser.path),
+            icon: const Icon(Icons.tab_outlined, size: 18),
+            label: const Text('Show browser tabs'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -159,6 +229,7 @@ class _Pages extends ConsumerWidget {
               key: ValueKey(t.id),
               offstage: t.id != activeId,
               child: switch (page) {
+                InternalPage.start => const StartPageScreen(),
                 InternalPage.history => const BrowserHistoryScreen(),
                 InternalPage.bookmarks => const BookmarksScreen(),
                 InternalPage.downloads => const DownloadsScreen(),
@@ -240,9 +311,10 @@ class _ProgressLine extends ConsumerWidget {
 }
 
 class _Unavailable extends ConsumerWidget {
-  const _Unavailable({required this.status, this.detail = ''});
+  const _Unavailable({required this.status, required this.section, this.detail = ''});
 
   final BrowserEngineStatus status;
+  final AppSection section;
   final String detail;
 
   @override
@@ -257,11 +329,11 @@ class _Unavailable extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(AppSections.smartBrowser.icon, size: 56, color: theme.colorScheme.primary),
+              Icon(section.icon, size: 56, color: theme.colorScheme.primary),
               const SizedBox(height: AppSpacing.lg),
-              Text(AppSections.smartBrowser.label, style: theme.textTheme.titleLarge),
+              Text(section.label, style: theme.textTheme.titleLarge),
               const SizedBox(height: AppSpacing.xs),
-              Text(AppSections.smartBrowser.description, textAlign: TextAlign.center),
+              Text(section.description, textAlign: TextAlign.center),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 missing

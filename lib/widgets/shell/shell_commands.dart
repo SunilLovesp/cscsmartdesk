@@ -14,9 +14,11 @@ import '../../features/security_privacy/presentation/cleanup_dialog.dart';
 import '../../features/settings/presentation/settings_controller.dart';
 import '../../features/smart_browser/data/repositories/browser_settings_repository.dart';
 import '../../features/smart_browser/domain/internal_pages.dart';
+import '../../features/smart_browser/presentation/page_actions.dart';
 import '../../features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import '../../features/smart_browser/presentation/screens/browser_settings_screen.dart';
 import '../../features/smart_browser/presentation/widgets/bookmark_bar.dart';
+import '../../features/smart_browser/presentation/widgets/find_bar.dart';
 import '../../features/snippets/presentation/snippet_actions.dart';
 import '../../features/tools/presentation/calculator.dart';
 import '../../security/app_lock_controller.dart';
@@ -43,7 +45,7 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
   final router = ref.read(routerProvider);
   BuildContext? dialogContext() => rootNavigatorKey.currentContext;
 
-  final inBrowser = AppSections.forLocation(location) == AppSections.smartBrowser;
+  final inBrowser = const {AppSections.smartBrowser, AppSections.whatsapp}.contains(AppSections.forLocation(location));
   BrowserTabsController browser() => ref.read(browserTabsProvider.notifier);
 
   late final List<AppCommand> commands;
@@ -312,6 +314,61 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
         if (!inBrowser) router.go(AppSections.smartBrowser.path);
         browser().openInternal(InternalPage.bookmarks);
       },
+    ),
+    AppCommand(
+      id: 'browser.find',
+      label: 'Find in page',
+      icon: Icons.search_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyF,
+      enabled: inBrowser,
+      onInvoke: () => openFindBar(ref),
+    ),
+    AppCommand(
+      id: 'browser.print',
+      label: 'Print page',
+      icon: Icons.print_outlined,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyP,
+      enabled: inBrowser,
+      onInvoke: () => printPage(ref),
+    ),
+    AppCommand(
+      id: 'browser.savePdf',
+      label: 'Save page as PDF to Document Studio',
+      icon: Icons.picture_as_pdf_outlined,
+      group: CommandGroup.browser,
+      enabled: inBrowser,
+      keywords: const ['pdf', 'save', 'acknowledgement', 'receipt'],
+      onInvoke: () => savePageAsPdf(ref),
+    ),
+    // Zoom: WKWebView (macOS). WebView2 has its own Ctrl+= / Ctrl+− / Ctrl+0.
+    AppCommand(
+      id: 'browser.zoomIn',
+      label: 'Zoom in',
+      icon: Icons.zoom_in_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.equal,
+      enabled: inBrowser && platform.isMacOS,
+      onInvoke: () => browser().zoomIn(),
+    ),
+    AppCommand(
+      id: 'browser.zoomOut',
+      label: 'Zoom out',
+      icon: Icons.zoom_out_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.minus,
+      enabled: inBrowser && platform.isMacOS,
+      onInvoke: () => browser().zoomOut(),
+    ),
+    AppCommand(
+      id: 'browser.zoomReset',
+      label: 'Actual size',
+      icon: Icons.youtube_searched_for_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.digit0,
+      enabled: inBrowser && platform.isMacOS,
+      onInvoke: () => browser().resetZoom(),
     ),
     AppCommand(
       id: 'browser.reload',

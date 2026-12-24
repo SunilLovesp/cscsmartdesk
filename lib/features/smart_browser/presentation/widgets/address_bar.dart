@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../domain/address_input.dart';
+import '../../domain/internal_pages.dart';
 import '../providers/browser_tabs_provider.dart';
 import 'bookmark_bar.dart';
 import 'portals_menu.dart';
@@ -18,6 +19,9 @@ class AddressBar extends ConsumerStatefulWidget {
   ConsumerState<AddressBar> createState() => _AddressBarState();
 }
 
+/// SmartDesk's own pages (start page, History…) show an empty bar.
+String _shown(Uri url) => internalPageOf(url) == null ? displayAddress(url) : '';
+
 class _AddressBarState extends ConsumerState<AddressBar> {
   final _text = TextEditingController();
   late final FocusNode _focus = ref.read(addressBarFocusProvider);
@@ -29,7 +33,7 @@ class _AddressBarState extends ConsumerState<AddressBar> {
   @override
   void initState() {
     super.initState();
-    _text.text = displayAddress(ref.read(browserProvider).url);
+    _text.text = _shown(ref.read(browserProvider).url);
     _focus.addListener(_focusChanged);
   }
 
@@ -43,11 +47,11 @@ class _AddressBarState extends ConsumerState<AddressBar> {
   void _focusChanged() {
     final url = ref.read(browserProvider).url;
     if (_focus.hasFocus) {
-      _text.text = url.toString();
+      _text.text = internalPageOf(url) == null ? url.toString() : '';
       _selectAll();
       _selectAllOnTap = true;
     } else {
-      _text.text = displayAddress(url);
+      _text.text = _shown(url);
       _selectAllOnTap = false;
     }
   }
@@ -59,14 +63,15 @@ class _AddressBarState extends ConsumerState<AddressBar> {
   }
 
   void _revert() {
-    _text.text = ref.read(browserProvider).url.toString();
+    final url = ref.read(browserProvider).url;
+    _text.text = internalPageOf(url) == null ? url.toString() : '';
     _focus.unfocus();
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen(browserProvider.select((t) => t.url), (_, url) {
-      if (!_focus.hasFocus) _text.text = displayAddress(url);
+      if (!_focus.hasFocus) _text.text = _shown(url);
     });
     final secure = ref.watch(browserProvider.select((t) => t.isSecure));
     final theme = Theme.of(context);

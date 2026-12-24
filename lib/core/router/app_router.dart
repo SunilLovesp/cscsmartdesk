@@ -52,6 +52,7 @@ Widget? _screenFor(AppSection section) => switch (section.id) {
   'auto-fill' => const AutofillScreen(),
   'portals' => const PortalDashboardScreen(),
   'smart-browser' => const SmartBrowserScreen(),
+  'whatsapp' => const SmartBrowserScreen(),
   'service-guide' => const ServiceGuideScreen(),
   'billing' => const BillingScreen(),
   'khata' => const KhataScreen(),

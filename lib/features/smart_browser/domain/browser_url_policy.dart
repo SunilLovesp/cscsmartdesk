@@ -15,9 +15,18 @@ enum UrlDecision {
 }
 
 abstract final class BrowserUrls {
-  /// First page of a new browser.
+  /// Google, for Home when the start page is turned off.
   static final home = Uri.parse('https://www.google.com/');
+
+  /// WhatsApp Web (sidebar → WhatsApp Web).
+  static final whatsapp = Uri.parse('https://web.whatsapp.com/');
 }
+
+/// Whether [url] is WhatsApp Web.
+bool isWhatsApp(Uri url) => url.host.toLowerCase() == BrowserUrls.whatsapp.host;
+
+/// Unread chats WhatsApp Web shows in its title, "(3) WhatsApp"; 0 if none.
+int whatsappUnread(String title) => int.tryParse(RegExp(r'^\((\d+)\)').firstMatch(title.trim())?.group(1) ?? '') ?? 0;
 
 const _webSchemes = {'http', 'https'};
 

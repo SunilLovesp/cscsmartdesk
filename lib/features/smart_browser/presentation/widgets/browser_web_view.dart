@@ -23,6 +23,9 @@ final _log = Logger('SmartBrowser');
 /// memory, apart from other tabs, dropped when it closes.
 InAppWebViewSettings browserSettings({bool private = false}) => InAppWebViewSettings(
   incognito: private,
+  // macOS: identify as Safari (WKWebView's own name lacks the Safari part,
+  // and sites such as WhatsApp Web then refuse it as unsupported).
+  applicationNameForUserAgent: defaultTargetPlatform == TargetPlatform.macOS ? 'Version/18.2 Safari/605.1.15' : null,
   // Every navigation goes through [decideUrl].
   useShouldOverrideUrlLoading: true,
   // Files go to Downloads and the Document Studio (see onDownloadStarting).
@@ -56,8 +59,24 @@ class BrowserWebView extends ConsumerStatefulWidget {
 
 /// The toolbar's commands, carried out by the web view.
 class _WebPageCommands implements PageCommands {
-  _WebPageCommands(this._web);
+  _WebPageCommands(this._web, this._find);
   final InAppWebViewController _web;
+  final FindInteractionController _find;
+
+  @override
+  Future<void> findAll(String text) => _find.findAll(find: text);
+  @override
+  Future<void> findNext({bool forward = true}) => _find.findNext(forward: forward);
+  @override
+  Future<void> clearFind() => _find.clearMatches();
+  @override
+  Future<void> setZoom(double zoom) => _web.setSettings(settings: InAppWebViewSettings(pageZoom: zoom));
+  @override
+  Future<Uint8List?> createPdf() => _web.createPdf();
+  @override
+  Future<void> printPage() async {
+    await _web.printCurrentPage();
+  }
 
   @override
   Future<void> load(Uri url) => _web.loadUrl(urlRequest: URLRequest(url: WebUri.uri(url)));
@@ -135,8 +154,16 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
 
   String get _id => widget.tabId;
 
+  late final FindInteractionController _find = FindInteractionController(
+    onFindResultReceived: (_, active, matches, done) {
+      if (mounted) _tabs.findResult(_id, active: matches == 0 ? 0 : active + 1, matches: matches);
+    },
+  );
+
   void _created(InAppWebViewController c) {
-    _tabs.attach(_id, _commands = _WebPageCommands(c));
+    _tabs.attach(_id, _commands = _WebPageCommands(c, _find));
+    final zoom = ref.read(browserTabProvider(_id))?.zoom ?? 1.0;
+    if (zoom != 1.0) _commands!.setZoom(zoom);
     // A new native view starts visible: match the browser's current state.
     NativeWebViews.setVisible(ref.read(webViewsVisibleProvider));
     // An address set between the first frame and now.
@@ -318,6 +345,7 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
           windowId: windowId,
           initialUrlRequest: windowId == null ? URLRequest(url: WebUri.uri(_initial.url)) : null,
           initialSettings: browserSettings(private: _initial.private),
+          findInteractionController: _find,
           onWebViewCreated: _created,
           shouldOverrideUrlLoading: _onNavigate,
           onCreateWindow: _onCreateWindow,
