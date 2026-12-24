@@ -27,6 +27,10 @@ Future<void> openSection(WidgetTester t, AppSection s) async {
     80,
     scrollable: find.descendant(of: find.byType(AppSidebar), matching: find.byType(Scrollable)),
   );
+  // scrollUntilVisible stops once the entry is partly shown; bring it fully
+  // into view so the tap does not land on the sidebar's edge.
+  await t.ensureVisible(item);
+  await t.pump();
   await t.tap(item);
   await settle(t);
 }

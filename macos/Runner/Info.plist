@@ -28,5 +28,14 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<!-- Smart Browser: some government portals still use plain http://. This
+	     relaxes App Transport Security for web-view content only (the app's own
+	     connections still require HTTPS); such pages show "Not secure".
+	     Certificate checks are never disabled. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

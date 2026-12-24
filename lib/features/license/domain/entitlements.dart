@@ -44,6 +44,7 @@ const sectionTiers = <String, LicenseTier>{
   'pdf-tools': LicenseTier.basic,
   'scanner': LicenseTier.basic,
   'portals': LicenseTier.basic,
+  'smart-browser': LicenseTier.basic,
   'service-guide': LicenseTier.basic,
   'billing': LicenseTier.basic,
   'khata': LicenseTier.basic,

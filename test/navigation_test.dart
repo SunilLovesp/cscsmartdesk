@@ -2,7 +2,7 @@ import 'package:cscsmartdesk/core/navigation/app_sections.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('sidebar has the 24 specified sections in order', () {
+  test('sidebar has the 25 specified sections in order', () {
     expect(AppSections.all.map((s) => s.label), [
       'Dashboard',
       'Smart Document Studio',
@@ -14,6 +14,7 @@ void main() {
       'Auto-Fill Assistant',
       'Application Tracker',
       'Portal Dashboard',
+      'Smart Browser',
       'Service & Fee Guide',
       'Billing & Receipts',
       'Daily Khata',
@@ -32,8 +33,8 @@ void main() {
   });
 
   test('ids and paths are unique; groups keep sidebar order contiguous', () {
-    expect(AppSections.all.map((s) => s.id).toSet(), hasLength(24));
-    expect(AppSections.all.map((s) => s.path).toSet(), hasLength(24));
+    expect(AppSections.all.map((s) => s.id).toSet(), hasLength(25));
+    expect(AppSections.all.map((s) => s.path).toSet(), hasLength(25));
     final flattened = AppSections.grouped.values.expand((g) => g).toList();
     expect(flattened, AppSections.all);
   });

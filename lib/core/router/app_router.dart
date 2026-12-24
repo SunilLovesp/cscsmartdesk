@@ -26,6 +26,7 @@ import '../../features/scanner/presentation/scanner_screen.dart';
 import '../../features/sections/presentation/planned_section_screen.dart';
 import '../../features/security_privacy/presentation/security_privacy_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/smart_browser/presentation/screens/smart_browser_screen.dart';
 import '../../features/snippets/presentation/snippets_screen.dart';
 import '../../features/tools/presentation/age_calculator_screen.dart';
 import '../../features/tools/presentation/office_tools_screen.dart';
@@ -49,6 +50,7 @@ Widget? _screenFor(AppSection section) => switch (section.id) {
   'customers' => const CustomersScreen(),
   'auto-fill' => const AutofillScreen(),
   'portals' => const PortalDashboardScreen(),
+  'smart-browser' => const SmartBrowserScreen(),
   'service-guide' => const ServiceGuideScreen(),
   'billing' => const BillingScreen(),
   'khata' => const KhataScreen(),

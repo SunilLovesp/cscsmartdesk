@@ -226,6 +226,18 @@ abstract final class AppSections {
     ],
   );
 
+  static const smartBrowser = AppSection(
+    id: 'smart-browser',
+    label: 'Smart Browser',
+    path: '/smart-browser',
+    icon: Icons.public_outlined,
+    selectedIcon: Icons.public_rounded,
+    group: SectionGroup.customers,
+    description: 'Browse websites and government portals without leaving SmartDesk',
+    available: true,
+    keywords: ['browser', 'web', 'internet', 'website', 'google', 'search', 'chrome', 'edge', 'url', 'online'],
+  );
+
   static const serviceGuide = AppSection(
     id: 'service-guide',
     label: 'Service & Fee Guide',
@@ -432,6 +444,7 @@ abstract final class AppSections {
     autoFill,
     applicationTracker,
     portals,
+    smartBrowser,
     serviceGuide,
     billing,
     khata,
