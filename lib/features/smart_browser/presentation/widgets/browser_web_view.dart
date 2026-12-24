@@ -41,11 +41,71 @@ class BrowserWebView extends ConsumerStatefulWidget {
   ConsumerState<BrowserWebView> createState() => _BrowserWebViewState();
 }
 
-class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
-  InAppWebViewController? _web;
-  late final Uri _initialUrl = ref.read(browserProvider).url;
+/// The toolbar's commands, carried out by the web view.
+class _WebPageCommands implements PageCommands {
+  _WebPageCommands(this._web);
+  final InAppWebViewController _web;
 
-  BrowserController get _page => ref.read(browserProvider.notifier);
+  @override
+  Future<void> load(Uri url) => _web.loadUrl(urlRequest: URLRequest(url: WebUri.uri(url)));
+  @override
+  Future<void> goBack() => _web.goBack();
+  @override
+  Future<void> goForward() => _web.goForward();
+  @override
+  Future<void> reload() => _web.reload();
+  @override
+  Future<void> stopLoading() => _web.stopLoading();
+  @override
+  Future<void> releaseFocus() async {
+    try {
+      await _web.clearFocus();
+    } catch (_) {
+      // Not supported everywhere; focus then moves on the next click.
+    }
+  }
+}
+
+class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
+  _WebPageCommands? _commands;
+  late final BrowserController _page = ref.read(browserProvider.notifier);
+  late final Uri _initialUrl = ref.read(browserProvider).url;
+  late final int _initialRequest = ref.read(browserProvider).loadRequest;
+
+  void _created(InAppWebViewController c) {
+    _page.attach(_commands = _WebPageCommands(c));
+    // A portal opened between the first frame and now.
+    final tab = ref.read(browserProvider);
+    if (tab.loadRequest != _initialRequest) _commands!.load(tab.url);
+  }
+
+  @override
+  void dispose() {
+    final commands = _commands;
+    if (commands != null) _page.detach(commands);
+    super.dispose();
+  }
+
+  Future<void> _refreshHistory(InAppWebViewController c) async {
+    try {
+      final back = await c.canGoBack();
+      final forward = await c.canGoForward();
+      if (mounted) _page.historyChanged(canGoBack: back, canGoForward: forward);
+    } catch (e) {
+      _log.fine('History state unavailable: $e');
+    }
+  }
+
+  Future<void> _loadFavicon(InAppWebViewController c, Uri? pageUrl) async {
+    if (pageUrl == null || !(pageUrl.scheme == 'https' || pageUrl.scheme == 'http')) return;
+    try {
+      final icons = await c.getFavicons();
+      if (!mounted || ref.read(browserProvider).url.host != pageUrl.host) return;
+      _page.faviconChanged(pickFavicon([for (final f in icons) (url: f.url, width: f.width)]));
+    } catch (e) {
+      _log.fine('No favicon for ${pageUrl.host}: $e');
+    }
+  }
 
   Future<NavigationActionPolicy> _onNavigate(InAppWebViewController c, NavigationAction action) async {
     final uri = action.request.url;
@@ -103,6 +163,11 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
   @override
   Widget build(BuildContext context) {
     final error = ref.watch(browserProvider.select((t) => t.error));
+    // A page opened from elsewhere in SmartDesk (a portal) while the browser
+    // is showing. When it is not showing, the web view starts at that page.
+    ref.listen(browserProvider.select((t) => t.loadRequest), (_, _) {
+      _commands?.load(ref.read(browserProvider).url);
+    });
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -110,13 +175,20 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
           webViewEnvironment: widget.environment,
           initialUrlRequest: URLRequest(url: WebUri.uri(_initialUrl)),
           initialSettings: browserSettings(),
-          onWebViewCreated: (c) => _web = c,
+          onWebViewCreated: _created,
           shouldOverrideUrlLoading: _onNavigate,
           onLoadStart: (_, url) => _page.loadStarted(url),
           onProgressChanged: (_, p) => _page.progressChanged(p),
-          onLoadStop: (_, url) => _page.loadStopped(url),
+          onLoadStop: (c, url) {
+            _page.loadStopped(url);
+            _refreshHistory(c);
+            _loadFavicon(c, url);
+          },
           onTitleChanged: (_, title) => _page.titleChanged(title),
-          onUpdateVisitedHistory: (_, url, _) => _page.urlChanged(url),
+          onUpdateVisitedHistory: (c, url, _) {
+            _page.urlChanged(url);
+            _refreshHistory(c);
+          },
           onReceivedError: _onError,
           // Camera, microphone and location are refused until the browser has
           // per-site permission settings (a later phase).
@@ -125,14 +197,18 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
           // The page's process crashed (memory pressure): load it again.
           onWebContentProcessDidTerminate: (c) => c.reload(),
         ),
-        if (error != null)
-          _ErrorPage(
-            error: error,
-            onRetry: () => _web?.loadUrl(urlRequest: URLRequest(url: WebUri.uri(error.url))),
-          ),
+        if (error != null) _ErrorPage(error: error, onRetry: _page.reload),
       ],
     );
   }
+}
+
+/// The icon closest to 32 px (crisp in the 16 px tab at 2x), else the first.
+Uri? pickFavicon(List<({Uri url, int? width})> icons) {
+  if (icons.isEmpty) return null;
+  final sized = icons.where((i) => i.width != null).toList()
+    ..sort((a, b) => (a.width! - 32).abs().compareTo((b.width! - 32).abs()));
+  return (sized.isNotEmpty ? sized.first : icons.first).url;
 }
 
 /// Maps the engine's error to what the operator is told.

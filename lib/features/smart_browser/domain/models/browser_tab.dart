@@ -35,7 +35,17 @@ class BrowserLoadError {
 /// The state of one open page.
 @immutable
 class BrowserTab {
-  const BrowserTab({required this.url, this.title = '', this.progress = 0, this.loading = false, this.error});
+  const BrowserTab({
+    required this.url,
+    this.title = '',
+    this.progress = 0,
+    this.loading = false,
+    this.error,
+    this.loadRequest = 0,
+    this.canGoBack = false,
+    this.canGoForward = false,
+    this.favicon,
+  });
 
   final Uri url;
   final String title;
@@ -46,6 +56,17 @@ class BrowserTab {
 
   /// Set when the last navigation failed; cleared by the next one.
   final BrowserLoadError? error;
+
+  /// Goes up each time SmartDesk asks for [url] to be loaded (a portal
+  /// opened from another module); the web view loads it when it changes.
+  final int loadRequest;
+
+  /// The page's own back/forward history.
+  final bool canGoBack;
+  final bool canGoForward;
+
+  /// The site's icon, once the page has loaded.
+  final Uri? favicon;
 
   bool get isSecure => isSecureUrl(url);
 
@@ -64,11 +85,19 @@ class BrowserTab {
     bool? loading,
     BrowserLoadError? error,
     bool clearError = false,
+    bool? canGoBack,
+    bool? canGoForward,
+    Uri? favicon,
+    bool clearFavicon = false,
   }) => BrowserTab(
     url: url ?? this.url,
     title: title ?? this.title,
     progress: progress ?? this.progress,
     loading: loading ?? this.loading,
     error: clearError ? null : (error ?? this.error),
+    loadRequest: loadRequest,
+    canGoBack: canGoBack ?? this.canGoBack,
+    canGoForward: canGoForward ?? this.canGoForward,
+    favicon: clearFavicon ? null : (favicon ?? this.favicon),
   );
 }

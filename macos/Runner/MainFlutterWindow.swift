@@ -1,6 +1,7 @@
 import Cocoa
 import FlutterMacOS
 import ImageCaptureCore
+import WebKit
 
 class MainFlutterWindow: NSWindow {
   private var scannerBridge: ScannerBridge?
@@ -19,6 +20,41 @@ class MainFlutterWindow: NSWindow {
     scannerBridge = ScannerBridge(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
+  }
+
+  /// Flutter's menu bar replaces the standard Edit menu, whose key
+  /// equivalents are how WKWebView receives copy, paste and the rest. When a
+  /// Smart Browser page has keyboard focus, send those actions to it here
+  /// (the window sees key equivalents before the menu). Flutter's own text
+  /// fields handle these keys themselves and are not affected.
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    if let action = Self.editAction(for: event), webViewHasFocus() {
+      return NSApp.sendAction(action, to: nil, from: self)
+    }
+    return super.performKeyEquivalent(with: event)
+  }
+
+  private static func editAction(for event: NSEvent) -> Selector? {
+    let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])
+    guard let key = event.charactersIgnoringModifiers?.lowercased() else { return nil }
+    switch (flags, key) {
+    case ([.command], "c"): return #selector(NSText.copy(_:))
+    case ([.command], "v"): return #selector(NSText.paste(_:))
+    case ([.command], "x"): return #selector(NSText.cut(_:))
+    case ([.command], "a"): return #selector(NSText.selectAll(_:))
+    case ([.command], "z"): return Selector(("undo:"))
+    case ([.command, .shift], "z"): return Selector(("redo:"))
+    default: return nil
+    }
+  }
+
+  private func webViewHasFocus() -> Bool {
+    var view = firstResponder as? NSView
+    while let v = view {
+      if v is WKWebView { return true }
+      view = v.superview
+    }
+    return false
   }
 }
 

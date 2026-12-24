@@ -44,6 +44,7 @@ class AppShell extends ConsumerWidget {
 
     final commands = buildShellCommands(
       ref,
+      location: location,
       toggleSidebar: () => ref.read(settingsControllerProvider.notifier).setSidebarCollapsed(!collapsed),
     );
     final byId = {for (final c in commands) c.id: c};

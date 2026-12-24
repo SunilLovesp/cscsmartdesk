@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/providers/core_providers.dart';
 import '../../../database/app_database.dart';
+import '../../smart_browser/presentation/browser_navigation.dart';
 import '../domain/portal.dart';
 
 class PortalRejected extends AppException {
@@ -108,16 +109,29 @@ final portalRepositoryProvider = Provider<PortalRepository>((ref) => PortalRepos
 
 final portalsProvider = StreamProvider<List<Portal>>((ref) => ref.watch(portalRepositoryProvider).watchAll());
 
-/// Opens web addresses in the default browser. Replaceable in tests.
+/// Opens portal and official web addresses. Replaceable in tests.
 class PortalLauncher {
   const PortalLauncher();
 
-  Future<bool> open(Uri uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
+  /// Where portals normally open (inside SmartDesk, see [InAppPortalLauncher]).
+  Future<bool> open(Uri uri) => openExternally(uri);
+
+  /// In the computer's default browser (for a site that needs it).
+  Future<bool> openExternally(Uri uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
-final portalLauncherProvider = Provider<PortalLauncher>((ref) => const PortalLauncher());
+/// Opens portals in SmartDesk's own Smart Browser.
+class InAppPortalLauncher extends PortalLauncher {
+  const InAppPortalLauncher(this._ref);
+  final Ref _ref;
 
-/// Opens a portal in the default browser and records it as recently used.
+  @override
+  Future<bool> open(Uri uri) async => showInSmartBrowser(_ref, uri);
+}
+
+final portalLauncherProvider = Provider<PortalLauncher>(InAppPortalLauncher.new);
+
+/// Opens a portal in the Smart Browser and records it as recently used.
 /// Only http(s) addresses are opened. SmartDesk does not sign in, fill or
 /// automate anything on the site.
 Future<bool> openPortal(WidgetRef ref, Portal p) async {

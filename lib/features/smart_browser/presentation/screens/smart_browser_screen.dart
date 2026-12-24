@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/navigation/app_sections.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../services/browser_service.dart';
 import '../providers/browser_provider.dart';
+import '../widgets/browser_toolbar.dart';
 import '../widgets/browser_web_view.dart';
 
 /// CSC Smart Browser: websites and portals inside SmartDesk.
@@ -19,12 +20,16 @@ class SmartBrowserScreen extends ConsumerWidget {
     return Material(
       color: Theme.of(context).colorScheme.surface,
       child: switch (engine) {
-        AsyncData(value: final e) when e.status == BrowserEngineStatus.ready => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const _PageStrip(),
-            Expanded(child: BrowserWebView(environment: e.environment)),
-          ],
+        AsyncData(value: final e) when e.status == BrowserEngineStatus.ready => _BrowserKeys(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _TitleStrip(),
+              const BrowserToolbar(),
+              const _ProgressLine(),
+              Expanded(child: BrowserWebView(environment: e.environment)),
+            ],
+          ),
         ),
         AsyncData(value: final e) => _Unavailable(status: e.status),
         AsyncError(:final error) => _Unavailable(status: BrowserEngineStatus.unsupported, detail: '$error'),
@@ -34,58 +39,88 @@ class SmartBrowserScreen extends ConsumerWidget {
   }
 }
 
-/// Security indicator, page title and site, with the loading bar beneath.
-class _PageStrip extends ConsumerWidget {
-  const _PageStrip();
+/// Keys that work while SmartDesk (not the web page) has focus. The
+/// ⌘/Ctrl shortcuts are app commands (Browser menu); these add the usual
+/// Windows browser keys. While a page has focus on Windows, WebView2
+/// handles F5, Ctrl+R and Alt+Left/Right itself.
+class _BrowserKeys extends ConsumerWidget {
+  const _BrowserKeys({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final page = ref.read(browserProvider.notifier);
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.f5): page.reload,
+        const SingleActivator(LogicalKeyboardKey.f6): page.focusAddressBar,
+        const SingleActivator(LogicalKeyboardKey.keyD, alt: true): page.focusAddressBar,
+        const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): page.goBack,
+        const SingleActivator(LogicalKeyboardKey.arrowRight, alt: true): page.goForward,
+        const SingleActivator(LogicalKeyboardKey.home, alt: true): page.goHome,
+        const SingleActivator(LogicalKeyboardKey.escape): page.stopLoading,
+      },
+      child: Focus(child: child),
+    );
+  }
+}
+
+/// The open page's icon and title (the tab strip in a later phase).
+class _TitleStrip extends ConsumerWidget {
+  const _TitleStrip();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = ref.watch(browserProvider);
     final theme = Theme.of(context);
-    final colors = context.appColors;
-    final secure = tab.isSecure;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          color: theme.colorScheme.surfaceContainerLow,
-          child: Row(
-            children: [
-              Tooltip(
-                message: secure
-                    ? 'Secure connection (HTTPS)'
-                    : 'Not secure: this page does not use HTTPS. Do not enter personal details.',
-                child: Icon(
-                  secure ? Icons.lock_rounded : Icons.lock_open_rounded,
-                  size: 16,
-                  color: secure ? colors.success : colors.warning,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  tab.displayTitle,
-                  style: theme.textTheme.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (tab.url.host.isNotEmpty) ...[
-                const SizedBox(width: AppSpacing.md),
-                Text(tab.url.host, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-              ],
-            ],
+    final fallback = Icon(Icons.public_rounded, size: 16, color: theme.colorScheme.onSurfaceVariant);
+    return Container(
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: 16,
+            child: tab.loading
+                ? const CircularProgressIndicator(strokeWidth: 2)
+                : tab.favicon == null
+                ? fallback
+                : Image.network(
+                    tab.favicon.toString(),
+                    width: 16,
+                    height: 16,
+                    filterQuality: FilterQuality.medium,
+                    errorBuilder: (_, _, _) => fallback,
+                  ),
           ),
-        ),
-        SizedBox(
-          height: 2,
-          child: tab.loading
-              ? LinearProgressIndicator(value: tab.progress > 0 && tab.progress < 100 ? tab.progress / 100 : null)
-              : Divider(height: 2, thickness: 1, color: theme.dividerColor),
-        ),
-      ],
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              tab.displayTitle,
+              style: theme.textTheme.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressLine extends ConsumerWidget {
+  const _ProgressLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final loading = ref.watch(browserProvider.select((t) => t.loading));
+    final progress = ref.watch(browserProvider.select((t) => t.progress));
+    return SizedBox(
+      height: 2,
+      child: loading
+          ? LinearProgressIndicator(value: progress > 0 && progress < 100 ? progress / 100 : null)
+          : Divider(height: 2, thickness: 1, color: Theme.of(context).dividerColor),
     );
   }
 }

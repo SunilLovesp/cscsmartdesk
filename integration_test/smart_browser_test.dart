@@ -5,6 +5,7 @@ import 'package:cscsmartdesk/core/navigation/app_sections.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_tab.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/screens/smart_browser_screen.dart';
+import 'package:cscsmartdesk/features/smart_browser/presentation/widgets/address_bar.dart';
 import 'package:cscsmartdesk/widgets/shell/app_sidebar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -90,6 +91,52 @@ void main() {
       expect(tab.isSecure, isFalse);
       expect(find.byIcon(Icons.lock_open_rounded), findsOneWidget);
     }
+    await disposeApp(t);
+  });
+
+  Future<void> typeAddress(WidgetTester t, String text) async {
+    final field = find.descendant(of: find.byType(AddressBar), matching: find.byType(TextField));
+    await t.tap(field);
+    await t.pump();
+    await t.enterText(field, text);
+    await t.testTextInput.receiveAction(TextInputAction.go);
+    await t.pump();
+  }
+
+  testWidgets('address bar, back and forward, and Google search', (t) async {
+    final c = await openBrowserAt(t, 'https://example.com/');
+    await _waitFor(t, () => loaded(c, 'Example Domain'));
+    expect(c.read(browserProvider).canGoBack, isFalse);
+    expect(find.byTooltip('Back (⌘[)'), findsOneWidget);
+
+    // A site name without https:// opens securely.
+    await typeAddress(t, 'example.org');
+    await _waitFor(t, () => c.read(browserProvider).url.host == 'example.org' && loaded(c, 'Example Domain'));
+    await _waitFor(t, () => c.read(browserProvider).canGoBack, seconds: 5);
+    var tab = c.read(browserProvider);
+    expect(tab.url.toString(), startsWith('https://example.org'));
+    expect(tab.canGoBack, isTrue);
+    expect(find.text('example.org'), findsOneWidget, reason: 'address shown without https://');
+
+    c.read(browserProvider.notifier).goBack();
+    await _waitFor(t, () => c.read(browserProvider).url.host == 'example.com' && !c.read(browserProvider).loading);
+    await _waitFor(t, () => c.read(browserProvider).canGoForward, seconds: 5);
+    expect(c.read(browserProvider).url.host, 'example.com');
+    expect(c.read(browserProvider).canGoForward, isTrue);
+
+    c.read(browserProvider.notifier).goForward();
+    await _waitFor(t, () => c.read(browserProvider).url.host == 'example.org' && !c.read(browserProvider).loading);
+    expect(c.read(browserProvider).url.host, 'example.org');
+
+    // Words become a Google search.
+    await typeAddress(t, 'csc digital seva');
+    await _waitFor(
+      t,
+      () => c.read(browserProvider).url.host.endsWith('google.com') && !c.read(browserProvider).loading,
+    );
+    tab = c.read(browserProvider);
+    expect(tab.error, isNull, reason: '${tab.error?.kind} ${tab.error?.detail}');
+    expect(tab.url.host, endsWith('google.com'));
     await disposeApp(t);
   });
 

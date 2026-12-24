@@ -408,6 +408,15 @@ class PortalTile extends ConsumerWidget {
               iconSize: 20,
               onSelected: (v) async {
                 switch (v) {
+                  case 'external':
+                    final ok =
+                        portalUrlProblem(p.url) == null &&
+                        await ref.read(portalLauncherProvider).openExternally(Uri.parse(p.url.trim()));
+                    if (ok) {
+                      await repo.recordOpened(p.id);
+                    } else {
+                      showAppMessage('Could not open ${p.host}', error: true);
+                    }
                   case 'copy':
                     await Clipboard.setData(ClipboardData(text: p.url));
                     showAppMessage('Link copied');
@@ -420,6 +429,10 @@ class PortalTile extends ConsumerWidget {
                 }
               },
               itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'external',
+                  child: ListTile(leading: Icon(Icons.open_in_new), title: Text('Open in default browser')),
+                ),
                 PopupMenuItem(
                   value: 'copy',
                   child: ListTile(leading: Icon(Icons.link), title: Text('Copy link')),

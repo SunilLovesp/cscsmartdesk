@@ -12,6 +12,7 @@ import '../../features/search/presentation/command_palette.dart';
 import '../../features/search/presentation/shortcuts_sheet.dart';
 import '../../features/security_privacy/presentation/cleanup_dialog.dart';
 import '../../features/settings/presentation/settings_controller.dart';
+import '../../features/smart_browser/presentation/providers/browser_provider.dart';
 import '../../features/snippets/presentation/snippet_actions.dart';
 import '../../features/tools/presentation/calculator.dart';
 import '../../security/app_lock_controller.dart';
@@ -32,11 +33,14 @@ const settingsCommandId = 'go.settings';
 
 /// Every app-level command. The first nine sections get ⌘/Ctrl+1…9 in
 /// sidebar order; Settings gets ⌘/Ctrl+, (the convention on both OSes).
-List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggleSidebar}) {
+List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggleSidebar, String location = ''}) {
   final platform = ref.read(appPlatformProvider);
   final pinConfigured = ref.watch(appLockProvider.select((s) => s.pinConfigured));
   final router = ref.read(routerProvider);
   BuildContext? dialogContext() => rootNavigatorKey.currentContext;
+
+  final inBrowser = AppSections.forLocation(location) == AppSections.smartBrowser;
+  BrowserController browser() => ref.read(browserProvider.notifier);
 
   late final List<AppCommand> commands;
   commands = [
@@ -159,6 +163,70 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
       group: CommandGroup.file,
       keywords: const ['backup', 'save', 'usb'],
       onInvoke: () => router.go(AppSections.backup.path),
+    ),
+    // Smart Browser. On macOS these live in the Browser menu, whose key
+    // equivalents also work while a web page has focus.
+    AppCommand(
+      id: 'browser.address',
+      label: 'Search or type a web address',
+      icon: Icons.travel_explore_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyE,
+      keywords: const ['browser', 'url', 'google', 'search the web', 'address bar'],
+      onInvoke: () {
+        if (inBrowser) {
+          browser().focusAddressBar();
+        } else {
+          router.go(AppSections.smartBrowser.path);
+          WidgetsBinding.instance.addPostFrameCallback((_) => browser().focusAddressBar());
+        }
+      },
+    ),
+    AppCommand(
+      id: 'browser.reload',
+      label: 'Reload page',
+      icon: Icons.refresh_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyR,
+      enabled: inBrowser,
+      onInvoke: () => browser().reload(),
+    ),
+    AppCommand(
+      id: 'browser.stop',
+      label: 'Stop loading',
+      icon: Icons.close_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.period,
+      enabled: inBrowser,
+      onInvoke: () => browser().stopLoading(),
+    ),
+    AppCommand(
+      id: 'browser.back',
+      label: 'Back',
+      icon: Icons.arrow_back_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.bracketLeft,
+      enabled: inBrowser,
+      onInvoke: () => browser().goBack(),
+    ),
+    AppCommand(
+      id: 'browser.forward',
+      label: 'Forward',
+      icon: Icons.arrow_forward_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.bracketRight,
+      enabled: inBrowser,
+      onInvoke: () => browser().goForward(),
+    ),
+    AppCommand(
+      id: 'browser.home',
+      label: 'Home page',
+      icon: Icons.home_outlined,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyH,
+      shift: true,
+      enabled: inBrowser,
+      onInvoke: () => browser().goHome(),
     ),
     AppCommand(
       id: 'shortcuts',

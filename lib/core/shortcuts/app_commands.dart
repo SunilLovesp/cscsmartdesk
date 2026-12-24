@@ -8,6 +8,7 @@ enum CommandGroup {
   file('File'),
   view('View'),
   go('Go'),
+  browser('Browser'),
   help('Help');
 
   const CommandGroup(this.label);
