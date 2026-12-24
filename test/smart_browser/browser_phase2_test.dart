@@ -1,27 +1,12 @@
 import 'package:cscsmartdesk/features/smart_browser/domain/address_input.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/browser_url_policy.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_tab.dart';
-import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_provider.dart';
+import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/widgets/browser_web_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Records what the toolbar asked the page to do.
-class FakePage implements PageCommands {
-  final calls = <String>[];
-  @override
-  Future<void> load(Uri url) async => calls.add('load $url');
-  @override
-  Future<void> goBack() async => calls.add('back');
-  @override
-  Future<void> goForward() async => calls.add('forward');
-  @override
-  Future<void> reload() async => calls.add('reload');
-  @override
-  Future<void> stopLoading() async => calls.add('stop');
-  @override
-  Future<void> releaseFocus() async => calls.add('release focus');
-}
+import 'browser_test_helpers.dart';
 
 String? resolve(String s) => resolveAddressInput(s)?.toString();
 
@@ -69,12 +54,14 @@ void main() {
   group('toolbar commands', () {
     late ProviderContainer c;
     late FakePage page;
-    BrowserController ctl() => c.read(browserProvider.notifier);
+    late String id;
+    BrowserTabsController ctl() => c.read(browserTabsProvider.notifier);
 
-    setUp(() {
-      c = ProviderContainer();
+    setUp(() async {
+      c = await browserContainer();
       page = FakePage();
-      ctl().attach(page);
+      id = c.read(browserProvider).id;
+      ctl().attach(id, page);
     });
     tearDown(() => c.dispose());
 
@@ -89,7 +76,7 @@ void main() {
       ctl().goBack();
       ctl().goForward();
       expect(page.calls, isEmpty);
-      ctl().historyChanged(canGoBack: true, canGoForward: true);
+      ctl().historyChanged(id, canGoBack: true, canGoForward: true);
       ctl().goBack();
       ctl().goForward();
       expect(page.calls, ['back', 'forward']);
@@ -98,12 +85,12 @@ void main() {
     test('stop only while loading; reload retries a failed page', () {
       ctl().stopLoading();
       expect(page.calls, isEmpty);
-      ctl().loadStarted(Uri.parse('https://slow.example.org/'));
+      ctl().loadStarted(id, Uri.parse('https://slow.example.org/'));
       ctl().stopLoading();
       expect(c.read(browserProvider).loading, isFalse);
       ctl().reload();
       final failed = Uri.parse('https://down.example.org/');
-      ctl().failed(BrowserLoadError(url: failed, kind: BrowserErrorKind.unreachable));
+      ctl().failed(id, BrowserLoadError(url: failed, kind: BrowserErrorKind.unreachable));
       ctl().reload();
       expect(page.calls, ['stop', 'reload', 'load $failed']);
     });
@@ -114,7 +101,7 @@ void main() {
     });
 
     test('without a page on screen, commands set where the browser opens', () {
-      ctl().detach(page);
+      ctl().detach(id, page);
       ctl().submitAddress('example.org');
       expect(page.calls, isEmpty);
       expect(c.read(browserProvider).url.toString(), 'https://example.org');
@@ -123,11 +110,11 @@ void main() {
 
     test('a new site clears the old icon; the same site keeps it', () {
       final icon = Uri.parse('https://a.example.org/favicon.ico');
-      ctl().loadStarted(Uri.parse('https://a.example.org/'));
-      ctl().faviconChanged(icon);
-      ctl().loadStarted(Uri.parse('https://a.example.org/next'));
+      ctl().loadStarted(id, Uri.parse('https://a.example.org/'));
+      ctl().faviconChanged(id, icon);
+      ctl().loadStarted(id, Uri.parse('https://a.example.org/next'));
       expect(c.read(browserProvider).favicon, icon);
-      ctl().loadStarted(Uri.parse('https://b.example.org/'));
+      ctl().loadStarted(id, Uri.parse('https://b.example.org/'));
       expect(c.read(browserProvider).favicon, isNull);
     });
   });

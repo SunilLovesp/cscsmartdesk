@@ -1,18 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/navigation/app_sections.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../license/data/license_controller.dart';
+import '../../../license/domain/entitlements.dart';
 import '../../services/browser_service.dart';
-import '../providers/browser_provider.dart';
+import '../providers/browser_tabs_provider.dart';
+import '../widgets/browser_tab_bar.dart';
 import '../widgets/browser_toolbar.dart';
 import '../widgets/browser_web_view.dart';
 
-/// CSC Smart Browser: websites and portals inside SmartDesk.
-class SmartBrowserScreen extends ConsumerWidget {
+/// The Smart Browser's route. The browser itself is [SmartBrowserHost],
+/// kept in the app shell so tabs and their pages survive visits to other
+/// modules; this page only reserves the space beneath it.
+class SmartBrowserScreen extends StatelessWidget {
   const SmartBrowserScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
+}
+
+/// Keeps the browser alive while SmartDesk runs: built the first time the
+/// Smart Browser is opened, then hidden (not destroyed) while another module
+/// is on screen. Hidden pages keep their history and what was typed in them.
+class SmartBrowserHost extends ConsumerStatefulWidget {
+  const SmartBrowserHost({super.key, required this.visible, required this.child});
+
+  /// True while the Smart Browser route is on screen.
+  final bool visible;
+
+  /// The routed page underneath.
+  final Widget child;
+
+  @override
+  ConsumerState<SmartBrowserHost> createState() => _SmartBrowserHostState();
+}
+
+class _SmartBrowserHostState extends ConsumerState<SmartBrowserHost> {
+  late bool _started = widget.visible;
+
+  @override
+  void didUpdateWidget(SmartBrowserHost old) {
+    super.didUpdateWidget(old);
+    if (widget.visible) _started = true;
+    // Leaving the browser: a hidden page must not keep the keyboard.
+    if (old.visible && !widget.visible) ref.read(browserTabsProvider.notifier).releaseFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Same plan check as the route (LicenseGate shows the lock page there).
+    final allowed = ref.watch(licenseProvider.select((s) => s.allows(tierFor(AppSections.smartBrowser))));
+    final show = widget.visible && allowed;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        if (_started && allowed)
+          Offstage(
+            offstage: !show,
+            child: TickerMode(enabled: show, child: const SmartBrowserView()),
+          ),
+      ],
+    );
+  }
+}
+
+/// CSC Smart Browser: tabs, toolbar and pages.
+class SmartBrowserView extends ConsumerWidget {
+  const SmartBrowserView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,10 +84,10 @@ class SmartBrowserScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _TitleStrip(),
+              const BrowserTabBar(),
               const BrowserToolbar(),
               const _ProgressLine(),
-              Expanded(child: BrowserWebView(environment: e.environment)),
+              Expanded(child: _Pages(environment: e.environment)),
             ],
           ),
         ),
@@ -39,72 +99,53 @@ class SmartBrowserScreen extends ConsumerWidget {
   }
 }
 
+/// Every tab's page, only the one in front shown. Created once the tabs
+/// from last time are back.
+class _Pages extends ConsumerWidget {
+  const _Pages({this.environment});
+  final WebViewEnvironment? environment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final restored = ref.watch(browserTabsProvider.select((s) => s.restored));
+    if (!restored) return const Center(child: CircularProgressIndicator());
+    final ids = ref.watch(browserTabsProvider.select((s) => [for (final t in s.tabs) t.id]));
+    final index = ref.watch(browserTabsProvider.select((s) => s.activeIndex));
+    return IndexedStack(
+      index: index,
+      sizing: StackFit.expand,
+      children: [for (final id in ids) BrowserWebView(key: ValueKey(id), tabId: id, environment: environment)],
+    );
+  }
+}
+
 /// Keys that work while SmartDesk (not the web page) has focus. The
 /// ⌘/Ctrl shortcuts are app commands (Browser menu); these add the usual
-/// Windows browser keys. While a page has focus on Windows, WebView2
-/// handles F5, Ctrl+R and Alt+Left/Right itself.
+/// browser keys. While a page has focus on Windows, WebView2 handles F5,
+/// Ctrl+R and Alt+Left/Right itself.
 class _BrowserKeys extends ConsumerWidget {
   const _BrowserKeys({required this.child});
   final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.read(browserProvider.notifier);
+    final tabs = ref.read(browserTabsProvider.notifier);
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.f5): page.reload,
-        const SingleActivator(LogicalKeyboardKey.f6): page.focusAddressBar,
-        const SingleActivator(LogicalKeyboardKey.keyD, alt: true): page.focusAddressBar,
-        const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): page.goBack,
-        const SingleActivator(LogicalKeyboardKey.arrowRight, alt: true): page.goForward,
-        const SingleActivator(LogicalKeyboardKey.home, alt: true): page.goHome,
-        const SingleActivator(LogicalKeyboardKey.escape): page.stopLoading,
+        const SingleActivator(LogicalKeyboardKey.f5): tabs.reload,
+        const SingleActivator(LogicalKeyboardKey.f6): tabs.focusAddressBar,
+        const SingleActivator(LogicalKeyboardKey.keyD, alt: true): tabs.focusAddressBar,
+        const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): tabs.goBack,
+        const SingleActivator(LogicalKeyboardKey.arrowRight, alt: true): tabs.goForward,
+        const SingleActivator(LogicalKeyboardKey.home, alt: true): tabs.goHome,
+        const SingleActivator(LogicalKeyboardKey.escape): tabs.stopLoading,
+        const SingleActivator(LogicalKeyboardKey.tab, control: true): tabs.selectNext,
+        const SingleActivator(LogicalKeyboardKey.tab, control: true, shift: true): () =>
+            tabs.selectNext(backwards: true),
+        const SingleActivator(LogicalKeyboardKey.pageDown, control: true): tabs.selectNext,
+        const SingleActivator(LogicalKeyboardKey.pageUp, control: true): () => tabs.selectNext(backwards: true),
       },
       child: Focus(child: child),
-    );
-  }
-}
-
-/// The open page's icon and title (the tab strip in a later phase).
-class _TitleStrip extends ConsumerWidget {
-  const _TitleStrip();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tab = ref.watch(browserProvider);
-    final theme = Theme.of(context);
-    final fallback = Icon(Icons.public_rounded, size: 16, color: theme.colorScheme.onSurfaceVariant);
-    return Container(
-      height: 34,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      color: theme.colorScheme.surfaceContainerLow,
-      child: Row(
-        children: [
-          SizedBox.square(
-            dimension: 16,
-            child: tab.loading
-                ? const CircularProgressIndicator(strokeWidth: 2)
-                : tab.favicon == null
-                ? fallback
-                : Image.network(
-                    tab.favicon.toString(),
-                    width: 16,
-                    height: 16,
-                    filterQuality: FilterQuality.medium,
-                    errorBuilder: (_, _, _) => fallback,
-                  ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              tab.displayTitle,
-              style: theme.textTheme.titleSmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

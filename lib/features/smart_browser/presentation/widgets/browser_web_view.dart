@@ -9,7 +9,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../widgets/app_messenger.dart';
 import '../../domain/browser_url_policy.dart';
 import '../../domain/models/browser_tab.dart';
-import '../providers/browser_provider.dart';
+import '../providers/browser_tabs_provider.dart';
 
 final _log = Logger('SmartBrowser');
 
@@ -30,9 +30,12 @@ InAppWebViewSettings browserSettings() => InAppWebViewSettings(
   passwordAutosaveEnabled: false,
 );
 
-/// The page itself: the system web view plus SmartDesk's error page.
+/// One tab's page: the system web view plus SmartDesk's error page. Each
+/// tab has its own, so each keeps its own history.
 class BrowserWebView extends ConsumerStatefulWidget {
-  const BrowserWebView({super.key, this.environment});
+  const BrowserWebView({super.key, required this.tabId, this.environment});
+
+  final String tabId;
 
   /// WebView2 environment on Windows (see browserEngineProvider).
   final WebViewEnvironment? environment;
@@ -68,21 +71,22 @@ class _WebPageCommands implements PageCommands {
 
 class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
   _WebPageCommands? _commands;
-  late final BrowserController _page = ref.read(browserProvider.notifier);
-  late final Uri _initialUrl = ref.read(browserProvider).url;
-  late final int _initialRequest = ref.read(browserProvider).loadRequest;
+  late final BrowserTabsController _tabs = ref.read(browserTabsProvider.notifier);
+  late final BrowserTab _initial = ref.read(browserTabProvider(widget.tabId))!;
+
+  String get _id => widget.tabId;
 
   void _created(InAppWebViewController c) {
-    _page.attach(_commands = _WebPageCommands(c));
-    // A portal opened between the first frame and now.
-    final tab = ref.read(browserProvider);
-    if (tab.loadRequest != _initialRequest) _commands!.load(tab.url);
+    _tabs.attach(_id, _commands = _WebPageCommands(c));
+    // An address set between the first frame and now.
+    final tab = ref.read(browserTabProvider(_id));
+    if (tab != null && tab.loadRequest != _initial.loadRequest) _commands!.load(tab.url);
   }
 
   @override
   void dispose() {
     final commands = _commands;
-    if (commands != null) _page.detach(commands);
+    if (commands != null) _tabs.detach(_id, commands);
     super.dispose();
   }
 
@@ -90,7 +94,7 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
     try {
       final back = await c.canGoBack();
       final forward = await c.canGoForward();
-      if (mounted) _page.historyChanged(canGoBack: back, canGoForward: forward);
+      if (mounted) _tabs.historyChanged(_id, canGoBack: back, canGoForward: forward);
     } catch (e) {
       _log.fine('History state unavailable: $e');
     }
@@ -100,8 +104,8 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
     if (pageUrl == null || !(pageUrl.scheme == 'https' || pageUrl.scheme == 'http')) return;
     try {
       final icons = await c.getFavicons();
-      if (!mounted || ref.read(browserProvider).url.host != pageUrl.host) return;
-      _page.faviconChanged(pickFavicon([for (final f in icons) (url: f.url, width: f.width)]));
+      if (!mounted || ref.read(browserTabProvider(_id))?.url.host != pageUrl.host) return;
+      _tabs.faviconChanged(_id, pickFavicon([for (final f in icons) (url: f.url, width: f.width)]));
     } catch (e) {
       _log.fine('No favicon for ${pageUrl.host}: $e');
     }
@@ -122,6 +126,19 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
         if (mainFrame) showAppMessage('Blocked a "${uri.scheme}:" link for your safety.', error: true);
         return NavigationActionPolicy.CANCEL;
     }
+  }
+
+  /// A link with target="_blank", window.open() or "Open link in new
+  /// window": a new tab that takes over the engine's new window, so the
+  /// page and its pop-up stay connected (sign-in and payment windows).
+  Future<bool> _onCreateWindow(InAppWebViewController c, CreateWindowAction action) async {
+    final url = action.request.url;
+    if (url != null && url.toString() != 'about:blank' && decideUrl(url, mainFrame: true) != UrlDecision.load) {
+      // Let the normal checks (block / ask) handle it in this tab.
+      return false;
+    }
+    _tabs.openPopup(fromId: _id, windowId: action.windowId, url: url);
+    return true;
   }
 
   Future<void> _askOpenExternally(Uri uri) async {
@@ -150,7 +167,7 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
     // Iframes and images failing is the page's business, not a failed page.
     if (request.isForMainFrame == false || _isBenign(error)) return;
     _log.warning('Load failed: ${error.type} ${error.description} (${request.url.host})');
-    _page.failed(BrowserLoadError(url: request.url, kind: errorKindFor(error.type), detail: error.description));
+    _tabs.failed(_id, BrowserLoadError(url: request.url, kind: errorKindFor(error.type), detail: error.description));
   }
 
   /// Not failures: the operator clicked on before the page finished, a
@@ -162,31 +179,37 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
 
   @override
   Widget build(BuildContext context) {
-    final error = ref.watch(browserProvider.select((t) => t.error));
-    // A page opened from elsewhere in SmartDesk (a portal) while the browser
-    // is showing. When it is not showing, the web view starts at that page.
-    ref.listen(browserProvider.select((t) => t.loadRequest), (_, _) {
-      _commands?.load(ref.read(browserProvider).url);
+    final error = ref.watch(browserTabProvider(_id).select((t) => t?.error));
+    // An address set while this tab's page exists (a retry, a typed address
+    // before the page was ready).
+    ref.listen(browserTabProvider(_id).select((t) => t?.loadRequest), (_, _) {
+      final tab = ref.read(browserTabProvider(_id));
+      if (tab != null) _commands?.load(tab.url);
     });
+    final windowId = _initial.windowId;
     return Stack(
       fit: StackFit.expand,
       children: [
         InAppWebView(
           webViewEnvironment: widget.environment,
-          initialUrlRequest: URLRequest(url: WebUri.uri(_initialUrl)),
+          // A pop-up takes over the engine's window; otherwise start at the tab's address.
+          windowId: windowId,
+          initialUrlRequest: windowId == null ? URLRequest(url: WebUri.uri(_initial.url)) : null,
           initialSettings: browserSettings(),
           onWebViewCreated: _created,
           shouldOverrideUrlLoading: _onNavigate,
-          onLoadStart: (_, url) => _page.loadStarted(url),
-          onProgressChanged: (_, p) => _page.progressChanged(p),
+          onCreateWindow: _onCreateWindow,
+          onCloseWindow: (_) => _tabs.closeTab(_id),
+          onLoadStart: (_, url) => _tabs.loadStarted(_id, url),
+          onProgressChanged: (_, p) => _tabs.progressChanged(_id, p),
           onLoadStop: (c, url) {
-            _page.loadStopped(url);
+            _tabs.loadStopped(_id, url);
             _refreshHistory(c);
             _loadFavicon(c, url);
           },
-          onTitleChanged: (_, title) => _page.titleChanged(title),
+          onTitleChanged: (_, title) => _tabs.titleChanged(_id, title),
           onUpdateVisitedHistory: (c, url, _) {
-            _page.urlChanged(url);
+            _tabs.urlChanged(_id, url);
             _refreshHistory(c);
           },
           onReceivedError: _onError,
@@ -197,7 +220,7 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
           // The page's process crashed (memory pressure): load it again.
           onWebContentProcessDidTerminate: (c) => c.reload(),
         ),
-        if (error != null) _ErrorPage(error: error, onRetry: _page.reload),
+        if (error != null) _ErrorPage(error: error, onRetry: () => _tabs.reloadTab(_id)),
       ],
     );
   }

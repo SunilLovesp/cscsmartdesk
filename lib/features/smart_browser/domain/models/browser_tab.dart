@@ -36,6 +36,7 @@ class BrowserLoadError {
 @immutable
 class BrowserTab {
   const BrowserTab({
+    required this.id,
     required this.url,
     this.title = '',
     this.progress = 0,
@@ -45,8 +46,10 @@ class BrowserTab {
     this.canGoBack = false,
     this.canGoForward = false,
     this.favicon,
+    this.windowId,
   });
 
+  final String id;
   final Uri url;
   final String title;
 
@@ -67,6 +70,12 @@ class BrowserTab {
 
   /// The site's icon, once the page has loaded.
   final Uri? favicon;
+
+  /// Set for a pop-up a page opened (target="_blank", window.open): the
+  /// engine's new window, which this tab's web view takes over so the page
+  /// and its pop-up stay connected (sign-in and payment windows need that).
+  /// Cleared once the web view has it.
+  final int? windowId;
 
   bool get isSecure => isSecureUrl(url);
 
@@ -89,7 +98,9 @@ class BrowserTab {
     bool? canGoForward,
     Uri? favicon,
     bool clearFavicon = false,
+    bool clearWindowId = false,
   }) => BrowserTab(
+    id: id,
     url: url ?? this.url,
     title: title ?? this.title,
     progress: progress ?? this.progress,
@@ -99,5 +110,6 @@ class BrowserTab {
     canGoBack: canGoBack ?? this.canGoBack,
     canGoForward: canGoForward ?? this.canGoForward,
     favicon: clearFavicon ? null : (favicon ?? this.favicon),
+    windowId: clearWindowId ? null : windowId,
   );
 }

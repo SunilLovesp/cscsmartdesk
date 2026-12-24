@@ -1,7 +1,7 @@
 import 'package:cscsmartdesk/core/navigation/app_sections.dart';
 import 'package:cscsmartdesk/features/portals/data/portal_repository.dart';
 import 'package:cscsmartdesk/features/portals/data/portal_seeds.dart';
-import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_provider.dart';
+import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/screens/smart_browser_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,9 +30,10 @@ void main() {
       await until(t, () => find.byType(SmartBrowserScreen).evaluate().isNotEmpty);
 
       expect(find.byType(SmartBrowserScreen), findsOneWidget);
-      final tab = c.read(browserProvider);
-      expect(tab.url.toString(), 'https://saralharyana.gov.in/');
-      expect(tab.loadRequest, 1);
+      // In a new tab, in front of the home tab.
+      final session = c.read(browserTabsProvider);
+      expect([for (final t in session.tabs) t.url.host], ['www.google.com', 'saralharyana.gov.in']);
+      expect(c.read(browserProvider).url.toString(), 'https://saralharyana.gov.in/');
       await until(t, () => c.read(portalsProvider).value!.firstWhere((p) => p.id == 'p-saral').openCount == 1);
       await disposeApp(t);
     },

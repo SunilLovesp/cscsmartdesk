@@ -1,11 +1,13 @@
 import 'package:cscsmartdesk/features/smart_browser/domain/browser_url_policy.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_tab.dart';
-import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_provider.dart';
+import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/widgets/browser_web_view.dart';
 import 'package:cscsmartdesk/features/smart_browser/services/browser_service.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'browser_test_helpers.dart';
 
 UrlDecision top(String url) => decideUrl(Uri.parse(url), mainFrame: true);
 UrlDecision frame(String url) => decideUrl(Uri.parse(url), mainFrame: false);
@@ -47,44 +49,49 @@ void main() {
       expect(isSecureUrl(Uri.parse('https://example.org')), isTrue);
       expect(isSecureUrl(Uri.parse('http://example.org')), isFalse);
       expect(isSecureUrl(null), isFalse);
+      expect(isSecureUrl(Uri.parse('blob:https://myaadhaar.example.org/de92-2c87')), isTrue);
+      expect(isSecureUrl(Uri.parse('blob:http://example.org/1')), isFalse);
+      expect(isSecureUrl(Uri.parse('blob:null/1')), isFalse);
     });
   });
 
   group('page state', () {
-    test('starts at the home page and follows a load', () {
-      final c = ProviderContainer();
+    test('starts at the home page and follows a load', () async {
+      final c = await browserContainer();
       addTearDown(c.dispose);
-      final page = c.read(browserProvider.notifier);
+      final tabs = c.read(browserTabsProvider.notifier);
+      final id = c.read(browserProvider).id;
       expect(c.read(browserProvider).url, BrowserUrls.home);
 
-      page.loadStarted(Uri.parse('http://example.org/a'));
+      tabs.loadStarted(id, Uri.parse('http://example.org/a'));
       expect(c.read(browserProvider).loading, isTrue);
       expect(c.read(browserProvider).isSecure, isFalse);
       expect(c.read(browserProvider).displayTitle, 'example.org');
-      page.progressChanged(140);
+      tabs.progressChanged(id, 140);
       expect(c.read(browserProvider).progress, 100);
-      page.titleChanged('Example');
-      page.loadStopped(Uri.parse('http://example.org/a'));
+      tabs.titleChanged(id, 'Example');
+      tabs.loadStopped(id, Uri.parse('http://example.org/a'));
       expect(c.read(browserProvider).loading, isFalse);
       expect(c.read(browserProvider).displayTitle, 'Example');
 
-      page.urlChanged(Uri.parse('http://example.org/a#section'));
+      tabs.urlChanged(id, Uri.parse('http://example.org/a#section'));
       expect(c.read(browserProvider).url.fragment, 'section');
     });
 
-    test('an error stays until the next load starts', () {
-      final c = ProviderContainer();
+    test('an error stays until the next load starts', () async {
+      final c = await browserContainer();
       addTearDown(c.dispose);
-      final page = c.read(browserProvider.notifier);
+      final tabs = c.read(browserTabsProvider.notifier);
+      final id = c.read(browserProvider).id;
       final url = Uri.parse('https://no-such-site.invalid/');
-      page.loadStarted(url);
-      page.failed(BrowserLoadError(url: url, kind: BrowserErrorKind.hostNotFound));
+      tabs.loadStarted(id, url);
+      tabs.failed(id, BrowserLoadError(url: url, kind: BrowserErrorKind.hostNotFound));
       expect(c.read(browserProvider).error?.kind, BrowserErrorKind.hostNotFound);
       expect(c.read(browserProvider).loading, isFalse);
       // A late "stopped" event (WebView2 sends one) must not hide the error.
-      page.loadStopped(url);
+      tabs.loadStopped(id, url);
       expect(c.read(browserProvider).error, isNotNull);
-      page.loadStarted(url);
+      tabs.loadStarted(id, url);
       expect(c.read(browserProvider).error, isNull);
     });
   });

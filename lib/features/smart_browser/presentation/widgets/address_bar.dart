@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../domain/address_input.dart';
-import '../providers/browser_provider.dart';
+import '../providers/browser_tabs_provider.dart';
 
 /// Rounded address bar: security sign, the page's address, and typing an
 /// address or a Google search. Esc puts the current address back.
@@ -53,7 +53,7 @@ class _AddressBarState extends ConsumerState<AddressBar> {
   void _selectAll() => _text.selection = TextSelection(baseOffset: 0, extentOffset: _text.text.length);
 
   void _submit(String value) {
-    if (ref.read(browserProvider.notifier).submitAddress(value)) _focus.unfocus();
+    if (ref.read(browserTabsProvider.notifier).submitAddress(value)) _focus.unfocus();
   }
 
   void _revert() {

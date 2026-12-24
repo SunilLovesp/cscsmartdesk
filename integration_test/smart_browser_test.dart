@@ -3,9 +3,9 @@
 // Needs an internet connection.
 import 'package:cscsmartdesk/core/navigation/app_sections.dart';
 import 'package:cscsmartdesk/features/smart_browser/domain/models/browser_tab.dart';
-import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_provider.dart';
-import 'package:cscsmartdesk/features/smart_browser/presentation/screens/smart_browser_screen.dart';
+import 'package:cscsmartdesk/features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import 'package:cscsmartdesk/features/smart_browser/presentation/widgets/address_bar.dart';
+import 'package:cscsmartdesk/widgets/shell/app_shell.dart';
 import 'package:cscsmartdesk/widgets/shell/app_sidebar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -14,15 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import '../test/app_smoke_test.dart' show pumpApp, disposeApp;
-
-/// Opens the browser at [url] instead of the home page.
-class _StartAt extends BrowserController {
-  _StartAt(this.url);
-  final Uri url;
-
-  @override
-  BrowserTab build() => BrowserTab(url: url);
-}
 
 /// Waits in real time for [done]. Web view events arrive over platform
 /// channels without frames; pumping here would stall whenever macOS stops
@@ -46,12 +37,19 @@ void main() {
     }
   }
 
+  /// The browser with one tab, at [url] (as when a portal is opened).
   Future<ProviderContainer> openBrowserAt(WidgetTester t, String url) async {
-    await pumpApp(t, overrides: [browserProvider.overrideWith(() => _StartAt(Uri.parse(url)))]);
+    await pumpApp(t);
+    final c = ProviderScope.containerOf(t.element(find.byType(AppShell)));
+    final tabs = c.read(browserTabsProvider.notifier);
+    await _waitFor(t, () => c.read(browserTabsProvider).restored, seconds: 5);
+    final home = c.read(browserTabsProvider).activeId;
+    tabs.open(Uri.parse(url));
+    tabs.closeTab(home);
     await go(t, AppSections.smartBrowser);
     await _waitFor(t, () => find.byType(InAppWebView).evaluate().isNotEmpty, seconds: 10);
     expect(find.byType(InAppWebView), findsOneWidget, reason: 'the web engine should be available');
-    return ProviderScope.containerOf(t.element(find.byType(SmartBrowserScreen)));
+    return c;
   }
 
   bool loaded(ProviderContainer c, String title) {
@@ -70,7 +68,8 @@ void main() {
     expect(find.text(tab.displayTitle), findsOneWidget);
 
     await go(t, AppSections.dashboard);
-    expect(find.byType(InAppWebView), findsNothing);
+    expect(find.byType(InAppWebView), findsNothing, reason: 'hidden while another module is open');
+    expect(find.byType(InAppWebView, skipOffstage: false), findsOneWidget, reason: 'but kept alive');
     await go(t, AppSections.smartBrowser);
     await _waitFor(t, () => loaded(c, 'Example Domain'));
     tab = c.read(browserProvider);
@@ -118,13 +117,13 @@ void main() {
     expect(tab.canGoBack, isTrue);
     expect(find.text('example.org'), findsOneWidget, reason: 'address shown without https://');
 
-    c.read(browserProvider.notifier).goBack();
+    c.read(browserTabsProvider.notifier).goBack();
     await _waitFor(t, () => c.read(browserProvider).url.host == 'example.com' && !c.read(browserProvider).loading);
     await _waitFor(t, () => c.read(browserProvider).canGoForward, seconds: 5);
     expect(c.read(browserProvider).url.host, 'example.com');
     expect(c.read(browserProvider).canGoForward, isTrue);
 
-    c.read(browserProvider.notifier).goForward();
+    c.read(browserTabsProvider.notifier).goForward();
     await _waitFor(t, () => c.read(browserProvider).url.host == 'example.org' && !c.read(browserProvider).loading);
     expect(c.read(browserProvider).url.host, 'example.org');
 
@@ -137,6 +136,47 @@ void main() {
     tab = c.read(browserProvider);
     expect(tab.error, isNull, reason: '${tab.error?.kind} ${tab.error?.detail}');
     expect(tab.url.host, endsWith('google.com'));
+    await disposeApp(t);
+  });
+
+  testWidgets('tabs keep their own pages and history, also across other modules', (t) async {
+    final c = await openBrowserAt(t, 'https://example.com/');
+    final tabs = c.read(browserTabsProvider.notifier);
+    await _waitFor(t, () => loaded(c, 'Example Domain'));
+    final first = c.read(browserTabsProvider).activeId;
+    // Give the first tab some history.
+    await typeAddress(t, 'example.org');
+    await _waitFor(t, () => c.read(browserProvider).url.host == 'example.org' && loaded(c, 'Example Domain'));
+    await _waitFor(t, () => c.read(browserProvider).canGoBack, seconds: 5);
+
+    // Second tab.
+    final second = tabs.newTab(url: Uri.parse('https://www.iana.org/'));
+    await t.pump();
+    await _waitFor(t, () => c.read(browserProvider).url.host.endsWith('iana.org') && !c.read(browserProvider).loading);
+    expect(find.byType(InAppWebView, skipOffstage: false), findsNWidgets(2));
+    expect(c.read(browserProvider).canGoBack, isFalse, reason: 'its own history');
+    expect(find.text('Example Domain'), findsOneWidget, reason: 'first tab title in the strip');
+
+    // Back to the first tab: still at example.org, still with history.
+    tabs.select(first);
+    await t.pump();
+    expect(c.read(browserProvider).url.host, 'example.org');
+    expect(c.read(browserProvider).canGoBack, isTrue);
+
+    // Another module and back: the page was not reloaded (history kept).
+    await go(t, AppSections.portals);
+    await go(t, AppSections.smartBrowser);
+    expect(c.read(browserProvider).id, first);
+    expect(c.read(browserProvider).canGoBack, isTrue);
+    expect(c.read(browserTabsProvider).byId(second)!.url.host, endsWith('iana.org'));
+
+    // Close and reopen the second tab.
+    tabs.closeTab(second);
+    await t.pump();
+    expect(find.byType(InAppWebView, skipOffstage: false), findsOneWidget);
+    expect(tabs.reopenClosedTab(), isTrue);
+    await _waitFor(t, () => c.read(browserProvider).url.host.endsWith('iana.org') && !c.read(browserProvider).loading);
+    expect(c.read(browserTabsProvider).tabs, hasLength(2));
     await disposeApp(t);
   });
 

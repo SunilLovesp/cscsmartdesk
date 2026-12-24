@@ -15,6 +15,7 @@ import '../../features/drop/global_drop.dart';
 import '../../features/license/presentation/license_screen.dart';
 import '../../features/notifications/presentation/notifications_controller.dart';
 import '../../features/settings/presentation/settings_controller.dart';
+import '../../features/smart_browser/presentation/screens/smart_browser_screen.dart';
 import 'app_sidebar.dart';
 import 'app_top_bar.dart';
 import 'shell_commands.dart';
@@ -73,7 +74,15 @@ class AppShell extends ConsumerWidget {
                   children: [
                     AppTopBar(commands: commands),
                     const LicenseBanner(),
-                    Expanded(child: ClipRect(child: child)),
+                    Expanded(
+                      child: ClipRect(
+                        // The browser stays alive (tabs, pages) while other modules are open.
+                        child: SmartBrowserHost(
+                          visible: AppSections.forLocation(location) == AppSections.smartBrowser,
+                          child: child,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

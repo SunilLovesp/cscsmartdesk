@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'app_database.steps.dart';
 import 'daos/documents_dao.dart';
 import 'daos/image_presets_dao.dart';
+import 'tables/browser_tables.dart';
 import 'tables/crm_tables.dart';
 import 'tables/documents_table.dart';
 import 'tables/image_presets_table.dart';
@@ -45,6 +46,7 @@ part 'app_database.g.dart';
     HindiWords,
     BackupHistory,
     DocumentVersions,
+    BrowserSessionTabs,
   ],
   daos: [DocumentsDao, ImagePresetsDao],
 )
@@ -75,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
   final List<(WalletAccountsCompanion, String?)> walletSeeds;
   final List<SnippetsCompanion> snippetSeeds;
 
-  static const currentSchemaVersion = 12;
+  static const currentSchemaVersion = 13;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -300,6 +302,10 @@ class AppDatabase extends _$AppDatabase {
               await m.createIndex(schema.documentsExpires);
               await m.createTable(schema.documentVersions);
               await m.createIndex(schema.documentVersionsDocument);
+            },
+            from12To13: (m, schema) async {
+              // Smart Browser: tabs restored at the next start.
+              await m.createTable(schema.browserSessionTabs);
             },
           ),
         );

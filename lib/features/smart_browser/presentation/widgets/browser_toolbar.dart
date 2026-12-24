@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../providers/browser_provider.dart';
+import '../providers/browser_tabs_provider.dart';
 import 'address_bar.dart';
 
 /// Back, forward, reload / stop, home and the address bar.
@@ -12,7 +12,7 @@ class BrowserToolbar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.read(browserProvider.notifier);
+    final page = ref.read(browserTabsProvider.notifier);
     final canGoBack = ref.watch(browserProvider.select((t) => t.canGoBack));
     final canGoForward = ref.watch(browserProvider.select((t) => t.canGoForward));
     final loading = ref.watch(browserProvider.select((t) => t.loading));

@@ -12,7 +12,7 @@ import '../../features/search/presentation/command_palette.dart';
 import '../../features/search/presentation/shortcuts_sheet.dart';
 import '../../features/security_privacy/presentation/cleanup_dialog.dart';
 import '../../features/settings/presentation/settings_controller.dart';
-import '../../features/smart_browser/presentation/providers/browser_provider.dart';
+import '../../features/smart_browser/presentation/providers/browser_tabs_provider.dart';
 import '../../features/snippets/presentation/snippet_actions.dart';
 import '../../features/tools/presentation/calculator.dart';
 import '../../security/app_lock_controller.dart';
@@ -40,7 +40,7 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
   BuildContext? dialogContext() => rootNavigatorKey.currentContext;
 
   final inBrowser = AppSections.forLocation(location) == AppSections.smartBrowser;
-  BrowserController browser() => ref.read(browserProvider.notifier);
+  BrowserTabsController browser() => ref.read(browserTabsProvider.notifier);
 
   late final List<AppCommand> commands;
   commands = [
@@ -181,6 +181,60 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
           WidgetsBinding.instance.addPostFrameCallback((_) => browser().focusAddressBar());
         }
       },
+    ),
+    AppCommand(
+      id: 'browser.newTab',
+      label: 'New tab',
+      icon: Icons.add_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyT,
+      keywords: const ['browser', 'tab', 'web'],
+      onInvoke: () {
+        if (!inBrowser) router.go(AppSections.smartBrowser.path);
+        browser().newTab(focusAddressBar: true);
+      },
+    ),
+    AppCommand(
+      id: 'browser.closeTab',
+      label: 'Close tab',
+      icon: Icons.close_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyW,
+      enabled: inBrowser,
+      onInvoke: () => browser().closeActiveTab(),
+    ),
+    AppCommand(
+      id: 'browser.reopenTab',
+      label: 'Reopen closed tab',
+      icon: Icons.restore_page_outlined,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.keyT,
+      shift: true,
+      keywords: const ['browser', 'undo close', 'tab'],
+      onInvoke: () {
+        if (!inBrowser) router.go(AppSections.smartBrowser.path);
+        browser().reopenClosedTab();
+      },
+    ),
+    AppCommand(
+      id: 'browser.nextTab',
+      label: 'Next tab',
+      icon: Icons.keyboard_tab_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.arrowRight,
+      alt: true,
+      enabled: inBrowser,
+      onInvoke: () => browser().selectNext(),
+    ),
+    AppCommand(
+      id: 'browser.previousTab',
+      label: 'Previous tab',
+      icon: Icons.keyboard_tab_rounded,
+      group: CommandGroup.browser,
+      key: LogicalKeyboardKey.arrowLeft,
+      alt: true,
+      enabled: inBrowser,
+      onInvoke: () => browser().selectNext(backwards: true),
     ),
     AppCommand(
       id: 'browser.reload',

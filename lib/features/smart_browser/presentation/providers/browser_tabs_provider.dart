@@ -1,0 +1,333 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../data/repositories/browser_session_repository.dart';
+import '../../domain/address_input.dart';
+import '../../domain/browser_url_policy.dart';
+import '../../domain/models/browser_session.dart';
+import '../../domain/models/browser_tab.dart';
+
+/// What the toolbar asks of a page. Implemented over the web view's
+/// controller; a fake in tests.
+abstract interface class PageCommands {
+  Future<void> load(Uri url);
+  Future<void> goBack();
+  Future<void> goForward();
+  Future<void> reload();
+  Future<void> stopLoading();
+
+  /// Gives keyboard focus back to SmartDesk (from the native web view).
+  Future<void> releaseFocus();
+}
+
+final _log = Logger('BrowserTabs');
+const _uuid = Uuid();
+
+/// The browser's tabs: opening, closing, switching, events from each tab's
+/// web view, the toolbar's commands (on the tab in front), and saving the
+/// tabs for the next start. Kept while the app runs.
+class BrowserTabsController extends Notifier<BrowserSession> {
+  final _pages = <String, PageCommands>{};
+  Timer? _saveTimer;
+  late String _firstTabId;
+
+  @override
+  BrowserSession build() {
+    ref.onDispose(() => _saveTimer?.cancel());
+    final first = _newTab(BrowserUrls.home);
+    _firstTabId = first.id;
+    Future.microtask(_restore);
+    return BrowserSession(tabs: [first], activeId: first.id);
+  }
+
+  static BrowserTab _newTab(Uri url, {int? windowId}) => BrowserTab(id: _uuid.v4(), url: url, windowId: windowId);
+
+  // ---------------------------------------------------------------- session
+
+  /// Brings back the tabs open last time. A tab opened meanwhile (a portal
+  /// opened from another module) stays, after them; the untouched starting
+  /// tab gives way.
+  Future<void> _restore() async {
+    List<SavedTab> saved = const [];
+    try {
+      saved = await ref.read(browserSessionStoreProvider).load();
+    } catch (e, st) {
+      _log.warning('Could not read the saved tabs', e, st);
+    }
+    if (!ref.mounted) return;
+    final restored = [
+      for (final s in saved)
+        if (Uri.tryParse(s.url) case final url?
+            when decideUrl(url, mainFrame: true) == UrlDecision.load && url.host.isNotEmpty)
+          BrowserTab(id: s.id, url: url, title: s.title),
+    ];
+    if (restored.isEmpty) {
+      state = state.copyWith(restored: true);
+      return;
+    }
+    final current = state;
+    final pristine =
+        current.tabs.length == 1 && current.tabs.single.id == _firstTabId && current.tabs.single.loadRequest == 0;
+    final kept = pristine ? const <BrowserTab>[] : current.tabs.where((t) => !restored.any((r) => r.id == t.id));
+    final savedActive = saved.where((s) => s.active).map((s) => s.id).firstOrNull;
+    final tabs = [...restored, ...kept];
+    state = current.copyWith(
+      tabs: tabs,
+      activeId: pristine ? (tabs.any((t) => t.id == savedActive) ? savedActive : tabs.first.id) : current.activeId,
+      restored: true,
+    );
+  }
+
+  /// Saves the tabs a moment after the last change (web pages only).
+  void _scheduleSave() {
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 600), () {
+      if (!ref.mounted || !state.restored) return;
+      final s = state;
+      final tabs = <SavedTab>[
+        for (final t in s.tabs)
+          if (decideUrl(t.url, mainFrame: true) == UrlDecision.load && t.url.host.isNotEmpty)
+            (id: t.id, url: t.url.toString(), title: t.title, active: t.id == s.activeId),
+      ];
+      ref.read(browserSessionStoreProvider).save(tabs).catchError((Object e, StackTrace st) {
+        _log.warning('Could not save the tabs', e, st);
+      });
+    });
+  }
+
+  void _setTabs(List<BrowserTab> tabs, {String? activeId, List<ClosedTab>? closed}) {
+    final previous = state.activeId;
+    state = state.copyWith(tabs: tabs, activeId: activeId, closed: closed);
+    if (state.activeId != previous) _pages[previous]?.releaseFocus();
+    _scheduleSave();
+  }
+
+  void _update(String id, BrowserTab Function(BrowserTab t) change, {bool save = false}) {
+    final tabs = state.tabs;
+    final i = tabs.indexWhere((t) => t.id == id);
+    if (i < 0) return;
+    final next = change(tabs[i]);
+    if (identical(next, tabs[i])) return;
+    state = state.copyWith(tabs: [...tabs]..[i] = next);
+    if (save) _scheduleSave();
+  }
+
+  // ------------------------------------------------------------------ pages
+
+  /// A tab's web view registers itself (and unregisters on dispose).
+  void attach(String id, PageCommands page) {
+    _pages[id] = page;
+    _update(id, (t) => t.windowId == null ? t : t.copyWith(clearWindowId: true));
+  }
+
+  void detach(String id, PageCommands page) {
+    if (identical(_pages[id], page)) _pages.remove(id);
+  }
+
+  // Events from a tab's web view.
+
+  void loadStarted(String id, Uri? url) => _update(
+    id,
+    (t) => t.copyWith(
+      url: url,
+      title: url == null ? null : '',
+      loading: true,
+      progress: 0,
+      clearError: true,
+      clearFavicon: url != null && url.host != t.url.host,
+    ),
+    save: true,
+  );
+
+  void progressChanged(String id, int progress) =>
+      _update(id, (t) => t.progress == progress ? t : t.copyWith(progress: progress.clamp(0, 100)));
+
+  void loadStopped(String id, Uri? url) =>
+      _update(id, (t) => t.copyWith(url: url, loading: false, progress: 100), save: true);
+
+  void titleChanged(String id, String? title) => _update(id, (t) => t.copyWith(title: title ?? ''), save: true);
+
+  /// In-page navigation (history.pushState, #anchors) without a new load.
+  void urlChanged(String id, Uri? url) =>
+      _update(id, (t) => url == null || url == t.url ? t : t.copyWith(url: url), save: true);
+
+  void historyChanged(String id, {required bool canGoBack, required bool canGoForward}) => _update(
+    id,
+    (t) => t.canGoBack == canGoBack && t.canGoForward == canGoForward
+        ? t
+        : t.copyWith(canGoBack: canGoBack, canGoForward: canGoForward),
+  );
+
+  void faviconChanged(String id, Uri? icon) => _update(
+    id,
+    (t) => icon == t.favicon ? t : (icon == null ? t.copyWith(clearFavicon: true) : t.copyWith(favicon: icon)),
+  );
+
+  void failed(String id, BrowserLoadError error) => _update(id, (t) => t.copyWith(loading: false, error: error));
+
+  // ------------------------------------------------------------------- tabs
+
+  /// Opens a new tab in front (⌘T / Ctrl+T), at the home page unless [url].
+  String newTab({Uri? url, bool focusAddressBar = false}) {
+    final tab = _newTab(url ?? BrowserUrls.home);
+    _setTabs([...state.tabs, tab], activeId: tab.id);
+    if (focusAddressBar) WidgetsBinding.instance.addPostFrameCallback((_) => this.focusAddressBar());
+    return tab.id;
+  }
+
+  /// Opens [url] in a new tab in front (portals and links from elsewhere in
+  /// SmartDesk), whether or not the browser is on screen.
+  void open(Uri url) => newTab(url: url);
+
+  /// A pop-up from tab [fromId]: a new tab right after it, in front.
+  void openPopup({required String fromId, required int windowId, Uri? url}) {
+    final tab = _newTab(url ?? Uri.parse('about:blank'), windowId: windowId);
+    final i = state.tabs.indexWhere((t) => t.id == fromId);
+    final tabs = [...state.tabs]..insert(i < 0 ? state.tabs.length : i + 1, tab);
+    _setTabs(tabs, activeId: tab.id);
+  }
+
+  void select(String id) {
+    if (id != state.activeId && state.byId(id) != null) _setTabs(state.tabs, activeId: id);
+  }
+
+  /// Next (or previous) tab, wrapping around.
+  void selectNext({bool backwards = false}) {
+    final n = state.tabs.length;
+    if (n < 2) return;
+    final i = (state.activeIndex + (backwards ? -1 : 1) + n) % n;
+    _setTabs(state.tabs, activeId: state.tabs[i].id);
+  }
+
+  /// Closes a tab (⌘W / Ctrl+W). The last tab is replaced by a new one.
+  void closeTab(String id) {
+    final tabs = state.tabs;
+    final i = tabs.indexWhere((t) => t.id == id);
+    if (i < 0) return;
+    final tab = tabs[i];
+    final closed = [
+      ...state.closed,
+      if (decideUrl(tab.url, mainFrame: true) == UrlDecision.load && tab.url.host.isNotEmpty)
+        ClosedTab(url: tab.url, title: tab.title, index: i),
+    ];
+    final trimmed = closed.length > BrowserSession.closedLimit
+        ? closed.sublist(closed.length - BrowserSession.closedLimit)
+        : closed;
+    final rest = [...tabs]..removeAt(i);
+    if (rest.isEmpty) {
+      final fresh = _newTab(BrowserUrls.home);
+      _setTabs([fresh], activeId: fresh.id, closed: trimmed);
+      return;
+    }
+    final activeId = id == state.activeId ? rest[i < rest.length ? i : rest.length - 1].id : state.activeId;
+    _setTabs(rest, activeId: activeId, closed: trimmed);
+  }
+
+  void closeActiveTab() => closeTab(state.activeId);
+
+  void closeOtherTabs(String keepId) {
+    for (final t in [...state.tabs]) {
+      if (t.id != keepId) closeTab(t.id);
+    }
+  }
+
+  void duplicateTab(String id) {
+    final tab = state.byId(id);
+    if (tab == null) return;
+    final copy = _newTab(tab.url);
+    final i = state.tabs.indexWhere((t) => t.id == id);
+    _setTabs([...state.tabs]..insert(i + 1, copy), activeId: copy.id);
+  }
+
+  /// Opens the most recently closed tab again, where it was.
+  bool reopenClosedTab() {
+    if (state.closed.isEmpty) return false;
+    final last = state.closed.last;
+    final tab = BrowserTab(id: _uuid.v4(), url: last.url, title: last.title);
+    final tabs = [...state.tabs]..insert(last.index.clamp(0, state.tabs.length), tab);
+    _setTabs(tabs, activeId: tab.id, closed: state.closed.sublist(0, state.closed.length - 1));
+    return true;
+  }
+
+  // -------------------------------------------- toolbar (the tab in front)
+
+  /// Opens what was typed in the address bar: an address or a Google search.
+  /// Returns false for blank input.
+  bool submitAddress(String input) {
+    final url = resolveAddressInput(input);
+    if (url == null) return false;
+    _navigate(state.activeId, url);
+    return true;
+  }
+
+  void goHome() => _navigate(state.activeId, BrowserUrls.home);
+
+  void goBack() {
+    if (state.active.canGoBack) _pages[state.activeId]?.goBack();
+  }
+
+  void goForward() {
+    if (state.active.canGoForward) _pages[state.activeId]?.goForward();
+  }
+
+  /// Reload, or try the failed page again.
+  void reload() => reloadTab(state.activeId);
+
+  void reloadTab(String id) {
+    final tab = state.byId(id);
+    if (tab == null) return;
+    final error = tab.error;
+    if (error != null) {
+      _navigate(id, error.url);
+    } else {
+      _pages[id]?.reload();
+    }
+  }
+
+  void stopLoading() {
+    final tab = state.active;
+    if (!tab.loading) return;
+    _pages[tab.id]?.stopLoading();
+    _update(tab.id, (t) => t.copyWith(loading: false));
+  }
+
+  /// Moves keyboard focus to the address bar (⌘E / Ctrl+E, F6, Alt+D).
+  Future<void> focusAddressBar() async {
+    await _pages[state.activeId]?.releaseFocus();
+    ref.read(addressBarFocusProvider).requestFocus();
+  }
+
+  /// Takes keyboard focus away from the page (the browser is being hidden).
+  void releaseFocus() => _pages[state.activeId]?.releaseFocus();
+
+  void _navigate(String id, Uri url) {
+    final page = _pages[id];
+    if (page != null) {
+      page.load(url);
+    } else {
+      // No web view yet: it starts at this address.
+      _update(id, (t) => BrowserTab(id: t.id, url: url, loading: true, loadRequest: t.loadRequest + 1), save: true);
+    }
+  }
+}
+
+final browserTabsProvider = NotifierProvider<BrowserTabsController, BrowserSession>(BrowserTabsController.new);
+
+/// The tab in front (the toolbar and address bar show it).
+final browserProvider = Provider<BrowserTab>((ref) => ref.watch(browserTabsProvider.select((s) => s.active)));
+
+/// One tab, for its web view and its place in the tab strip.
+final browserTabProvider = Provider.family<BrowserTab?, String>(
+  (ref, id) => ref.watch(browserTabsProvider.select((s) => s.byId(id))),
+);
+
+/// Focus of the address bar, shared with the keyboard shortcuts.
+final addressBarFocusProvider = Provider<FocusNode>((ref) {
+  final node = FocusNode(debugLabel: 'Smart Browser address bar');
+  ref.onDispose(node.dispose);
+  return node;
+});

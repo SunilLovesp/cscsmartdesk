@@ -13,6 +13,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
+import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
@@ -284,9 +285,9 @@ void main() {
   test('migration from v6 to the latest version seeds portals and links starter services', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 6,
-      newVersion: 12,
+      newVersion: 13,
       createOld: v6.DatabaseAtV6.new,
-      createNew: v12.DatabaseAtV12.new,
+      createNew: v13.DatabaseAtV13.new,
       openTestedDatabase: (e) => AppDatabase(
         e,
         const [],
@@ -377,9 +378,9 @@ void main() {
     final blob = Uint8List.fromList([5]);
     await verifier.testWithDataIntegrity(
       oldVersion: 7,
-      newVersion: 12,
+      newVersion: 13,
       createOld: v7.DatabaseAtV7.new,
-      createNew: v12.DatabaseAtV12.new,
+      createNew: v13.DatabaseAtV13.new,
       openTestedDatabase: (e) => AppDatabase(
         e,
         const [],
@@ -641,4 +642,31 @@ void main() {
       await db.close();
     },
   );
+
+  test('v12 to v13 keeps everything and adds the browser tab table', () async {
+    final schema = await verifier.schemaAt(12);
+    final old = v12.DatabaseAtV12(schema.newConnection());
+    await old.customStatement(
+      'INSERT INTO documents (id, display_name, stored_path, mime_type, size_bytes, source, created_at) '
+      "VALUES ('d1', 'a.pdf', 'd1.pdf', 'application/pdf', 10, 'picker', 1)",
+    );
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    expect((await db.select(db.documents).getSingle()).displayName, 'a.pdf');
+    await db
+        .into(db.browserSessionTabs)
+        .insert(
+          BrowserSessionTabsCompanion.insert(
+            id: 't1',
+            position: 0,
+            url: 'https://saralharyana.gov.in/',
+          ),
+        );
+    final tab = await db.select(db.browserSessionTabs).getSingle();
+    expect(
+      (tab.url, tab.title, tab.active),
+      ('https://saralharyana.gov.in/', '', false),
+    );
+    await db.close();
+  });
 }

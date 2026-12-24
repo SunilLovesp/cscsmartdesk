@@ -29,6 +29,7 @@ class AppCommand {
     this.icon,
     this.key,
     this.shift = false,
+    this.alt = false,
     this.enabled = true,
     this.keywords = const [],
     this.subtitle,
@@ -41,6 +42,9 @@ class AppCommand {
   final CommandGroup group;
   final LogicalKeyboardKey? key;
   final bool shift;
+
+  /// Option (⌥) on macOS, Alt elsewhere.
+  final bool alt;
   final bool enabled;
   final List<String> keywords;
   final VoidCallback onInvoke;
@@ -50,14 +54,25 @@ class AppCommand {
   /// ⌘ on macOS, Ctrl elsewhere.
   SingleActivator? activator(AppPlatform platform) => key == null
       ? null
-      : SingleActivator(key!, meta: platform.usesMetaModifier, control: !platform.usesMetaModifier, shift: shift);
+      : SingleActivator(
+          key!,
+          meta: platform.usesMetaModifier,
+          control: !platform.usesMetaModifier,
+          shift: shift,
+          alt: alt,
+        );
 
   /// Individual key caps, e.g. ['⇧', '⌘', 'K'] or ['Ctrl', 'Shift', 'K'].
   List<String> shortcutKeys(AppPlatform platform) {
     if (key == null) return const [];
-    final k = key!.keyLabel.length == 1 ? key!.keyLabel.toUpperCase() : key!.keyLabel;
-    if (platform.isMacOS) return [if (shift) '⇧', '⌘', k];
-    return ['Ctrl', if (shift) 'Shift', k];
+    final k = switch (key!) {
+      LogicalKeyboardKey.arrowLeft => '←',
+      LogicalKeyboardKey.arrowRight => '→',
+      final key when key.keyLabel.length == 1 => key.keyLabel.toUpperCase(),
+      final key => key.keyLabel,
+    };
+    if (platform.isMacOS) return [if (alt) '⌥', if (shift) '⇧', '⌘', k];
+    return ['Ctrl', if (alt) 'Alt', if (shift) 'Shift', k];
   }
 
   String shortcutLabel(AppPlatform platform) {

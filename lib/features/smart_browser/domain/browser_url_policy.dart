@@ -48,5 +48,12 @@ UrlDecision decideUrl(Uri uri, {required bool mainFrame}) {
 }
 
 /// True when the page came over HTTPS (the browser itself checks the
-/// certificate; a page with a bad certificate never loads).
-bool isSecureUrl(Uri? uri) => uri?.scheme.toLowerCase() == 'https';
+/// certificate; a page with a bad certificate never loads). A `blob:` page
+/// (a PDF or file the site generated, e.g. an e-Aadhaar download) is as
+/// secure as the site that made it: `blob:https://…`.
+bool isSecureUrl(Uri? uri) {
+  if (uri == null) return false;
+  final scheme = uri.scheme.toLowerCase();
+  if (scheme == 'blob') return Uri.tryParse(uri.path)?.scheme.toLowerCase() == 'https';
+  return scheme == 'https';
+}

@@ -11981,6 +11981,316 @@ class DocumentVersionsCompanion extends UpdateCompanion<DocumentVersionRow> {
   }
 }
 
+class $BrowserSessionTabsTable extends BrowserSessionTabs with TableInfo<$BrowserSessionTabsTable, BrowserSessionTab> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BrowserSessionTabsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta('position');
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, position, url, title, active];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'browser_session_tabs';
+  @override
+  VerificationContext validateIntegrity(Insertable<BrowserSessionTab> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta, position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(_urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
+    } else if (isInserting) {
+      context.missing(_urlMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BrowserSessionTab map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BrowserSessionTab(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      position: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+      url: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}url'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      active: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}active'])!,
+    );
+  }
+
+  @override
+  $BrowserSessionTabsTable createAlias(String alias) {
+    return $BrowserSessionTabsTable(attachedDatabase, alias);
+  }
+}
+
+class BrowserSessionTab extends DataClass implements Insertable<BrowserSessionTab> {
+  final String id;
+
+  /// Order in the tab strip, from 0.
+  final int position;
+  final String url;
+  final String title;
+
+  /// The tab that was in front.
+  final bool active;
+  const BrowserSessionTab({
+    required this.id,
+    required this.position,
+    required this.url,
+    required this.title,
+    required this.active,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['position'] = Variable<int>(position);
+    map['url'] = Variable<String>(url);
+    map['title'] = Variable<String>(title);
+    map['active'] = Variable<bool>(active);
+    return map;
+  }
+
+  BrowserSessionTabsCompanion toCompanion(bool nullToAbsent) {
+    return BrowserSessionTabsCompanion(
+      id: Value(id),
+      position: Value(position),
+      url: Value(url),
+      title: Value(title),
+      active: Value(active),
+    );
+  }
+
+  factory BrowserSessionTab.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BrowserSessionTab(
+      id: serializer.fromJson<String>(json['id']),
+      position: serializer.fromJson<int>(json['position']),
+      url: serializer.fromJson<String>(json['url']),
+      title: serializer.fromJson<String>(json['title']),
+      active: serializer.fromJson<bool>(json['active']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'position': serializer.toJson<int>(position),
+      'url': serializer.toJson<String>(url),
+      'title': serializer.toJson<String>(title),
+      'active': serializer.toJson<bool>(active),
+    };
+  }
+
+  BrowserSessionTab copyWith({String? id, int? position, String? url, String? title, bool? active}) =>
+      BrowserSessionTab(
+        id: id ?? this.id,
+        position: position ?? this.position,
+        url: url ?? this.url,
+        title: title ?? this.title,
+        active: active ?? this.active,
+      );
+  BrowserSessionTab copyWithCompanion(BrowserSessionTabsCompanion data) {
+    return BrowserSessionTab(
+      id: data.id.present ? data.id.value : this.id,
+      position: data.position.present ? data.position.value : this.position,
+      url: data.url.present ? data.url.value : this.url,
+      title: data.title.present ? data.title.value : this.title,
+      active: data.active.present ? data.active.value : this.active,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrowserSessionTab(')
+          ..write('id: $id, ')
+          ..write('position: $position, ')
+          ..write('url: $url, ')
+          ..write('title: $title, ')
+          ..write('active: $active')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, position, url, title, active);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BrowserSessionTab &&
+          other.id == this.id &&
+          other.position == this.position &&
+          other.url == this.url &&
+          other.title == this.title &&
+          other.active == this.active);
+}
+
+class BrowserSessionTabsCompanion extends UpdateCompanion<BrowserSessionTab> {
+  final Value<String> id;
+  final Value<int> position;
+  final Value<String> url;
+  final Value<String> title;
+  final Value<bool> active;
+  final Value<int> rowid;
+  const BrowserSessionTabsCompanion({
+    this.id = const Value.absent(),
+    this.position = const Value.absent(),
+    this.url = const Value.absent(),
+    this.title = const Value.absent(),
+    this.active = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BrowserSessionTabsCompanion.insert({
+    required String id,
+    required int position,
+    required String url,
+    this.title = const Value.absent(),
+    this.active = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       position = Value(position),
+       url = Value(url);
+  static Insertable<BrowserSessionTab> custom({
+    Expression<String>? id,
+    Expression<int>? position,
+    Expression<String>? url,
+    Expression<String>? title,
+    Expression<bool>? active,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (position != null) 'position': position,
+      if (url != null) 'url': url,
+      if (title != null) 'title': title,
+      if (active != null) 'active': active,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BrowserSessionTabsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? position,
+    Value<String>? url,
+    Value<String>? title,
+    Value<bool>? active,
+    Value<int>? rowid,
+  }) {
+    return BrowserSessionTabsCompanion(
+      id: id ?? this.id,
+      position: position ?? this.position,
+      url: url ?? this.url,
+      title: title ?? this.title,
+      active: active ?? this.active,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrowserSessionTabsCompanion(')
+          ..write('id: $id, ')
+          ..write('position: $position, ')
+          ..write('url: $url, ')
+          ..write('title: $title, ')
+          ..write('active: $active, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12010,6 +12320,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HindiWordsTable hindiWords = $HindiWordsTable(this);
   late final $BackupHistoryTable backupHistory = $BackupHistoryTable(this);
   late final $DocumentVersionsTable documentVersions = $DocumentVersionsTable(this);
+  late final $BrowserSessionTabsTable browserSessionTabs = $BrowserSessionTabsTable(this);
   late final Index documentsCustomer = Index(
     'documents_customer',
     'CREATE INDEX documents_customer ON documents (customer_id)',
@@ -12114,6 +12425,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     hindiWords,
     backupHistory,
     documentVersions,
+    browserSessionTabs,
     documentsCustomer,
     documentsHash,
     documentsExpires,
@@ -21074,6 +21386,169 @@ typedef $$DocumentVersionsTableProcessedTableManager =
       DocumentVersionRow,
       PrefetchHooks Function({bool documentId})
     >;
+typedef $$BrowserSessionTabsTableCreateCompanionBuilder = BrowserSessionTabsCompanion Function({
+  required String id,
+  required int position,
+  required String url,
+  Value<String> title,
+  Value<bool> active,
+  Value<int> rowid,
+});
+typedef $$BrowserSessionTabsTableUpdateCompanionBuilder = BrowserSessionTabsCompanion Function({
+  Value<String> id,
+  Value<int> position,
+  Value<String> url,
+  Value<String> title,
+  Value<bool> active,
+  Value<int> rowid,
+});
+
+class $$BrowserSessionTabsTableFilterComposer extends Composer<_$AppDatabase, $BrowserSessionTabsTable> {
+  $$BrowserSessionTabsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get url => $composableBuilder(column: $table.url, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+}
+
+class $$BrowserSessionTabsTableOrderingComposer extends Composer<_$AppDatabase, $BrowserSessionTabsTable> {
+  $$BrowserSessionTabsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BrowserSessionTabsTableAnnotationComposer extends Composer<_$AppDatabase, $BrowserSessionTabsTable> {
+  $$BrowserSessionTabsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position => $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get url => $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<bool> get active => $composableBuilder(column: $table.active, builder: (column) => column);
+}
+
+class $$BrowserSessionTabsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BrowserSessionTabsTable,
+          BrowserSessionTab,
+          $$BrowserSessionTabsTableFilterComposer,
+          $$BrowserSessionTabsTableOrderingComposer,
+          $$BrowserSessionTabsTableAnnotationComposer,
+          $$BrowserSessionTabsTableCreateCompanionBuilder,
+          $$BrowserSessionTabsTableUpdateCompanionBuilder,
+          (BrowserSessionTab, BaseReferences<_$AppDatabase, $BrowserSessionTabsTable, BrowserSessionTab>),
+          BrowserSessionTab,
+          PrefetchHooks Function()
+        > {
+  $$BrowserSessionTabsTableTableManager(_$AppDatabase db, $BrowserSessionTabsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$BrowserSessionTabsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BrowserSessionTabsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BrowserSessionTabsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BrowserSessionTabsCompanion(
+                id: id,
+                position: position,
+                url: url,
+                title: title,
+                active: active,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int position,
+                required String url,
+                Value<String> title = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BrowserSessionTabsCompanion.insert(
+                id: id,
+                position: position,
+                url: url,
+                title: title,
+                active: active,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BrowserSessionTabsTable, BrowserSessionTab>(table),
+                  BaseReferences<_$AppDatabase, $BrowserSessionTabsTable, BrowserSessionTab>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BrowserSessionTabsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BrowserSessionTabsTable,
+      BrowserSessionTab,
+      $$BrowserSessionTabsTableFilterComposer,
+      $$BrowserSessionTabsTableOrderingComposer,
+      $$BrowserSessionTabsTableAnnotationComposer,
+      $$BrowserSessionTabsTableCreateCompanionBuilder,
+      $$BrowserSessionTabsTableUpdateCompanionBuilder,
+      (BrowserSessionTab, BaseReferences<_$AppDatabase, $BrowserSessionTabsTable, BrowserSessionTab>),
+      BrowserSessionTab,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -21110,4 +21585,6 @@ class $AppDatabaseManager {
   $$BackupHistoryTableTableManager get backupHistory => $$BackupHistoryTableTableManager(_db, _db.backupHistory);
   $$DocumentVersionsTableTableManager get documentVersions =>
       $$DocumentVersionsTableTableManager(_db, _db.documentVersions);
+  $$BrowserSessionTabsTableTableManager get browserSessionTabs =>
+      $$BrowserSessionTabsTableTableManager(_db, _db.browserSessionTabs);
 }
