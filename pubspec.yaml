@@ -39,7 +39,6 @@ dependencies:
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
   drift: ^2.36.0
-  drift_flutter: ^0.3.1
   path_provider: ^2.1.7
   path: ^1.9.1
   flutter_secure_storage: ^11.2.0
@@ -61,12 +60,20 @@ dependencies:
   ffi: ^2.2.0
   cryptography: ^2.9.0
   url_launcher: ^6.3.3
+  license_protocol:
+    path: packages/license_protocol
+  # Database engine; built as SQLite3 Multiple Ciphers (see hooks below).
+  sqlite3: ^3.5.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   integration_test:
     sdk: flutter
+  # The license server, run in-process by the licensing tests.
+  smartdesk_license_server:
+    path: server
+  shelf: ^1.4.2
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -124,3 +131,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# The whole database file is encrypted: package:sqlite3 is built as
+# SQLite3 Multiple Ciphers (MIT licence) instead of plain SQLite, and the key
+# lives in the OS credential store (see lib/database/encrypted_database.dart).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

@@ -1,30 +1,126 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Wraps [child] so files can be dragged in from Explorer / Finder.
-/// Shows a highlighted overlay while a drag hovers over it.
-class FileDropZone extends StatefulWidget {
-  const FileDropZone({super.key, required this.onFiles, required this.child, this.label = 'Drop files to import'});
+/// Files dropped on the app outside any drop zone and sent to a zone by the
+/// "Open with" chooser: the zone with [id] receives them when it is shown.
+class PendingDrop {
+  const PendingDrop(this.id, this.paths);
+  final String id;
+  final List<String> paths;
+}
+
+class PendingDropController extends Notifier<PendingDrop?> {
+  @override
+  PendingDrop? build() => null;
+
+  void deliver(String id, List<String> paths) => state = PendingDrop(id, paths);
+
+  /// Hands the files to zone [id] once.
+  List<String>? take(String id) {
+    final p = state;
+    if (p == null || p.id != id) return null;
+    state = null;
+    return p.paths;
+  }
+}
+
+final pendingDropProvider = NotifierProvider<PendingDropController, PendingDrop?>(PendingDropController.new);
+
+/// Every mounted drop zone, so the app-wide catcher can leave drops on them
+/// alone (each drop target sees every drop inside its bounds).
+abstract final class DropZoneRegistry {
+  static final _zones = <GlobalKey>{};
+
+  static bool covers(Offset globalPosition) => innermostAt(globalPosition) != null;
+
+  /// The smallest zone under [globalPosition]: with zones inside zones, only
+  /// the innermost one takes the drop.
+  static GlobalKey? innermostAt(Offset globalPosition) {
+    GlobalKey? best;
+    var bestArea = double.infinity;
+    for (final k in _zones) {
+      final box = k.currentContext?.findRenderObject();
+      if (box is RenderBox && box.attached && box.hasSize) {
+        if (box.paintBounds.contains(box.globalToLocal(globalPosition))) {
+          final area = box.size.width * box.size.height;
+          if (area < bestArea) {
+            bestArea = area;
+            best = k;
+          }
+        }
+      }
+    }
+    return best;
+  }
+}
+
+/// Wraps [child] so files (and folders) can be dragged in from Explorer /
+/// Finder. Shows a highlighted overlay while a drag hovers over it.
+class FileDropZone extends ConsumerStatefulWidget {
+  const FileDropZone({
+    super.key,
+    required this.onFiles,
+    required this.child,
+    this.label = 'Drop files to import',
+    this.dropId,
+  });
 
   final void Function(List<String> paths) onFiles;
   final Widget child;
   final String label;
 
+  /// Lets the "Open with" chooser route files dropped elsewhere to this zone.
+  final String? dropId;
+
   @override
-  State<FileDropZone> createState() => _FileDropZoneState();
+  ConsumerState<FileDropZone> createState() => _FileDropZoneState();
 }
 
-class _FileDropZoneState extends State<FileDropZone> {
+class _FileDropZoneState extends ConsumerState<FileDropZone> {
+  final _key = GlobalKey();
   bool _hovering = false;
 
   @override
+  void initState() {
+    super.initState();
+    DropZoneRegistry._zones.add(_key);
+    SchedulerBinding.instance.addPostFrameCallback((_) => _takePending());
+  }
+
+  @override
+  void dispose() {
+    DropZoneRegistry._zones.remove(_key);
+    super.dispose();
+  }
+
+  void _takePending() {
+    final id = widget.dropId;
+    if (id == null || !mounted) return;
+    final paths = ref.read(pendingDropProvider.notifier).take(id);
+    if (paths != null && paths.isNotEmpty) widget.onFiles(paths);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (widget.dropId != null) {
+      ref.listen(pendingDropProvider, (_, next) {
+        if (next?.id == widget.dropId) SchedulerBinding.instance.addPostFrameCallback((_) => _takePending());
+      });
+    }
     final scheme = Theme.of(context).colorScheme;
     return DropTarget(
-      onDragEntered: (_) => setState(() => _hovering = true),
+      key: _key,
+      onDragEntered: (d) => setState(() => _hovering = DropZoneRegistry.innermostAt(d.globalPosition) == _key),
+      onDragUpdated: (d) {
+        final mine = DropZoneRegistry.innermostAt(d.globalPosition) == _key;
+        if (mine != _hovering) setState(() => _hovering = mine);
+      },
       onDragExited: (_) => setState(() => _hovering = false),
       onDragDone: (details) {
         setState(() => _hovering = false);
+        if (DropZoneRegistry.innermostAt(details.globalPosition) != _key) return;
         final paths = [
           for (final f in details.files)
             if (f.path.isNotEmpty) f.path,
@@ -52,6 +148,7 @@ class _FileDropZoneState extends State<FileDropZone> {
                       const SizedBox(height: 8),
                       Text(
                         widget.label,
+                        textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(color: scheme.onPrimaryContainer),
                       ),
                     ],

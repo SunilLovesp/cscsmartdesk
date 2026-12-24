@@ -101,6 +101,7 @@ class BatchTab extends ConsumerWidget {
           child: AppCard(
             padding: EdgeInsets.zero,
             child: FileDropZone(
+              dropId: 'batch',
               label: 'Drop photos to add them',
               onFiles: (paths) => _add(ref, paths),
               child: Column(

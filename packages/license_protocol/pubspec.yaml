@@ -1,0 +1,15 @@
+name: license_protocol
+description: Signed license tokens and device-signed requests shared by CSC SmartDesk and its license server.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.1
+
+dependencies:
+  cryptography: ^2.9.0
+  crypto: ^3.0.8
+
+dev_dependencies:
+  test: ^1.26.0
+  lints: ^6.0.0

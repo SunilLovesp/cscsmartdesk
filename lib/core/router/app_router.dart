@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/applications/presentation/application_tracker_screen.dart';
 import '../../features/autofill/presentation/autofill_screen.dart';
+import '../../features/backup/presentation/backup_screen.dart';
 import '../../features/billing/presentation/billing_screen.dart';
 import '../../features/billing/presentation/cashbook_screen.dart';
 import '../../features/billing/presentation/khata_screen.dart';
@@ -16,6 +17,7 @@ import '../../features/documents/presentation/documents_screen.dart';
 import '../../features/guide/presentation/service_guide_screen.dart';
 import '../../features/hindi/presentation/hindi_typing_screen.dart';
 import '../../features/id_cards/presentation/id_cards_screen.dart';
+import '../../features/license/presentation/license_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
 import '../../features/pdf_tools/presentation/pdf_tools_screen.dart';
 import '../../features/photo_tools/presentation/photo_tools_screen.dart';
@@ -52,6 +54,8 @@ Widget? _screenFor(AppSection section) => switch (section.id) {
   'khata' => const KhataScreen(),
   'cashbook' => const CashbookScreen(),
   'wallet' => const WalletScreen(),
+  'backup' => const BackupScreen(),
+  'license' => const LicenseScreen(),
   'snippets' => const SnippetsScreen(),
   'age-calculator' => const AgeCalculatorScreen(),
   'hindi-typing' => const HindiTypingScreen(),
@@ -106,22 +110,33 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final section in AppSections.all)
             GoRoute(
               path: section.path,
-              pageBuilder: (_, state) => _fadePage(state, switch (section) {
-                AppSections.photoResizer => PhotoToolsScreen(documentId: state.uri.queryParameters['doc']),
-                AppSections.applicationTracker => ApplicationTrackerScreen(
-                  initialTab: TrackerTab.parse(state.uri.queryParameters['tab']),
+              pageBuilder: (_, state) => _fadePage(
+                state,
+                LicenseGate(
+                  section: section,
+                  child: switch (section) {
+                    AppSections.photoResizer => PhotoToolsScreen(documentId: state.uri.queryParameters['doc']),
+                    AppSections.applicationTracker => ApplicationTrackerScreen(
+                      initialTab: TrackerTab.parse(state.uri.queryParameters['tab']),
+                    ),
+                    AppSections.officeTools => OfficeToolsScreen(
+                      initial: OfficeTool.parse(state.uri.queryParameters['tool']),
+                    ),
+                    _ => _screenFor(section) ?? PlannedSectionScreen(section: section),
+                  },
                 ),
-                AppSections.officeTools => OfficeToolsScreen(
-                  initial: OfficeTool.parse(state.uri.queryParameters['tool']),
-                ),
-                _ => _screenFor(section) ?? PlannedSectionScreen(section: section),
-              }),
+              ),
               routes: [
                 if (section == AppSections.documentStudio)
                   GoRoute(
                     path: ':id',
-                    pageBuilder: (_, state) =>
-                        _fadePage(state, DocumentPreviewScreen(documentId: state.pathParameters['id']!)),
+                    pageBuilder: (_, state) => _fadePage(
+                      state,
+                      LicenseGate(
+                        section: section,
+                        child: DocumentPreviewScreen(documentId: state.pathParameters['id']!),
+                      ),
+                    ),
                   ),
                 if (section == AppSections.customers)
                   GoRoute(

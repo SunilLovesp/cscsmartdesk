@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../security/secure_storage_service.dart';
 import '../../../services/browser_bridge/bridge_server.dart';
+import '../../license/data/license_controller.dart';
+import '../../license/domain/entitlements.dart';
 import '../../settings/presentation/settings_controller.dart';
 import 'fill_session_controller.dart';
 
@@ -17,6 +19,13 @@ class BridgeStatus {
   bool get running => port != null;
 }
 
+/// Switched on in settings, and included in the license (Premium).
+final _bridgeWantedProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(settingsControllerProvider.select((s) => s.browserBridgeEnabled)) &&
+      ref.watch(licenseProvider.select((s) => s.allows(browserExtensionTier))),
+);
+
 /// Runs the browser bridge while it is enabled in settings.
 class BridgeController extends Notifier<BridgeStatus> {
   BrowserBridgeServer? _server;
@@ -24,11 +33,7 @@ class BridgeController extends Notifier<BridgeStatus> {
   @override
   BridgeStatus build() {
     ref.onDispose(() => _server?.stop());
-    ref.listen(
-      settingsControllerProvider.select((s) => s.browserBridgeEnabled),
-      (_, enabled) => enabled ? _start() : _stop(),
-      fireImmediately: true,
-    );
+    ref.listen(_bridgeWantedProvider, (_, wanted) => wanted ? _start() : _stop(), fireImmediately: true);
     Future.microtask(refreshPairings);
     return const BridgeStatus();
   }

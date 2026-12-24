@@ -5,6 +5,7 @@ import '../core/constants/app_constants.dart';
 import '../core/router/app_router.dart';
 import '../core/theme/app_theme.dart';
 import '../features/settings/presentation/settings_controller.dart';
+import '../security/idle_lock.dart';
 import '../widgets/app_messenger.dart';
 
 class SmartDeskApp extends ConsumerWidget {
@@ -20,6 +21,7 @@ class SmartDeskApp extends ConsumerWidget {
       themeMode: ref.watch(themeModeProvider),
       scaffoldMessengerKey: scaffoldMessengerKey,
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => IdleLockGuard(child: child ?? const SizedBox()),
     );
   }
 }

@@ -50,3 +50,12 @@ app.*.map.json
 # Environment configs (copy config/example.json)
 config/*.json
 !config/example.json
+
+# Downloaded build outputs
+/dist/
+
+# License server: local data and secrets
+server/*.db
+server/*.db-*
+server/.env
+*.signing-key.txt

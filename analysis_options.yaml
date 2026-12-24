@@ -11,6 +11,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - server/**
+    - packages/**
   language:
     strict-raw-types: true
     strict-inference: true

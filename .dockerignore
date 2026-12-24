@@ -1,0 +1,6 @@
+*
+!packages/license_protocol
+!server
+server/.dart_tool
+server/licenses.db*
+packages/license_protocol/.dart_tool

@@ -55,6 +55,13 @@ abstract class AppSettings with _$AppSettings {
     /// Offer Touch ID / Windows Hello on the lock screen.
     @Default(true) bool allowDeviceAuth,
 
+    /// Lock the app after this many minutes without keyboard or mouse use
+    /// (needs a PIN); null = never.
+    @Default(10) int? autoLockMinutes,
+
+    /// Back up to this computer once a day, with the remembered password.
+    @Default(false) bool autoBackupDaily,
+
     /// When set, "Quick print" skips the dialog and prints here.
     String? preferredPrinterUrl,
     String? preferredPrinterName,

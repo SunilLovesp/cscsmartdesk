@@ -12,6 +12,8 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_messenger.dart';
 import '../../../widgets/ui_bits.dart';
+import '../../license/data/license_controller.dart';
+import '../../license/domain/entitlements.dart';
 import '../../settings/presentation/settings_controller.dart';
 import 'bridge_controller.dart';
 
@@ -75,7 +77,8 @@ class _BrowserTabState extends ConsumerState<BrowserTab> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final enabled = ref.watch(settingsControllerProvider.select((s) => s.browserBridgeEnabled));
+    final included = ref.watch(licenseProvider.select((s) => s.allows(browserExtensionTier)));
+    final enabled = included && ref.watch(settingsControllerProvider.select((s) => s.browserBridgeEnabled));
     final status = ref.watch(bridgeProvider);
     final c = ref.read(bridgeProvider.notifier);
     ref.listen(bridgeProvider.select((s) => s.pairings.length), (before, after) {
@@ -100,9 +103,18 @@ class _BrowserTabState extends ConsumerState<BrowserTab> {
                     Row(
                       children: [
                         Expanded(child: Text('Browser link', style: theme.textTheme.titleMedium)),
-                        Switch(value: enabled, onChanged: c.setEnabled),
+                        Switch(value: enabled, onChanged: included ? c.setEnabled : null),
                       ],
                     ),
+                    if (!included)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Filling forms through the browser extension is part of the Premium plan. Copying values '
+                          'from the Fill tab works on every plan with Auto-Fill.',
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                      ),
                     Text(
                       'Lets the SmartDesk extension in Chrome or Edge on this computer read the form you are filling, so it '
                       'can put values into the portal. Only on this computer; only the active form; only paired browsers.',

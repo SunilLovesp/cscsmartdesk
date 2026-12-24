@@ -19,20 +19,27 @@ Future<void> importWithPicker(WidgetRef ref) async {
   }
 }
 
-Future<void> importDropped(WidgetRef ref, List<String> paths) async {
-  final summary = await ref.read(documentsActionsProvider).importPaths(paths, DocumentSource.drop);
+Future<void> importDropped(WidgetRef ref, List<String> paths, {String? customerId, String? serviceId}) async {
+  final summary = await ref
+      .read(documentsActionsProvider)
+      .importPaths(paths, DocumentSource.drop, customerId: customerId, serviceId: serviceId);
   reportImport(ref, summary);
+}
+
+Future<void> importFolderWithPicker(WidgetRef ref, {String? customerId}) async {
+  final summary = await ref.read(documentsActionsProvider).pickFolderAndImport(customerId: customerId);
+  if (summary != null) reportImport(ref, summary);
 }
 
 void reportImport(WidgetRef ref, ImportSummary summary, {String? successTitle}) {
   final ok = summary.imported > 0;
-  showAppMessage(summary.message, error: !ok);
+  showAppMessage(summary.message, error: !ok && summary.duplicates.isEmpty);
   ref
       .read(notificationsProvider.notifier)
       .push(
         title: ok ? (successTitle ?? 'Files imported') : 'Import failed',
         message: summary.message,
-        level: !ok
+        level: !ok && summary.duplicates.isEmpty
             ? NotificationLevel.error
             : (summary.skipped.isNotEmpty || summary.errors.isNotEmpty)
             ? NotificationLevel.warning

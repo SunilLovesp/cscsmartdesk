@@ -95,6 +95,7 @@ class CompressorTab extends ConsumerWidget {
           child: AppCard(
             padding: EdgeInsets.zero,
             child: FileDropZone(
+              dropId: 'compressor',
               label: 'Drop an image to compress',
               onFiles: (paths) async {
                 try {

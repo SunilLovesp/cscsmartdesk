@@ -47,6 +47,7 @@ class OrganizeTab extends ConsumerWidget {
     return AppCard(
       padding: EdgeInsets.zero,
       child: FileDropZone(
+        dropId: 'pdf-organize',
         label: 'Drop PDFs or images to add their pages',
         onFiles: (paths) => addFiles(context, ref, paths),
         child: Column(

@@ -10,6 +10,7 @@ import '../../features/documents/presentation/document_import.dart';
 import '../../features/notifications/presentation/notifications_panel.dart';
 import '../../features/search/presentation/command_palette.dart';
 import '../../features/search/presentation/shortcuts_sheet.dart';
+import '../../features/security_privacy/presentation/cleanup_dialog.dart';
 import '../../features/settings/presentation/settings_controller.dart';
 import '../../features/snippets/presentation/snippet_actions.dart';
 import '../../features/tools/presentation/calculator.dart';
@@ -138,6 +139,26 @@ List<AppCommand> buildShellCommands(WidgetRef ref, {required VoidCallback toggle
         final ctx = dialogContext();
         if (ctx != null) showCalculatorDialog(ctx);
       },
+    ),
+    AppCommand(
+      id: 'cleanup',
+      label: 'End-of-day cleanup…',
+      subtitle: 'Remove temporary files, images, PDFs and auto-fill data',
+      icon: Icons.cleaning_services_outlined,
+      group: CommandGroup.file,
+      keywords: const ['clean', 'delete', 'temporary', 'close day', 'privacy'],
+      onInvoke: () {
+        final ctx = dialogContext();
+        if (ctx != null) showCleanupDialog(ctx);
+      },
+    ),
+    AppCommand(
+      id: 'backup-now',
+      label: 'Back up now…',
+      icon: Icons.backup_outlined,
+      group: CommandGroup.file,
+      keywords: const ['backup', 'save', 'usb'],
+      onInvoke: () => router.go(AppSections.backup.path),
     ),
     AppCommand(
       id: 'shortcuts',

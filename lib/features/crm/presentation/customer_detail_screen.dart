@@ -18,6 +18,8 @@ import '../../customers/domain/customer_profile.dart';
 import '../../customers/presentation/customer_editor_dialog.dart';
 import '../../customers/presentation/customer_privacy.dart';
 import '../../customers/presentation/privacy_gate.dart';
+import '../../documents/domain/document_folders.dart';
+import '../../documents/presentation/organizer.dart';
 import '../domain/crm_models.dart';
 import 'crm_providers.dart';
 import 'tabs/applications_tab.dart';
@@ -93,6 +95,15 @@ class CustomerDetailScreen extends ConsumerWidget {
           onPressed: () => showCustomerEditor(context, profile: p),
           icon: const Icon(Icons.edit_outlined, size: 18),
           label: const Text('Edit'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () {
+            ref.read(docFolderProvider.notifier).set(DocFolder.customer(p.id));
+            ref.read(docSelectionProvider.notifier).set(const {});
+            context.go(AppSections.documentStudio.path);
+          },
+          icon: const Icon(Icons.folder_shared_outlined, size: 18),
+          label: const Text('Document folder'),
         ),
         FilledButton.tonalIcon(
           onPressed: () {

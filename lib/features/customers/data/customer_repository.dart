@@ -229,6 +229,10 @@ SELECT
     );
   }
 
+  /// Temporary profiles there are now.
+  Future<int> temporaryCount() async =>
+      (await (_db.select(_db.customerRecords)..where((t) => t.temporary.equals(true))).get()).length;
+
   /// Deletes temporary profiles now ("close the day"), except customers who
   /// still owe money or have an open application.
   Future<CleanupResult> deleteTemporary() async {

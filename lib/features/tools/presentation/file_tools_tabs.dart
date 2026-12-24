@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +14,7 @@ import '../../../services/files/file_service.dart';
 import '../../../utils/file_utils.dart';
 import '../../../widgets/app_messenger.dart';
 import '../../../widgets/empty_state.dart';
+import '../../documents/presentation/widgets/file_drop_zone.dart';
 import '../../photo_tools/presentation/editor/photo_editor_controller.dart';
 import '../../photo_tools/presentation/photo_tools_navigation.dart';
 import '../data/file_ops.dart';
@@ -352,9 +352,25 @@ class _FileRenamerTabState extends State<FileRenamerTab> {
       children: [
         SizedBox(width: 360, child: options),
         const VerticalDivider(width: 1),
-        Expanded(child: preview),
+        Expanded(
+          child: FileDropZone(
+            dropId: 'renamer',
+            label: 'Drop a folder, or the files to rename',
+            onFiles: _dropped,
+            child: preview,
+          ),
+        ),
       ],
     );
+  }
+
+  /// A folder opens it; files open their folder with only them ticked.
+  Future<void> _dropped(List<String> paths) async {
+    final first = paths.first;
+    if (FileSystemEntity.isDirectorySync(first)) return _open(first);
+    await _open(p.dirname(first));
+    final chosen = {for (final x in paths) p.normalize(x)};
+    setState(() => _excluded.addAll(_files.map((f) => f.path).where((x) => !chosen.contains(p.normalize(x)))));
   }
 }
 
@@ -559,7 +575,15 @@ class _FolderOrganiserTabState extends State<FolderOrganiserTab> {
       children: [
         SizedBox(width: 360, child: options),
         const VerticalDivider(width: 1),
-        Expanded(child: preview),
+        Expanded(
+          child: FileDropZone(
+            dropId: 'organiser',
+            label: 'Drop the folder to organise',
+            onFiles: (paths) =>
+                _open(FileSystemEntity.isDirectorySync(paths.first) ? paths.first : p.dirname(paths.first)),
+            child: preview,
+          ),
+        ),
       ],
     );
   }
@@ -691,11 +715,10 @@ class _ImageConverterTabState extends ConsumerState<ImageConverterTab> {
       ],
     );
 
-    final list = DropTarget(
-      onDragDone: (d) => _add([
-        for (final f in d.files)
-          if (f.path.isNotEmpty) f.path,
-      ]),
+    final list = FileDropZone(
+      dropId: 'image-converter',
+      label: 'Drop images to convert',
+      onFiles: _add,
       child: _paths.isEmpty
           ? const EmptyState(
               icon: Icons.transform,
@@ -789,32 +812,45 @@ class PhotoEditorLinkTab extends ConsumerWidget {
       context.go(AppSections.photoResizer.path);
     }
 
-    return EmptyState(
-      icon: Icons.tune,
-      title: 'Photo editor',
-      message:
-          'Crop, rotate, straighten, adjust brightness and contrast, replace the background, and save to an exact '
-          'size in KB for portals. Edited photos can go straight to Target KB, Batch resize and Photo sheets.',
-      action: Wrap(
-        spacing: AppSpacing.sm,
-        children: [
-          FilledButton.icon(
-            onPressed: () async {
-              final files = await FilePicker.pickFiles(
-                dialogTitle: 'Choose a photo to edit',
-                type: FileType.custom,
-                allowedExtensions: convertibleExtensions,
-              );
-              final path = files.isEmpty ? null : files.first.path;
-              if (path == null) return;
-              openEditor();
-              await ref.read(photoEditorProvider.notifier).loadPath(path);
-            },
-            icon: const Icon(Icons.photo_outlined, size: 18),
-            label: const Text('Open a photo…'),
-          ),
-          OutlinedButton(onPressed: openEditor, child: const Text('Go to the photo editor')),
-        ],
+    Future<void> edit(String path) async {
+      openEditor();
+      await ref.read(photoEditorProvider.notifier).loadPath(path);
+    }
+
+    return FileDropZone(
+      dropId: 'office-photo-editor',
+      label: 'Drop a photo to edit it',
+      onFiles: (paths) {
+        final img = paths.where(FileUtils.isImage).firstOrNull;
+        img == null ? showAppMessage('Drop a photo (JPG, PNG…)', error: true) : edit(img);
+      },
+      child: EmptyState(
+        icon: Icons.tune,
+        title: 'Photo editor',
+        message:
+            'Crop, rotate, straighten, adjust brightness and contrast, replace the background, and save to an exact '
+            'size in KB for portals. Edited photos can go straight to Target KB, Batch resize and Photo sheets.',
+        action: Wrap(
+          spacing: AppSpacing.sm,
+          children: [
+            FilledButton.icon(
+              onPressed: () async {
+                final files = await FilePicker.pickFiles(
+                  dialogTitle: 'Choose a photo to edit',
+                  type: FileType.custom,
+                  allowedExtensions: convertibleExtensions,
+                );
+                final path = files.isEmpty ? null : files.first.path;
+                if (path == null) return;
+                openEditor();
+                await ref.read(photoEditorProvider.notifier).loadPath(path);
+              },
+              icon: const Icon(Icons.photo_outlined, size: 18),
+              label: const Text('Open a photo…'),
+            ),
+            OutlinedButton(onPressed: openEditor, child: const Text('Go to the photo editor')),
+          ],
+        ),
       ),
     );
   }

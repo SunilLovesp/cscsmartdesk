@@ -7,8 +7,12 @@ import '../../core/navigation/app_sections.dart';
 import '../../core/providers/core_providers.dart';
 import '../../core/shortcuts/app_commands.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../features/backup/presentation/backup_jobs.dart';
 import '../../features/crm/presentation/crm_providers.dart';
 import '../../features/customers/presentation/customer_privacy.dart';
+import '../../features/documents/presentation/organizer.dart';
+import '../../features/drop/global_drop.dart';
+import '../../features/license/presentation/license_screen.dart';
 import '../../features/notifications/presentation/notifications_controller.dart';
 import '../../features/settings/presentation/settings_controller.dart';
 import 'app_sidebar.dart';
@@ -29,6 +33,9 @@ class AppShell extends ConsumerWidget {
     ref.watch(customerCleanupProvider);
     ref.watch(reminderAlertsProvider);
     ref.watch(billSplitBackfillProvider);
+    ref.watch(storageNoticesProvider);
+    ref.watch(autoBackupProvider);
+    ref.watch(documentExpiryAlertsProvider);
     final platform = ref.watch(appPlatformProvider);
     final userCollapsed = ref.watch(settingsControllerProvider.select((s) => s.sidebarCollapsed));
     final narrow = MediaQuery.sizeOf(context).width < AppBreakpoints.sidebarAutoCollapse;
@@ -47,27 +54,30 @@ class AppShell extends ConsumerWidget {
       commands: commands,
       settingsCommandId: settingsCommandId,
       child: Scaffold(
-        body: Row(
-          children: [
-            AppSidebar(
-              selected: AppSections.forLocation(location),
-              collapsed: collapsed,
-              onSelect: (s) => context.go(s.path),
-              onToggle: byId['sidebar']!.onInvoke,
-              shortcutFor: (s) {
-                final c = byId['go.${s.id}'];
-                return c != null && c.hasShortcut ? c.shortcutLabel(platform) : null;
-              },
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  AppTopBar(commands: commands),
-                  Expanded(child: ClipRect(child: child)),
-                ],
+        body: GlobalDropCatcher(
+          child: Row(
+            children: [
+              AppSidebar(
+                selected: AppSections.forLocation(location),
+                collapsed: collapsed,
+                onSelect: (s) => context.go(s.path),
+                onToggle: byId['sidebar']!.onInvoke,
+                shortcutFor: (s) {
+                  final c = byId['go.${s.id}'];
+                  return c != null && c.hasShortcut ? c.shortcutLabel(platform) : null;
+                },
               ),
-            ),
-          ],
+              Expanded(
+                child: Column(
+                  children: [
+                    AppTopBar(commands: commands),
+                    const LicenseBanner(),
+                    Expanded(child: ClipRect(child: child)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

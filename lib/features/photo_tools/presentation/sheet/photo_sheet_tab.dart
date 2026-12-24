@@ -15,6 +15,7 @@ import '../../../../utils/file_utils.dart';
 import '../../../../widgets/app_card.dart';
 import '../../../../widgets/app_messenger.dart';
 import '../../../../widgets/empty_state.dart';
+import '../../../documents/presentation/widgets/file_drop_zone.dart';
 import '../../data/photo_sheet_pdf.dart';
 import '../../data/presets_repository.dart';
 import '../../domain/image_preset.dart';
@@ -74,8 +75,13 @@ class _PhotoSheetTabState extends ConsumerState<PhotoSheetTab> {
     });
   }
 
-  Future<void> _addFromFile() async {
-    final paths = (await ref.read(fileServiceProvider).pickImportableFiles()).where(FileUtils.isImage);
+  Future<void> _addFromFile() async => _addPaths(await ref.read(fileServiceProvider).pickImportableFiles());
+
+  Future<void> _addPaths(List<String> all) async {
+    final paths = all.where(FileUtils.isImage);
+    if (paths.isEmpty && all.isNotEmpty) {
+      showAppMessage('Drop photos (JPG or PNG) to add them to the sheet', error: true);
+    }
     for (final path in paths) {
       ref.read(photoSheetProvider.notifier).addPhoto(await File(path).readAsBytes(), p.basename(path));
     }
@@ -94,242 +100,247 @@ class _PhotoSheetTabState extends ConsumerState<PhotoSheetTab> {
     final theme = Theme.of(context);
     final layout = s.layout;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          width: 372,
-          child: AppCard(
-            padding: EdgeInsets.zero,
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text('Photos', style: theme.textTheme.titleMedium)),
-                    TextButton.icon(
-                      onPressed: _addFromFile,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add photo'),
-                    ),
-                  ],
-                ),
-                UseEditedPhotoButton(
-                  label: 'Add photo from editor',
-                  onPhoto: (photo) => c.addPhoto(photo.bytes, photo.name, sizeMm: photo.sizeMm),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                if (s.entries.isEmpty)
-                  Text(
-                    'Edit a photo in the Photo editor and add it here, or add an image file '
-                    '(it will be centre-cropped to the photo size).',
-                    style: theme.textTheme.bodySmall,
+    return FileDropZone(
+      dropId: 'photo-sheet',
+      label: 'Drop photos to add them to the sheet',
+      onFiles: _addPaths,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 372,
+            child: AppCard(
+              padding: EdgeInsets.zero,
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: Text('Photos', style: theme.textTheme.titleMedium)),
+                      TextButton.icon(
+                        onPressed: _addFromFile,
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text('Add photo'),
+                      ),
+                    ],
                   ),
-                for (final e in s.entries)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: ClipRRect(
-                      borderRadius: AppRadius.smAll,
-                      child: Image.memory(e.bytes, width: 36, height: 44, fit: BoxFit.cover),
+                  UseEditedPhotoButton(
+                    label: 'Add photo from editor',
+                    onPhoto: (photo) => c.addPhoto(photo.bytes, photo.name, sizeMm: photo.sizeMm),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (s.entries.isEmpty)
+                    Text(
+                      'Edit a photo in the Photo editor and add it here, or add an image file '
+                      '(it will be centre-cropped to the photo size).',
+                      style: theme.textTheme.bodySmall,
                     ),
-                    title: Text(e.name, overflow: TextOverflow.ellipsis),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  for (final e in s.entries)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: ClipRRect(
+                        borderRadius: AppRadius.smAll,
+                        child: Image.memory(e.bytes, width: 36, height: 44, fit: BoxFit.cover),
+                      ),
+                      title: Text(e.name, overflow: TextOverflow.ellipsis),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Fewer',
+                            onPressed: e.copies > 1 ? () => c.setCopies(e.id, e.copies - 1) : null,
+                            icon: const Icon(Icons.remove, size: 18),
+                          ),
+                          SizedBox(width: 28, child: Text('${e.copies}', textAlign: TextAlign.center)),
+                          IconButton(
+                            tooltip: 'More',
+                            onPressed: () => c.setCopies(e.id, e.copies + 1),
+                            icon: const Icon(Icons.add, size: 18),
+                          ),
+                          IconButton(
+                            tooltip: 'Remove',
+                            onPressed: () => c.remove(e.id),
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text('Quantity', style: theme.textTheme.bodySmall),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      for (final n in [6, 8, 12, 30])
+                        ChoiceChip(
+                          label: Text('$n'),
+                          selected: s.totalCopies == n,
+                          onSelected: s.entries.isEmpty ? null : (_) => c.setQuantity(n),
+                        ),
+                      ActionChip(
+                        label: const Text('Custom…'),
+                        onPressed: s.entries.isEmpty ? null : () => _customQuantity(context, s.totalCopies),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Paper', style: theme.textTheme.bodySmall),
+                  const SizedBox(height: AppSpacing.sm),
+                  SegmentedButton<SheetPaper>(
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final paper in SheetPaper.values) ButtonSegment(value: paper, label: Text(paper.label)),
+                    ],
+                    selected: {s.paper},
+                    onSelectionChanged: (v) => c.setPaper(v.first),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Photo size', style: theme.textTheme.bodySmall),
+                  const SizedBox(height: AppSpacing.sm),
+                  _PhotoSizePresets(state: s),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: NumberField(
+                          label: 'Width',
+                          suffix: 'mm',
+                          value: s.photoWidthMm,
+                          onChanged: (v) => v != null && v > 5 ? c.setPhotoSize(v, s.photoHeightMm) : null,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: NumberField(
+                          label: 'Height',
+                          suffix: 'mm',
+                          value: s.photoHeightMm,
+                          onChanged: (v) => v != null && v > 5 ? c.setPhotoSize(s.photoWidthMm, v) : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: NumberField(
+                          label: 'Margin',
+                          suffix: 'mm',
+                          value: s.marginMm,
+                          onChanged: (v) => v != null ? c.setMargin(v) : null,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: NumberField(
+                          label: 'Gap',
+                          suffix: 'mm',
+                          value: s.gapMm,
+                          onChanged: (v) => v != null ? c.setGap(v) : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Cutting guides', style: theme.textTheme.bodySmall),
+                  const SizedBox(height: AppSpacing.sm),
+                  SegmentedButton<CutGuides>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: CutGuides.none, label: Text('None')),
+                      ButtonSegment(value: CutGuides.lines, label: Text('Outlines')),
+                      ButtonSegment(value: CutGuides.cropMarks, label: Text('Crop marks')),
+                    ],
+                    selected: {s.guides},
+                    onSelectionChanged: (v) => c.setGuides(v.first),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  _CapacityNote(layout: layout, state: s),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Row(
                       children: [
-                        IconButton(
-                          tooltip: 'Fewer',
-                          onPressed: e.copies > 1 ? () => c.setCopies(e.id, e.copies - 1) : null,
-                          icon: const Icon(Icons.remove, size: 18),
+                        Expanded(
+                          child: Text(
+                            'Print preview · ${s.paper.label} ${layout.landscape ? 'landscape' : 'portrait'}',
+                            style: theme.textTheme.titleSmall,
+                          ),
                         ),
-                        SizedBox(width: 28, child: Text('${e.copies}', textAlign: TextAlign.center)),
-                        IconButton(
-                          tooltip: 'More',
-                          onPressed: () => c.setCopies(e.id, e.copies + 1),
-                          icon: const Icon(Icons.add, size: 18),
+                        OutlinedButton.icon(
+                          onPressed: _pdf == null
+                              ? null
+                              : () async {
+                                  final saved = await ref
+                                      .read(fileServiceProvider)
+                                      .saveCopy(
+                                        suggestedName: 'photo_sheet_${s.paper.name}.pdf',
+                                        bytes: _pdf!,
+                                        mimeType: 'application/pdf',
+                                      );
+                                  if (saved) showAppMessage('Saved photo sheet');
+                                },
+                          icon: const Icon(Icons.save_alt, size: 18),
+                          label: const Text('Save PDF'),
                         ),
-                        IconButton(
-                          tooltip: 'Remove',
-                          onPressed: () => c.remove(e.id),
-                          icon: const Icon(Icons.close, size: 18),
+                        const SizedBox(width: AppSpacing.sm),
+                        FilledButton.icon(
+                          onPressed: _pdf == null
+                              ? null
+                              : () => Printing.layoutPdf(
+                                  name: 'Photo sheet',
+                                  format: _format(s),
+                                  onLayout: (_) async => _pdf!,
+                                ),
+                          icon: const Icon(Icons.print, size: 18),
+                          label: const Text('Print'),
                         ),
                       ],
                     ),
                   ),
-                const SizedBox(height: AppSpacing.md),
-                Text('Quantity', style: theme.textTheme.bodySmall),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    for (final n in [6, 8, 12, 30])
-                      ChoiceChip(
-                        label: Text('$n'),
-                        selected: s.totalCopies == n,
-                        onSelected: s.entries.isEmpty ? null : (_) => c.setQuantity(n),
-                      ),
-                    ActionChip(
-                      label: const Text('Custom…'),
-                      onPressed: s.entries.isEmpty ? null : () => _customQuantity(context, s.totalCopies),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: Text(
+                      'In the print dialog choose "Actual size" / 100% scale, or the photos will not be the right size.',
+                      style: theme.textTheme.bodySmall?.copyWith(color: context.appColors.warning),
                     ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text('Paper', style: theme.textTheme.bodySmall),
-                const SizedBox(height: AppSpacing.sm),
-                SegmentedButton<SheetPaper>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final paper in SheetPaper.values) ButtonSegment(value: paper, label: Text(paper.label)),
-                  ],
-                  selected: {s.paper},
-                  onSelectionChanged: (v) => c.setPaper(v.first),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text('Photo size', style: theme.textTheme.bodySmall),
-                const SizedBox(height: AppSpacing.sm),
-                _PhotoSizePresets(state: s),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: NumberField(
-                        label: 'Width',
-                        suffix: 'mm',
-                        value: s.photoWidthMm,
-                        onChanged: (v) => v != null && v > 5 ? c.setPhotoSize(v, s.photoHeightMm) : null,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: NumberField(
-                        label: 'Height',
-                        suffix: 'mm',
-                        value: s.photoHeightMm,
-                        onChanged: (v) => v != null && v > 5 ? c.setPhotoSize(s.photoWidthMm, v) : null,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: NumberField(
-                        label: 'Margin',
-                        suffix: 'mm',
-                        value: s.marginMm,
-                        onChanged: (v) => v != null ? c.setMargin(v) : null,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: NumberField(
-                        label: 'Gap',
-                        suffix: 'mm',
-                        value: s.gapMm,
-                        onChanged: (v) => v != null ? c.setGap(v) : null,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text('Cutting guides', style: theme.textTheme.bodySmall),
-                const SizedBox(height: AppSpacing.sm),
-                SegmentedButton<CutGuides>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: CutGuides.none, label: Text('None')),
-                    ButtonSegment(value: CutGuides.lines, label: Text('Outlines')),
-                    ButtonSegment(value: CutGuides.cropMarks, label: Text('Crop marks')),
-                  ],
-                  selected: {s.guides},
-                  onSelectionChanged: (v) => c.setGuides(v.first),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                _CapacityNote(layout: layout, state: s),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.lg),
-        Expanded(
-          child: AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Print preview · ${s.paper.label} ${layout.landscape ? 'landscape' : 'portrait'}',
-                          style: theme.textTheme.titleSmall,
-                        ),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: _pdf == null
-                            ? null
-                            : () async {
-                                final saved = await ref
-                                    .read(fileServiceProvider)
-                                    .saveCopy(
-                                      suggestedName: 'photo_sheet_${s.paper.name}.pdf',
-                                      bytes: _pdf!,
-                                      mimeType: 'application/pdf',
-                                    );
-                                if (saved) showAppMessage('Saved photo sheet');
-                              },
-                        icon: const Icon(Icons.save_alt, size: 18),
-                        label: const Text('Save PDF'),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      FilledButton.icon(
-                        onPressed: _pdf == null
-                            ? null
-                            : () => Printing.layoutPdf(
-                                name: 'Photo sheet',
-                                format: _format(s),
-                                onLayout: (_) async => _pdf!,
-                              ),
-                        icon: const Icon(Icons.print, size: 18),
-                        label: const Text('Print'),
-                      ),
-                    ],
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                  child: Text(
-                    'In the print dialog choose "Actual size" / 100% scale, or the photos will not be the right size.',
-                    style: theme.textTheme.bodySmall?.copyWith(color: context.appColors.warning),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                const Divider(),
-                Expanded(
-                  child: _pdf == null
-                      ? const EmptyState(icon: Icons.grid_view, title: 'Add a photo to see the sheet')
-                      : PdfPreview(
-                          key: ValueKey(_version),
-                          build: (_) async => _pdf!,
-                          useActions: false,
-                          canDebug: false,
-                          canChangeOrientation: false,
-                          canChangePageFormat: false,
-                          initialPageFormat: _format(s),
-                          pdfPreviewPageDecoration: const BoxDecoration(
-                            color: Colors.white,
-                            boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                  const SizedBox(height: AppSpacing.sm),
+                  const Divider(),
+                  Expanded(
+                    child: _pdf == null
+                        ? const EmptyState(icon: Icons.grid_view, title: 'Add a photo to see the sheet')
+                        : PdfPreview(
+                            key: ValueKey(_version),
+                            build: (_) async => _pdf!,
+                            useActions: false,
+                            canDebug: false,
+                            canChangeOrientation: false,
+                            canChangePageFormat: false,
+                            initialPageFormat: _format(s),
+                            pdfPreviewPageDecoration: const BoxDecoration(
+                              color: Colors.white,
+                              boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                            ),
                           ),
-                        ),
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

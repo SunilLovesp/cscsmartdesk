@@ -19,8 +19,10 @@ import 'documents_controller.dart';
 
 /// Print-ready PDF bytes for a document (images are wrapped in a page).
 final documentPdfProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, id) async {
-  final items = await ref.watch(documentsListProvider.future);
+  final items = await ref.read(documentsListProvider.future);
   final item = items.firstWhere((d) => d.id == id);
+  // Opening counts as use ("Recently used").
+  await ref.read(documentsRepositoryProvider).markOpened(id);
   final file = ref.read(documentsRepositoryProvider).fileFor(item);
   return ref.read(pdfServiceProvider).pdfForFile(file);
 });

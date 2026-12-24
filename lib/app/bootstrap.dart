@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
-import 'package:pdfrx/pdfrx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/app_constants.dart';
@@ -26,9 +25,6 @@ Future<void> bootstrap() async {
     log.severe('Flutter error', details.exception, details.stack);
     FlutterError.presentError(details);
   };
-
-  // PDFium for the PDF tools (opening, editing and rendering PDFs).
-  await pdfrxFlutterInitialize();
 
   final secure = SecureStorageService();
   final (prefs, dirs, cloud, pinConfigured) = await (

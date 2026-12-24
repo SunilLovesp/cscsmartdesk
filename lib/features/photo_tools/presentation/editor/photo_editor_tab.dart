@@ -71,6 +71,7 @@ class _CanvasArea extends ConsumerWidget {
     final canvas = AppCard(
       padding: EdgeInsets.zero,
       child: FileDropZone(
+        dropId: 'photo-editor',
         label: 'Drop a photo to edit',
         onFiles: drop,
         child: preview == null

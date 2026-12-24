@@ -269,6 +269,7 @@ class _PagesPanel extends ConsumerWidget {
     return AppCard(
       padding: EdgeInsets.zero,
       child: FileDropZone(
+        dropId: 'scanner',
         label: 'Drop scanned images or PDFs',
         onFiles: (paths) => _import(context, ref, paths),
         child: Column(

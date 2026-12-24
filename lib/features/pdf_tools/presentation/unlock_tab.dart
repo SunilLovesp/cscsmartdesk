@@ -81,6 +81,7 @@ class _UnlockTabState extends ConsumerState<UnlockTab> {
         child: AppCard(
           padding: const EdgeInsets.all(AppSpacing.xxl),
           child: FileDropZone(
+            dropId: 'pdf-unlock',
             label: 'Drop a protected PDF',
             onFiles: (paths) async {
               final pdf = paths.where(FileUtils.isPdf).firstOrNull;

@@ -100,6 +100,43 @@ Each feature (`dashboard`, `documents`, `scanner`, `settings`, `lock`, `security
 - **Layout.** The sidebar collapses automatically below 1180 px until the user picks a setting (Settings → Appearance or Ctrl/⌘+B). Card grids reflow with the window width (`ResponsiveGrid`).
 - **Notifications.** Imports, scans and system checks (no PIN set, backup off) post to the notification center. Notifications last only for the current session.
 
+### Drag and drop from the computer
+
+- Every place that takes files accepts them dragged in from Explorer / Finder: Document Studio (files and whole
+  folders), the document details panel (as a new version), photo editor, Target KB, batch resize, photo sheet, ID card
+  formatter, all PDF tools, scanner import, image converter, file renamer and document organiser (folders, or just
+  the files to rename), a customer's documents tab, and Backup & Restore (`.sdbackup`).
+- Dropped anywhere else (or on the Dashboard), SmartDesk asks **what to do with the files** and offers only what
+  fits: photos → edit, KB resize, batch, photo sheet, ID card, images to PDF, convert; PDFs → compress, unlock, to
+  images, merge/arrange, ID card; folders → import, rename, organise; a backup → restore; any file → Document Studio
+  or a customer's encrypted record. The files are handed to the chosen tool and its page opens.
+- With drop areas inside drop areas, only the innermost one takes a drop (`DropZoneRegistry`).
+
+### Smart Document Studio (folders and file organiser)
+
+- **Folders without moving files:** all documents, recently used, not filed, expiring soon, duplicates; a folder per
+  **customer** (created automatically when a document is filed for them; names shown while customer data is
+  unlocked), per **service** and per **document type** (Aadhaar, PAN, voter ID, ration card, photo, signature,
+  certificates… guessed from the file name on import).
+- **Import:** files, or whole folders (*Import folder* or drag a folder in; subfolders are searched, hidden files
+  skipped). Importing while a customer's or service's folder is open files the documents there.
+- **Duplicates:** each file's SHA-256 is stored; the same file is not imported twice (reported), and older
+  duplicates are listed in *Duplicates*.
+- **Filing and renaming:** *File to customer* (optionally renaming to "Customer - Type - Date"), *Details* (type,
+  service, expiry for many at once), *Rename* with a pattern (`{customer} {type} {service} {date} {n} {name}`) and a
+  preview.
+- **Expiry reminders:** a "valid until" date per document; *Expiring soon* lists those expired or ending within 30
+  days, and a notification appears once a day.
+- **Thumbnails:** grid with the first page of PDFs and image previews; the details panel shows every PDF page.
+- **Search** by file name, customer name, service, type or note.
+- **Version history:** *New version…* keeps the current file as a version; any version can be restored (the current
+  one is kept too) or deleted. Cleanup never treats version files as leftovers.
+- **Export to USB:** selected documents or a customer's whole folder are copied into a dated folder on a drive,
+  in customer/service folders or flat; clashing names are numbered, nothing is overwritten; exports of customer
+  documents are recorded in the access log.
+- Customer pages have a *Document folder* button. Data: schema v12 adds filing columns to `documents` and the
+  `document_versions` table.
+
 ### Photo & Signature Resizer
 
 - **Engine.** The pipeline is pure Dart and runs in background isolates. It lives in `lib/services/imaging/`: `photo_pipeline.dart` (orient → crop → resize → background → adjust → encode), `target_size_encoder.dart` (fits files to KB limits) and `image_metadata.dart` (writes DPI into JPEG and PNG). Saved files have their EXIF data removed, including GPS location.
@@ -255,6 +292,28 @@ Each feature (`dashboard`, `documents`, `scanner`, `settings`, `lock`, `security
   - **Photo editor**: opens the existing editor in Photo & Signature Resizer, optionally with a chosen photo.
 - **Data (schema v9, v10).** Adds `wallet_accounts`, `wallet_entries`, `wallet_checks`, `snippets` and `hindi_words`, plus `expenses.to_account_id`. Starter accounts and snippets are added once, when upgrading to v9 (deleted ones do not come back). Digital Seva and DigiPay are linked to their portal records when those exist. v10 replaces `linked_method` with the comma-separated `linked_methods` and moves UPI to the starter Bank account, unless the operator had changed either account.
 
+### Licensing (License & Subscription)
+
+- **Plans:** Free Trial (14 days, everything, once per computer), Basic, Pro, Premium, Lifetime. What each unlocks is
+  one table, `lib/features/license/domain/entitlements.dart`: Basic = counter work (documents, photos, ID cards, PDF,
+  scanner, portals, billing, Khata, Cashbook, tools); Pro adds Auto-Fill, Application Tracker, Wallet, Reports;
+  Premium adds browser-extension form filling; Lifetime = Premium without an end date. Customers, backups, security,
+  settings and the license page are never locked, so an expired license never holds data hostage.
+- **Server-side validation with signed tokens.** The license server (`server/`, see `server/README.md`) activates
+  keys, starts trials, enforces device limits, renews and revokes. It answers with Ed25519-signed tokens; the app
+  verifies them with the public key compiled in (`--dart-define=LICENSE_PUBLIC_KEY`). Protocol in
+  `packages/license_protocol`, shared by both.
+- **Device binding** with a per-installation Ed25519 key in the credential store (not MAC address or hardware
+  serials): tokens name the device key and every request is signed with it, so copied tokens do not work elsewhere.
+- **Offline grace period:** the app re-checks every day (and every 6 hours while open); without contact the token
+  works until its `offlineUntil` (7 days), then sections lock until it is online again. A clock set back by more than
+  2 hours is detected.
+- **License page:** status, plan, licensee, key hint, end date and days left, computers allowed, last online check,
+  offline-until; activate a key, start the trial, check now, buy/renew (`LICENSE_PURCHASE_URL`), deactivate this
+  computer. A banner warns 5 days before the end, after expiry, and when an online check is due.
+- **Builds without `LICENSE_SERVER_URL`/`LICENSE_PUBLIC_KEY` are not connected to a license server** and lock
+  nothing (development). Release builds get them from repository secrets in the Windows workflow.
+
 ### Portal Dashboard & Service & Fee Guide
 
 - **Portal Dashboard** (`lib/features/portals/`, table `portals`).
@@ -319,4 +378,19 @@ Each feature (`dashboard`, `documents`, `scanner`, `settings`, `lock`, `security
 
 - The unlock PIN is stored as a salted PBKDF2-SHA256 hash (120k iterations) in the OS credential store. The PIN itself is never written anywhere.
 - 5 wrong attempts → 30 s lockout.
-- The PIN gates the UI on shared counter PCs. Customer profiles are encrypted at rest (see Customers & Auto-Fill). Other tables (presets, layouts, document index) are not encrypted.
+- The PIN gates the UI on shared counter PCs. Customer profiles are additionally sealed with AES-256-GCM (see Customers & Auto-Fill).
+- **Encrypted database (v11+).** `package:sqlite3` is built as SQLite3 Multiple Ciphers (`hooks: user_defines: sqlite3: source: sqlite3mc` in `pubspec.yaml`), so the whole database file is encrypted (ChaCha20-Poly1305) with a random 256-bit key kept in the OS credential store (`database.key.v1`). `lib/database/encrypted_database.dart` refuses to open the database on a build without encryption (fail closed).
+  - At start-up (`lib/app/storage_startup.dart`, before anything opens the database) an existing unencrypted database is encrypted in place. A copy is kept until the encrypted file opens with the key and matches (schema version, tables, `integrity_check`), and put back on any failure.
+  - If the key is missing or wrong, a recovery screen offers *Restore a backup* or *Start with an empty database* (the unreadable file is renamed, never deleted).
+  - Document Studio files (`managed_files/`) are normal files in the app's private folder, not encrypted; the Security screen says so.
+- **Automatic lock (session timeout).** After 2–30 minutes (default 10) without keyboard or mouse use the app locks; needs a PIN. Separate from the customer-data lock (default 5 minutes).
+- **Access control.** Backing up all data, restoring, and cleanup that deletes documents or browser pairings ask for the PIN again (`confirmSensitive`). The access log records backups, restores and cleanups (counts only).
+- **End-of-day cleanup** (Security & Privacy, or *End-of-day cleanup…* in the File menu / search). Choose: scans and imports in staging, leftover working files, the app's temp folder (macOS sandbox only; the Windows temp folder is shared and left alone), files no document uses, Document Studio documents (before today / older than 7 days / all), temporary customers, the auto-fill session, browser pairings, the clipboard. Shows a preview, then a report (files, images, PDFs, size, failures). It never claims secure erasure: files are removed with the normal delete, which SSDs, backups and synced folders may not erase.
+
+### Backup & Restore
+
+- **One encrypted file** (`.sdbackup`, `lib/features/backup/data/backup_archive.dart`): a database snapshot (`VACUUM INTO`, still encrypted), customer files, Document Studio files, settings, and the keys and PIN hash needed to read them. AES-256-GCM in 1 MiB frames with the frame number as associated data and a final frame count, so tampering, reordering and cut-off files are detected; the key comes from the backup password (PBKDF2-HMAC-SHA256, 210,000 rounds, random salt). Only the format and creation time are readable without the password.
+- **Destinations.** This computer (`Backups/` in the data folder), a folder or external drive, or a cloud-synced folder. SmartDesk has no cloud account of its own: a cloud backup is saved into a folder that OneDrive, Google Drive, iCloud Drive or Dropbox syncs, after explicit consent every time. Folders that look cloud-synced also ask for consent when picked as a plain folder.
+- **Automatic backups** (optional): daily to this computer with a password remembered in the credential store; the newest 7 are kept.
+- **Restore**: choose a file, enter its password, see what is in it next to what is there now, confirm with the PIN. The backup is unpacked and checked, then applied when SmartDesk next starts, before the database opens: current data moves to `before_restore/` (with its data key kept in the credential store), the restored database is re-encrypted with this computer's key, and the backup's data key, PIN and settings are applied. Works on another computer too.
+- **History**: every backup and restore (table `backup_history`, v11), with destination, size and outcome.

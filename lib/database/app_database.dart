@@ -1,8 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
-import 'package:path_provider/path_provider.dart';
 
-import '../core/constants/app_constants.dart';
 import 'app_database.steps.dart';
 import 'daos/documents_dao.dart';
 import 'daos/image_presets_dao.dart';
@@ -46,6 +43,8 @@ part 'app_database.g.dart';
     WalletChecks,
     Snippets,
     HindiWords,
+    BackupHistory,
+    DocumentVersions,
   ],
   daos: [DocumentsDao, ImagePresetsDao],
 )
@@ -53,8 +52,8 @@ class AppDatabase extends _$AppDatabase {
   /// [presetSeeds] are inserted once, when the presets table is created
   /// (new install or upgrade from v1). Supplied by the composition root so
   /// the database layer does not depend on feature code.
-  AppDatabase([
-    QueryExecutor? executor,
+  AppDatabase(
+    super.executor, [
     this.presetSeeds = const [],
     this.templateSeeds = const [],
     this.catalogSeeds = const [],
@@ -62,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
     this.portalLinks = const [],
     this.walletSeeds = const [],
     this.snippetSeeds = const [],
-  ]) : super(executor ?? _openConnection());
+  ]);
 
   final List<ImagePresetsCompanion> presetSeeds;
   final List<FormTemplatesCompanion> templateSeeds;
@@ -76,8 +75,10 @@ class AppDatabase extends _$AppDatabase {
   final List<(WalletAccountsCompanion, String?)> walletSeeds;
   final List<SnippetsCompanion> snippetSeeds;
 
+  static const currentSchemaVersion = 12;
+
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => currentSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,6 +108,19 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(customerRecords);
         await m.createTable(formTemplates);
         await _seedTemplates();
+        // The documents table dates from v1: give it the v12 filing columns.
+        for (final GeneratedColumn<Object> c in [
+          documents.customerId,
+          documents.serviceId,
+          documents.docType,
+          documents.contentHash,
+          documents.expiresOn,
+          documents.lastOpenedAt,
+          documents.note,
+          documents.version,
+        ]) {
+          await m.addColumn(documents, c);
+        }
         await _createCrmTables(m);
         await seedPortals();
         await _seedCatalog();
@@ -263,6 +277,30 @@ class AppDatabase extends _$AppDatabase {
                 "AND (SELECT linked_methods FROM wallet_accounts WHERE id = 'wallet-bank') = 'bank,upi'",
               );
             },
+            from10To11: (m, schema) async {
+              await m.createTable(schema.backupHistory);
+            },
+            from11To12: (m, schema) async {
+              // Document organiser: filing, duplicates, expiry, versions.
+              final d = schema.documents;
+              for (final c in [
+                d.customerId,
+                d.serviceId,
+                d.docType,
+                d.contentHash,
+                d.expiresOn,
+                d.lastOpenedAt,
+                d.note,
+                d.version,
+              ]) {
+                await m.addColumn(d, c);
+              }
+              await m.createIndex(schema.documentsCustomer);
+              await m.createIndex(schema.documentsHash);
+              await m.createIndex(schema.documentsExpires);
+              await m.createTable(schema.documentVersions);
+              await m.createIndex(schema.documentVersionsDocument);
+            },
           ),
         );
         // Seed rows always have the newest shape, so they go in after the
@@ -320,6 +358,8 @@ class AppDatabase extends _$AppDatabase {
       walletChecks,
       snippets,
       hindiWords,
+      backupHistory,
+      documentVersions,
     ]) {
       await m.create(table);
     }
@@ -341,6 +381,10 @@ class AppDatabase extends _$AppDatabase {
       walletEntriesAccount,
       walletEntriesTo,
       walletChecksAccount,
+      documentsCustomer,
+      documentsHash,
+      documentsExpires,
+      documentVersionsDocument,
     ]) {
       await m.createIndex(index);
     }
@@ -387,11 +431,4 @@ class AppDatabase extends _$AppDatabase {
     if (templateSeeds.isEmpty) return;
     await batch((b) => b.insertAll(formTemplates, templateSeeds, mode: InsertMode.insertOrIgnore));
   }
-
-  /// Stored in the app support directory (not Documents) so it is not
-  /// visible to, or synced by, the user's document folders.
-  static QueryExecutor _openConnection() => driftDatabase(
-    name: AppConstants.databaseName,
-    native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
-  );
 }

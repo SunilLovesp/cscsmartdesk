@@ -293,6 +293,7 @@ class _SideEditor extends ConsumerWidget {
     final canvas = AppCard(
       padding: EdgeInsets.zero,
       child: FileDropZone(
+        dropId: 'id-cards',
         label: 'Drop the ${face.name} side (image or PDF)',
         onFiles: (paths) => c.loadPath(
           card.id,

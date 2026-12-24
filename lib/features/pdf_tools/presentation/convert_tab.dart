@@ -98,6 +98,7 @@ class _PdfToImagesState extends ConsumerState<_PdfToImages> {
     final theme = Theme.of(context);
     return AppCard(
       child: FileDropZone(
+        dropId: 'pdf-to-images',
         label: 'Drop a PDF',
         onFiles: (paths) => setState(() => _path = paths.where(FileUtils.isPdf).firstOrNull ?? _path),
         child: ListView(
@@ -204,6 +205,7 @@ class _ImagesToPdfState extends ConsumerState<_ImagesToPdf> {
     final name = 'images_${DateTime.now().toIso8601String().substring(0, 10)}.pdf';
     return AppCard(
       child: FileDropZone(
+        dropId: 'images-to-pdf',
         label: 'Drop images',
         onFiles: _add,
         child: Column(

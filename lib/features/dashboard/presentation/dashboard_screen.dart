@@ -19,6 +19,7 @@ import '../../documents/domain/document_item.dart';
 import '../../documents/presentation/document_import.dart';
 import '../../documents/presentation/documents_controller.dart';
 import '../../documents/presentation/widgets/file_drop_zone.dart';
+import '../../drop/global_drop.dart';
 import '../../settings/presentation/settings_controller.dart';
 
 /// Tools featured on the dashboard, in order.
@@ -64,7 +65,8 @@ class DashboardScreen extends ConsumerWidget {
       ],
       padBody: false,
       body: FileDropZone(
-        onFiles: (paths) => importDropped(ref, paths),
+        label: 'Drop photos, PDFs or folders: choose what to do next',
+        onFiles: (paths) => showOpenWith(context, ref, paths),
         child: ListView(
           padding: pageScrollPadding,
           children: [

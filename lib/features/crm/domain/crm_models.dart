@@ -428,6 +428,9 @@ enum AccessAction {
   fileDeleted('Customer document deleted'),
   closeDay('Close the day'),
   cleanup('Automatic cleanup'),
+  endOfDayCleanup('End-of-day cleanup'),
+  backupMade('Backup made (all data, encrypted)'),
+  restoreStaged('Backup restore started'),
   erasedAll('All customer data erased');
 
   const AccessAction(this.label);

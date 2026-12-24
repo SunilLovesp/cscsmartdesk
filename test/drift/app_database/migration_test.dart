@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'generated/schema.dart';
 import 'generated/schema_v10.dart' as v10;
+import 'generated/schema_v11.dart' as v11;
+import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
@@ -282,9 +284,9 @@ void main() {
   test('migration from v6 to the latest version seeds portals and links starter services', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 6,
-      newVersion: 10,
+      newVersion: 12,
       createOld: v6.DatabaseAtV6.new,
-      createNew: v10.DatabaseAtV10.new,
+      createNew: v12.DatabaseAtV12.new,
       openTestedDatabase: (e) => AppDatabase(
         e,
         const [],
@@ -375,9 +377,9 @@ void main() {
     final blob = Uint8List.fromList([5]);
     await verifier.testWithDataIntegrity(
       oldVersion: 7,
-      newVersion: 10,
+      newVersion: 12,
       createOld: v7.DatabaseAtV7.new,
-      createNew: v10.DatabaseAtV10.new,
+      createNew: v12.DatabaseAtV12.new,
       openTestedDatabase: (e) => AppDatabase(
         e,
         const [],
@@ -584,4 +586,59 @@ void main() {
     expect(rows, {'wallet-bank': 'bank', 'paytm': 'upi'});
     await db.close();
   });
+
+  test('v10 to v11 adds the backup history', () async {
+    final schema = await verifier.schemaAt(10);
+    final db = AppDatabase(schema.newConnection());
+    await db
+        .into(db.backupHistory)
+        .insert(
+          BackupHistoryCompanion.insert(
+            at: DateTime(2026),
+            action: 'backup',
+            destination: 'thisComputer',
+            ok: true,
+          ),
+        );
+    expect((await db.select(db.backupHistory).get()).single.ok, isTrue);
+    await db.close();
+  });
+
+  test(
+    'v11 to v12 keeps documents and adds filing, hashes and versions',
+    () async {
+      final schema = await verifier.schemaAt(11);
+      final old = v11.DatabaseAtV11(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO documents (id, display_name, stored_path, mime_type, size_bytes, source, created_at) '
+        "VALUES ('d1', 'Ramesh Aadhaar.pdf', 'd1.pdf', 'application/pdf', 10, 'picker', 1)",
+      );
+      await old.close();
+      final db = AppDatabase(schema.newConnection());
+      final d = await db.select(db.documents).getSingle();
+      expect(
+        (d.displayName, d.customerId, d.docType, d.version, d.contentHash),
+        ('Ramesh Aadhaar.pdf', null, 'other', 1, null),
+      );
+      await db
+          .into(db.documentVersions)
+          .insert(
+            DocumentVersionsCompanion.insert(
+              documentId: 'd1',
+              version: 1,
+              storedPath: 'old.pdf',
+              displayName: 'x',
+              sizeBytes: 1,
+              createdAt: DateTime(2026),
+            ),
+          );
+      await db.customStatement("DELETE FROM documents WHERE id = 'd1'");
+      expect(
+        await db.select(db.documentVersions).get(),
+        isEmpty,
+        reason: 'versions go with their document',
+      );
+      await db.close();
+    },
+  );
 }

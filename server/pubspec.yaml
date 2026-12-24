@@ -1,0 +1,20 @@
+name: smartdesk_license_server
+description: License server for CSC SmartDesk (activation, validation, signed tokens).
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.1
+
+dependencies:
+  license_protocol:
+    path: ../packages/license_protocol
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
+  sqlite3: ^3.5.2
+  crypto: ^3.0.8
+  cryptography: ^2.9.0
+
+dev_dependencies:
+  test: ^1.26.0
+  lints: ^6.0.0

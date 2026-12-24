@@ -82,9 +82,25 @@ abstract final class AppSections {
     icon: Icons.auto_awesome_mosaic_outlined,
     selectedIcon: Icons.auto_awesome_mosaic_rounded,
     group: SectionGroup.documents,
-    description: 'Import, organise, preview and print customer documents',
+    description: 'Customer and service folders, search, duplicates, expiry reminders, versions and USB export',
     available: true,
-    keywords: ['documents', 'files', 'import', 'print', 'aadhaar', 'pan'],
+    keywords: [
+      'documents',
+      'files',
+      'import',
+      'print',
+      'aadhaar',
+      'pan',
+      'folder',
+      'organise',
+      'organize',
+      'duplicate',
+      'expiry',
+      'version',
+      'usb',
+      'export',
+      'rename',
+    ],
   );
 
   static const photoResizer = AppSection(
@@ -363,13 +379,9 @@ abstract final class AppSections {
     icon: Icons.backup_outlined,
     selectedIcon: Icons.backup_rounded,
     group: SectionGroup.system,
-    description: 'Back up your data locally or to the cloud and restore it',
-    planned: [
-      'One-click local backup to a USB drive or folder',
-      'Scheduled cloud backup (optional)',
-      'Restore with a preview of what will change',
-    ],
-    keywords: ['backup', 'restore', 'export', 'cloud', 'sync'],
+    description: 'Encrypted backups to this computer, a USB drive or a cloud folder, and restore',
+    available: true,
+    keywords: ['backup', 'restore', 'export', 'cloud', 'usb', 'external drive', 'pen drive', 'history'],
   );
 
   static const security = AppSection(
@@ -379,9 +391,9 @@ abstract final class AppSections {
     icon: Icons.shield_outlined,
     selectedIcon: Icons.shield_rounded,
     group: SectionGroup.system,
-    description: 'App lock, PIN, Touch ID / Windows Hello and data privacy',
+    description: 'PIN, automatic lock, encryption, end-of-day cleanup and data privacy',
     available: true,
-    keywords: ['pin', 'lock', 'password', 'privacy', 'touch id', 'hello'],
+    keywords: ['pin', 'lock', 'password', 'privacy', 'touch id', 'hello', 'encryption', 'cleanup', 'timeout', 'delete'],
   );
 
   static const license = AppSection(
@@ -391,8 +403,8 @@ abstract final class AppSections {
     icon: Icons.workspace_premium_outlined,
     selectedIcon: Icons.workspace_premium_rounded,
     group: SectionGroup.system,
-    description: 'Your plan, activation and devices',
-    planned: ['Activation tied to this installation', 'Plan details and renewal date', 'Manage activated devices'],
+    description: 'Your plan, trial, activation, renewal and computers',
+    available: true,
     keywords: ['license', 'subscription', 'plan', 'activate', 'renew'],
   );
 

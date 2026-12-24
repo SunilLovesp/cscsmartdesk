@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/navigation/app_sections.dart';
 import '../../../core/providers/core_providers.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../security/app_lock_controller.dart';
 import '../../../security/biometric_service.dart';
@@ -20,6 +22,7 @@ import '../../customers/presentation/customer_privacy.dart';
 import '../../lock/presentation/set_pin_dialog.dart';
 import '../../settings/domain/app_settings.dart';
 import '../../settings/presentation/settings_controller.dart';
+import 'cleanup_dialog.dart';
 
 class SecurityPrivacyScreen extends ConsumerWidget {
   const SecurityPrivacyScreen({super.key});
@@ -34,6 +37,10 @@ class SecurityPrivacyScreen extends ConsumerWidget {
         padding: pageScrollPadding,
         children: const [
           _AppLockCard(),
+          SizedBox(height: AppSpacing.xl),
+          _EncryptionCard(),
+          SizedBox(height: AppSpacing.xl),
+          _CleanupCard(),
           SizedBox(height: AppSpacing.xl),
           _CustomerDataCard(),
           SizedBox(height: AppSpacing.xl),
@@ -106,6 +113,29 @@ class _AppLockCard extends ConsumerWidget {
             value: settings.lockOnStartup && lock.pinConfigured,
             onChanged: lock.pinConfigured ? controller.setLockOnStartup : null,
           ),
+          ListTile(
+            leading: const Icon(Icons.timer_outlined),
+            title: const Text('Lock automatically'),
+            subtitle: Text(
+              lock.pinConfigured
+                  ? 'After this long without keyboard or mouse use; the PIN opens it again'
+                  : 'Set a PIN first: without one the app cannot lock',
+            ),
+            trailing: DropdownButton<int?>(
+              value: settings.autoLockMinutes,
+              items: const [
+                DropdownMenuItem(value: 2, child: Text('After 2 minutes')),
+                DropdownMenuItem(value: 5, child: Text('After 5 minutes')),
+                DropdownMenuItem(value: 10, child: Text('After 10 minutes')),
+                DropdownMenuItem(value: 15, child: Text('After 15 minutes')),
+                DropdownMenuItem(value: 30, child: Text('After 30 minutes')),
+                DropdownMenuItem(value: null, child: Text('Never')),
+              ],
+              onChanged: lock.pinConfigured
+                  ? (v) => controller.updateSettings((s) => s.copyWith(autoLockMinutes: v))
+                  : null,
+            ),
+          ),
           SwitchListTile(
             secondary: Icon(platform.isMacOS ? Icons.fingerprint : Icons.face_outlined),
             title: Text('Allow $deviceAuthName'),
@@ -172,11 +202,15 @@ class _PrivacyCard extends ConsumerWidget {
             'Documents and records are kept in the app’s private data folder, not in your shared folders.',
           ),
           point(
+            Icons.wifi_off_outlined,
+            'Works offline',
+            'Everything works without the internet. Only portals you open, and updates, use the network.',
+          ),
+          point(
             Icons.cloud_off_outlined,
-            cloud.isReady ? 'Cloud backup connected' : 'Nothing leaves this computer',
-            cloud.isReady
-                ? 'Backups are sent to your configured cloud account.'
-                : 'Cloud backup is off. No customer data is uploaded.',
+            'Nothing is uploaded without your consent',
+            'Customer data leaves this computer only if you save a backup into a cloud-synced folder, and '
+                'SmartDesk asks for your consent every time${cloud.isReady ? '. Cloud services are used for licensing only' : ''}.',
           ),
           point(
             Icons.key_outlined,
@@ -360,4 +394,77 @@ class _AccessLogCard extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// How data is protected at rest, stated honestly.
+class _EncryptionCard extends ConsumerWidget {
+  const _EncryptionCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mac = ref.watch(appPlatformProvider).isMacOS;
+    final vault = mac ? 'the macOS Keychain' : 'Windows Credential Manager';
+    Widget point(IconData icon, String title, String body, {bool ok = true}) => ListTile(
+      leading: Icon(icon, color: ok ? context.appColors.success : context.appColors.warning),
+      title: Text(title),
+      subtitle: Text(body),
+    );
+    return SectionCard(
+      title: 'Encryption',
+      subtitle: 'How data is protected on this computer',
+      trailing: const StatusPill('Encrypted', tone: PillTone.success, icon: Icons.lock_outline),
+      child: Column(
+        children: [
+          point(
+            Icons.storage_outlined,
+            'Database file encrypted',
+            'All records (customers, applications, bills, accounts, wallets, snippets) are in one database file '
+                'encrypted with SQLite3 Multiple Ciphers (ChaCha20-Poly1305) and a random 256-bit key kept in $vault.',
+          ),
+          point(
+            Icons.enhanced_encryption_outlined,
+            'Customer details sealed twice',
+            'Names, addresses, notes and attached customer documents are also sealed with AES-256-GCM under a '
+                'separate key, and are only opened while customer data is unlocked.',
+          ),
+          point(
+            Icons.folder_outlined,
+            'Document Studio files are not encrypted',
+            'Imported and scanned files are kept as normal files in SmartDesk\'s private data folder, so they can be '
+                'printed and edited. Clear them with the end-of-day cleanup; backups include them encrypted.',
+            ok: false,
+          ),
+          ListTile(
+            leading: const Icon(Icons.backup_outlined),
+            title: const Text('Backups'),
+            subtitle: const Text('Encrypted with your backup password; restore on this or another computer'),
+            trailing: OutlinedButton(
+              onPressed: () => context.go(AppSections.backup.path),
+              child: const Text('Backup & Restore'),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ),
+    );
+  }
+}
+
+class _CleanupCard extends StatelessWidget {
+  const _CleanupCard();
+
+  @override
+  Widget build(BuildContext context) => SectionCard(
+    title: 'End-of-day cleanup',
+    subtitle: 'Temporary files, images and PDFs, temporary customers and auto-fill data, with a report',
+    child: ListTile(
+      leading: const Icon(Icons.cleaning_services_outlined),
+      title: const Text('Clean up before closing'),
+      subtitle: const Text(
+        'Choose what to remove: scans and imports, leftover files, Document Studio documents, temporary '
+        'customers, the auto-fill session and browser pairings, the clipboard.',
+      ),
+      trailing: FilledButton.tonal(onPressed: () => showCleanupDialog(context), child: const Text('Run cleanup…')),
+    ),
+  );
 }

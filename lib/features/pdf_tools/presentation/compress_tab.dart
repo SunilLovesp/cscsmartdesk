@@ -287,6 +287,7 @@ class _CompressTabState extends ConsumerState<CompressTab> {
           child: AppCard(
             padding: EdgeInsets.zero,
             child: FileDropZone(
+              dropId: 'pdf-compress',
               label: 'Drop a PDF to compress',
               onFiles: (paths) async {
                 final pdf = paths.where(FileUtils.isPdf).firstOrNull;

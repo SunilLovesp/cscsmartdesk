@@ -3,6 +3,1953 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $CustomerRecordsTable extends CustomerRecords with TableInfo<$CustomerRecordsTable, CustomerRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CustomerRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nonceMeta = const VerificationMeta('nonce');
+  @override
+  late final GeneratedColumn<Uint8List> nonce = GeneratedColumn<Uint8List>(
+    'nonce',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cipherTextMeta = const VerificationMeta('cipherText');
+  @override
+  late final GeneratedColumn<Uint8List> cipherText = GeneratedColumn<Uint8List>(
+    'cipher_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _temporaryMeta = const VerificationMeta('temporary');
+  @override
+  late final GeneratedColumn<bool> temporary = GeneratedColumn<bool>(
+    'temporary',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("temporary" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta('expiresAt');
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+    'expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastUsedAtMeta = const VerificationMeta('lastUsedAt');
+  @override
+  late final GeneratedColumn<DateTime> lastUsedAt = GeneratedColumn<DateTime>(
+    'last_used_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, nonce, cipherText, temporary, expiresAt, lastUsedAt, updatedAt, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'customer_records';
+  @override
+  VerificationContext validateIntegrity(Insertable<CustomerRecordRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('nonce')) {
+      context.handle(_nonceMeta, nonce.isAcceptableOrUnknown(data['nonce']!, _nonceMeta));
+    } else if (isInserting) {
+      context.missing(_nonceMeta);
+    }
+    if (data.containsKey('cipher_text')) {
+      context.handle(_cipherTextMeta, cipherText.isAcceptableOrUnknown(data['cipher_text']!, _cipherTextMeta));
+    } else if (isInserting) {
+      context.missing(_cipherTextMeta);
+    }
+    if (data.containsKey('temporary')) {
+      context.handle(_temporaryMeta, temporary.isAcceptableOrUnknown(data['temporary']!, _temporaryMeta));
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(_expiresAtMeta, expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta));
+    }
+    if (data.containsKey('last_used_at')) {
+      context.handle(_lastUsedAtMeta, lastUsedAt.isAcceptableOrUnknown(data['last_used_at']!, _lastUsedAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CustomerRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CustomerRecordRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      nonce: attachedDatabase.typeMapping.read(DriftSqlType.blob, data['${effectivePrefix}nonce'])!,
+      cipherText: attachedDatabase.typeMapping.read(DriftSqlType.blob, data['${effectivePrefix}cipher_text'])!,
+      temporary: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}temporary'])!,
+      expiresAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}expires_at']),
+      lastUsedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_used_at']),
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at']),
+    );
+  }
+
+  @override
+  $CustomerRecordsTable createAlias(String alias) {
+    return $CustomerRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class CustomerRecordRow extends DataClass implements Insertable<CustomerRecordRow> {
+  final String id;
+  final Uint8List nonce;
+  final Uint8List cipherText;
+  final bool temporary;
+  final DateTime? expiresAt;
+  final DateTime? lastUsedAt;
+  final DateTime updatedAt;
+
+  /// When the customer was added (v5). Plain so "new customers today" can be
+  /// counted while customer data is locked. Rows from v4 are backfilled.
+  final DateTime? createdAt;
+  const CustomerRecordRow({
+    required this.id,
+    required this.nonce,
+    required this.cipherText,
+    required this.temporary,
+    this.expiresAt,
+    this.lastUsedAt,
+    required this.updatedAt,
+    this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['nonce'] = Variable<Uint8List>(nonce);
+    map['cipher_text'] = Variable<Uint8List>(cipherText);
+    map['temporary'] = Variable<bool>(temporary);
+    if (!nullToAbsent || expiresAt != null) {
+      map['expires_at'] = Variable<DateTime>(expiresAt);
+    }
+    if (!nullToAbsent || lastUsedAt != null) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    return map;
+  }
+
+  CustomerRecordsCompanion toCompanion(bool nullToAbsent) {
+    return CustomerRecordsCompanion(
+      id: Value(id),
+      nonce: Value(nonce),
+      cipherText: Value(cipherText),
+      temporary: Value(temporary),
+      expiresAt: expiresAt == null && nullToAbsent ? const Value.absent() : Value(expiresAt),
+      lastUsedAt: lastUsedAt == null && nullToAbsent ? const Value.absent() : Value(lastUsedAt),
+      updatedAt: Value(updatedAt),
+      createdAt: createdAt == null && nullToAbsent ? const Value.absent() : Value(createdAt),
+    );
+  }
+
+  factory CustomerRecordRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CustomerRecordRow(
+      id: serializer.fromJson<String>(json['id']),
+      nonce: serializer.fromJson<Uint8List>(json['nonce']),
+      cipherText: serializer.fromJson<Uint8List>(json['cipherText']),
+      temporary: serializer.fromJson<bool>(json['temporary']),
+      expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
+      lastUsedAt: serializer.fromJson<DateTime?>(json['lastUsedAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'nonce': serializer.toJson<Uint8List>(nonce),
+      'cipherText': serializer.toJson<Uint8List>(cipherText),
+      'temporary': serializer.toJson<bool>(temporary),
+      'expiresAt': serializer.toJson<DateTime?>(expiresAt),
+      'lastUsedAt': serializer.toJson<DateTime?>(lastUsedAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+    };
+  }
+
+  CustomerRecordRow copyWith({
+    String? id,
+    Uint8List? nonce,
+    Uint8List? cipherText,
+    bool? temporary,
+    Value<DateTime?> expiresAt = const Value.absent(),
+    Value<DateTime?> lastUsedAt = const Value.absent(),
+    DateTime? updatedAt,
+    Value<DateTime?> createdAt = const Value.absent(),
+  }) => CustomerRecordRow(
+    id: id ?? this.id,
+    nonce: nonce ?? this.nonce,
+    cipherText: cipherText ?? this.cipherText,
+    temporary: temporary ?? this.temporary,
+    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
+    lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+  );
+  CustomerRecordRow copyWithCompanion(CustomerRecordsCompanion data) {
+    return CustomerRecordRow(
+      id: data.id.present ? data.id.value : this.id,
+      nonce: data.nonce.present ? data.nonce.value : this.nonce,
+      cipherText: data.cipherText.present ? data.cipherText.value : this.cipherText,
+      temporary: data.temporary.present ? data.temporary.value : this.temporary,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      lastUsedAt: data.lastUsedAt.present ? data.lastUsedAt.value : this.lastUsedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomerRecordRow(')
+          ..write('id: $id, ')
+          ..write('nonce: $nonce, ')
+          ..write('cipherText: $cipherText, ')
+          ..write('temporary: $temporary, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('lastUsedAt: $lastUsedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    $driftBlobEquality.hash(nonce),
+    $driftBlobEquality.hash(cipherText),
+    temporary,
+    expiresAt,
+    lastUsedAt,
+    updatedAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CustomerRecordRow &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.nonce, this.nonce) &&
+          $driftBlobEquality.equals(other.cipherText, this.cipherText) &&
+          other.temporary == this.temporary &&
+          other.expiresAt == this.expiresAt &&
+          other.lastUsedAt == this.lastUsedAt &&
+          other.updatedAt == this.updatedAt &&
+          other.createdAt == this.createdAt);
+}
+
+class CustomerRecordsCompanion extends UpdateCompanion<CustomerRecordRow> {
+  final Value<String> id;
+  final Value<Uint8List> nonce;
+  final Value<Uint8List> cipherText;
+  final Value<bool> temporary;
+  final Value<DateTime?> expiresAt;
+  final Value<DateTime?> lastUsedAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> createdAt;
+  final Value<int> rowid;
+  const CustomerRecordsCompanion({
+    this.id = const Value.absent(),
+    this.nonce = const Value.absent(),
+    this.cipherText = const Value.absent(),
+    this.temporary = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CustomerRecordsCompanion.insert({
+    required String id,
+    required Uint8List nonce,
+    required Uint8List cipherText,
+    this.temporary = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
+    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       nonce = Value(nonce),
+       cipherText = Value(cipherText),
+       updatedAt = Value(updatedAt);
+  static Insertable<CustomerRecordRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? nonce,
+    Expression<Uint8List>? cipherText,
+    Expression<bool>? temporary,
+    Expression<DateTime>? expiresAt,
+    Expression<DateTime>? lastUsedAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nonce != null) 'nonce': nonce,
+      if (cipherText != null) 'cipher_text': cipherText,
+      if (temporary != null) 'temporary': temporary,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (lastUsedAt != null) 'last_used_at': lastUsedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CustomerRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? nonce,
+    Value<Uint8List>? cipherText,
+    Value<bool>? temporary,
+    Value<DateTime?>? expiresAt,
+    Value<DateTime?>? lastUsedAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return CustomerRecordsCompanion(
+      id: id ?? this.id,
+      nonce: nonce ?? this.nonce,
+      cipherText: cipherText ?? this.cipherText,
+      temporary: temporary ?? this.temporary,
+      expiresAt: expiresAt ?? this.expiresAt,
+      lastUsedAt: lastUsedAt ?? this.lastUsedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (nonce.present) {
+      map['nonce'] = Variable<Uint8List>(nonce.value);
+    }
+    if (cipherText.present) {
+      map['cipher_text'] = Variable<Uint8List>(cipherText.value);
+    }
+    if (temporary.present) {
+      map['temporary'] = Variable<bool>(temporary.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (lastUsedAt.present) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomerRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('nonce: $nonce, ')
+          ..write('cipherText: $cipherText, ')
+          ..write('temporary: $temporary, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('lastUsedAt: $lastUsedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PortalsTable extends Portals with TableInfo<$PortalsTable, PortalRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PortalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _favoriteMeta = const VerificationMeta('favorite');
+  @override
+  late final GeneratedColumn<bool> favorite = GeneratedColumn<bool>(
+    'favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("favorite" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _openCountMeta = const VerificationMeta('openCount');
+  @override
+  late final GeneratedColumn<int> openCount = GeneratedColumn<int>(
+    'open_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastOpenedAtMeta = const VerificationMeta('lastOpenedAt');
+  @override
+  late final GeneratedColumn<DateTime> lastOpenedAt = GeneratedColumn<DateTime>(
+    'last_opened_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastVerifiedOnMeta = const VerificationMeta('lastVerifiedOn');
+  @override
+  late final GeneratedColumn<DateTime> lastVerifiedOn = GeneratedColumn<DateTime>(
+    'last_verified_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _verifiedNoteMeta = const VerificationMeta('verifiedNote');
+  @override
+  late final GeneratedColumn<String> verifiedNote = GeneratedColumn<String>(
+    'verified_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _builtInMeta = const VerificationMeta('builtIn');
+  @override
+  late final GeneratedColumn<bool> builtIn = GeneratedColumn<bool>(
+    'built_in',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("built_in" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    url,
+    category,
+    icon,
+    notes,
+    favorite,
+    openCount,
+    lastOpenedAt,
+    lastVerifiedOn,
+    verifiedNote,
+    builtIn,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'portals';
+  @override
+  VerificationContext validateIntegrity(Insertable<PortalRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(_urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
+    } else if (isInserting) {
+      context.missing(_urlMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(_categoryMeta, category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('icon')) {
+      context.handle(_iconMeta, icon.isAcceptableOrUnknown(data['icon']!, _iconMeta));
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('favorite')) {
+      context.handle(_favoriteMeta, favorite.isAcceptableOrUnknown(data['favorite']!, _favoriteMeta));
+    }
+    if (data.containsKey('open_count')) {
+      context.handle(_openCountMeta, openCount.isAcceptableOrUnknown(data['open_count']!, _openCountMeta));
+    }
+    if (data.containsKey('last_opened_at')) {
+      context.handle(_lastOpenedAtMeta, lastOpenedAt.isAcceptableOrUnknown(data['last_opened_at']!, _lastOpenedAtMeta));
+    }
+    if (data.containsKey('last_verified_on')) {
+      context.handle(
+        _lastVerifiedOnMeta,
+        lastVerifiedOn.isAcceptableOrUnknown(data['last_verified_on']!, _lastVerifiedOnMeta),
+      );
+    }
+    if (data.containsKey('verified_note')) {
+      context.handle(_verifiedNoteMeta, verifiedNote.isAcceptableOrUnknown(data['verified_note']!, _verifiedNoteMeta));
+    }
+    if (data.containsKey('built_in')) {
+      context.handle(_builtInMeta, builtIn.isAcceptableOrUnknown(data['built_in']!, _builtInMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PortalRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PortalRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      url: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}url'])!,
+      category: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category'])!,
+      icon: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}icon'])!,
+      notes: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
+      favorite: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}favorite'])!,
+      openCount: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}open_count'])!,
+      lastOpenedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_opened_at']),
+      lastVerifiedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_verified_on'],
+      ),
+      verifiedNote: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}verified_note'])!,
+      builtIn: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}built_in'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $PortalsTable createAlias(String alias) {
+    return $PortalsTable(attachedDatabase, alias);
+  }
+}
+
+class PortalRow extends DataClass implements Insertable<PortalRow> {
+  final String id;
+  final String name;
+
+  /// https:// (or http://) address opened in the default browser.
+  final String url;
+
+  /// PortalCategory.name.
+  final String category;
+
+  /// PortalIcon.name; empty for the category's icon.
+  final String icon;
+  final String notes;
+  final bool favorite;
+  final int openCount;
+  final DateTime? lastOpenedAt;
+
+  /// When someone confirmed the link is the official site, and how.
+  final DateTime? lastVerifiedOn;
+  final String verifiedNote;
+
+  /// Shipped with the app (can still be edited or deleted).
+  final bool builtIn;
+  final DateTime updatedAt;
+  const PortalRow({
+    required this.id,
+    required this.name,
+    required this.url,
+    required this.category,
+    required this.icon,
+    required this.notes,
+    required this.favorite,
+    required this.openCount,
+    this.lastOpenedAt,
+    this.lastVerifiedOn,
+    required this.verifiedNote,
+    required this.builtIn,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['url'] = Variable<String>(url);
+    map['category'] = Variable<String>(category);
+    map['icon'] = Variable<String>(icon);
+    map['notes'] = Variable<String>(notes);
+    map['favorite'] = Variable<bool>(favorite);
+    map['open_count'] = Variable<int>(openCount);
+    if (!nullToAbsent || lastOpenedAt != null) {
+      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt);
+    }
+    if (!nullToAbsent || lastVerifiedOn != null) {
+      map['last_verified_on'] = Variable<DateTime>(lastVerifiedOn);
+    }
+    map['verified_note'] = Variable<String>(verifiedNote);
+    map['built_in'] = Variable<bool>(builtIn);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PortalsCompanion toCompanion(bool nullToAbsent) {
+    return PortalsCompanion(
+      id: Value(id),
+      name: Value(name),
+      url: Value(url),
+      category: Value(category),
+      icon: Value(icon),
+      notes: Value(notes),
+      favorite: Value(favorite),
+      openCount: Value(openCount),
+      lastOpenedAt: lastOpenedAt == null && nullToAbsent ? const Value.absent() : Value(lastOpenedAt),
+      lastVerifiedOn: lastVerifiedOn == null && nullToAbsent ? const Value.absent() : Value(lastVerifiedOn),
+      verifiedNote: Value(verifiedNote),
+      builtIn: Value(builtIn),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PortalRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PortalRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      url: serializer.fromJson<String>(json['url']),
+      category: serializer.fromJson<String>(json['category']),
+      icon: serializer.fromJson<String>(json['icon']),
+      notes: serializer.fromJson<String>(json['notes']),
+      favorite: serializer.fromJson<bool>(json['favorite']),
+      openCount: serializer.fromJson<int>(json['openCount']),
+      lastOpenedAt: serializer.fromJson<DateTime?>(json['lastOpenedAt']),
+      lastVerifiedOn: serializer.fromJson<DateTime?>(json['lastVerifiedOn']),
+      verifiedNote: serializer.fromJson<String>(json['verifiedNote']),
+      builtIn: serializer.fromJson<bool>(json['builtIn']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'url': serializer.toJson<String>(url),
+      'category': serializer.toJson<String>(category),
+      'icon': serializer.toJson<String>(icon),
+      'notes': serializer.toJson<String>(notes),
+      'favorite': serializer.toJson<bool>(favorite),
+      'openCount': serializer.toJson<int>(openCount),
+      'lastOpenedAt': serializer.toJson<DateTime?>(lastOpenedAt),
+      'lastVerifiedOn': serializer.toJson<DateTime?>(lastVerifiedOn),
+      'verifiedNote': serializer.toJson<String>(verifiedNote),
+      'builtIn': serializer.toJson<bool>(builtIn),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PortalRow copyWith({
+    String? id,
+    String? name,
+    String? url,
+    String? category,
+    String? icon,
+    String? notes,
+    bool? favorite,
+    int? openCount,
+    Value<DateTime?> lastOpenedAt = const Value.absent(),
+    Value<DateTime?> lastVerifiedOn = const Value.absent(),
+    String? verifiedNote,
+    bool? builtIn,
+    DateTime? updatedAt,
+  }) => PortalRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    url: url ?? this.url,
+    category: category ?? this.category,
+    icon: icon ?? this.icon,
+    notes: notes ?? this.notes,
+    favorite: favorite ?? this.favorite,
+    openCount: openCount ?? this.openCount,
+    lastOpenedAt: lastOpenedAt.present ? lastOpenedAt.value : this.lastOpenedAt,
+    lastVerifiedOn: lastVerifiedOn.present ? lastVerifiedOn.value : this.lastVerifiedOn,
+    verifiedNote: verifiedNote ?? this.verifiedNote,
+    builtIn: builtIn ?? this.builtIn,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PortalRow copyWithCompanion(PortalsCompanion data) {
+    return PortalRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      url: data.url.present ? data.url.value : this.url,
+      category: data.category.present ? data.category.value : this.category,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      favorite: data.favorite.present ? data.favorite.value : this.favorite,
+      openCount: data.openCount.present ? data.openCount.value : this.openCount,
+      lastOpenedAt: data.lastOpenedAt.present ? data.lastOpenedAt.value : this.lastOpenedAt,
+      lastVerifiedOn: data.lastVerifiedOn.present ? data.lastVerifiedOn.value : this.lastVerifiedOn,
+      verifiedNote: data.verifiedNote.present ? data.verifiedNote.value : this.verifiedNote,
+      builtIn: data.builtIn.present ? data.builtIn.value : this.builtIn,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PortalRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('url: $url, ')
+          ..write('category: $category, ')
+          ..write('icon: $icon, ')
+          ..write('notes: $notes, ')
+          ..write('favorite: $favorite, ')
+          ..write('openCount: $openCount, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
+          ..write('lastVerifiedOn: $lastVerifiedOn, ')
+          ..write('verifiedNote: $verifiedNote, ')
+          ..write('builtIn: $builtIn, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    url,
+    category,
+    icon,
+    notes,
+    favorite,
+    openCount,
+    lastOpenedAt,
+    lastVerifiedOn,
+    verifiedNote,
+    builtIn,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PortalRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.url == this.url &&
+          other.category == this.category &&
+          other.icon == this.icon &&
+          other.notes == this.notes &&
+          other.favorite == this.favorite &&
+          other.openCount == this.openCount &&
+          other.lastOpenedAt == this.lastOpenedAt &&
+          other.lastVerifiedOn == this.lastVerifiedOn &&
+          other.verifiedNote == this.verifiedNote &&
+          other.builtIn == this.builtIn &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PortalsCompanion extends UpdateCompanion<PortalRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> url;
+  final Value<String> category;
+  final Value<String> icon;
+  final Value<String> notes;
+  final Value<bool> favorite;
+  final Value<int> openCount;
+  final Value<DateTime?> lastOpenedAt;
+  final Value<DateTime?> lastVerifiedOn;
+  final Value<String> verifiedNote;
+  final Value<bool> builtIn;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const PortalsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.url = const Value.absent(),
+    this.category = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.favorite = const Value.absent(),
+    this.openCount = const Value.absent(),
+    this.lastOpenedAt = const Value.absent(),
+    this.lastVerifiedOn = const Value.absent(),
+    this.verifiedNote = const Value.absent(),
+    this.builtIn = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PortalsCompanion.insert({
+    required String id,
+    required String name,
+    required String url,
+    required String category,
+    this.icon = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.favorite = const Value.absent(),
+    this.openCount = const Value.absent(),
+    this.lastOpenedAt = const Value.absent(),
+    this.lastVerifiedOn = const Value.absent(),
+    this.verifiedNote = const Value.absent(),
+    this.builtIn = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       url = Value(url),
+       category = Value(category),
+       updatedAt = Value(updatedAt);
+  static Insertable<PortalRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? url,
+    Expression<String>? category,
+    Expression<String>? icon,
+    Expression<String>? notes,
+    Expression<bool>? favorite,
+    Expression<int>? openCount,
+    Expression<DateTime>? lastOpenedAt,
+    Expression<DateTime>? lastVerifiedOn,
+    Expression<String>? verifiedNote,
+    Expression<bool>? builtIn,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (url != null) 'url': url,
+      if (category != null) 'category': category,
+      if (icon != null) 'icon': icon,
+      if (notes != null) 'notes': notes,
+      if (favorite != null) 'favorite': favorite,
+      if (openCount != null) 'open_count': openCount,
+      if (lastOpenedAt != null) 'last_opened_at': lastOpenedAt,
+      if (lastVerifiedOn != null) 'last_verified_on': lastVerifiedOn,
+      if (verifiedNote != null) 'verified_note': verifiedNote,
+      if (builtIn != null) 'built_in': builtIn,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PortalsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? url,
+    Value<String>? category,
+    Value<String>? icon,
+    Value<String>? notes,
+    Value<bool>? favorite,
+    Value<int>? openCount,
+    Value<DateTime?>? lastOpenedAt,
+    Value<DateTime?>? lastVerifiedOn,
+    Value<String>? verifiedNote,
+    Value<bool>? builtIn,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return PortalsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      url: url ?? this.url,
+      category: category ?? this.category,
+      icon: icon ?? this.icon,
+      notes: notes ?? this.notes,
+      favorite: favorite ?? this.favorite,
+      openCount: openCount ?? this.openCount,
+      lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
+      lastVerifiedOn: lastVerifiedOn ?? this.lastVerifiedOn,
+      verifiedNote: verifiedNote ?? this.verifiedNote,
+      builtIn: builtIn ?? this.builtIn,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (favorite.present) {
+      map['favorite'] = Variable<bool>(favorite.value);
+    }
+    if (openCount.present) {
+      map['open_count'] = Variable<int>(openCount.value);
+    }
+    if (lastOpenedAt.present) {
+      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt.value);
+    }
+    if (lastVerifiedOn.present) {
+      map['last_verified_on'] = Variable<DateTime>(lastVerifiedOn.value);
+    }
+    if (verifiedNote.present) {
+      map['verified_note'] = Variable<String>(verifiedNote.value);
+    }
+    if (builtIn.present) {
+      map['built_in'] = Variable<bool>(builtIn.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PortalsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('url: $url, ')
+          ..write('category: $category, ')
+          ..write('icon: $icon, ')
+          ..write('notes: $notes, ')
+          ..write('favorite: $favorite, ')
+          ..write('openCount: $openCount, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
+          ..write('lastVerifiedOn: $lastVerifiedOn, ')
+          ..write('verifiedNote: $verifiedNote, ')
+          ..write('builtIn: $builtIn, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ServiceCatalogTable extends ServiceCatalog with TableInfo<$ServiceCatalogTable, CatalogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ServiceCatalogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _portalMeta = const VerificationMeta('portal');
+  @override
+  late final GeneratedColumn<String> portal = GeneratedColumn<String>(
+    'portal',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _serviceChargePaiseMeta = const VerificationMeta('serviceChargePaise');
+  @override
+  late final GeneratedColumn<int> serviceChargePaise = GeneratedColumn<int>(
+    'service_charge_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _governmentFeePaiseMeta = const VerificationMeta('governmentFeePaise');
+  @override
+  late final GeneratedColumn<int> governmentFeePaise = GeneratedColumn<int>(
+    'government_fee_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _typicalDaysMeta = const VerificationMeta('typicalDays');
+  @override
+  late final GeneratedColumn<int> typicalDays = GeneratedColumn<int>(
+    'typical_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta('archived');
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("archived" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serviceKindMeta = const VerificationMeta('serviceKind');
+  @override
+  late final GeneratedColumn<String> serviceKind = GeneratedColumn<String>(
+    'service_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('application'),
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _portalIdMeta = const VerificationMeta('portalId');
+  @override
+  late final GeneratedColumn<String> portalId = GeneratedColumn<String>(
+    'portal_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES portals (id) ON DELETE SET NULL'),
+  );
+  static const VerificationMeta _requiredDocumentsMeta = const VerificationMeta('requiredDocuments');
+  @override
+  late final GeneratedColumn<String> requiredDocuments = GeneratedColumn<String>(
+    'required_documents',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _eligibilityMeta = const VerificationMeta('eligibility');
+  @override
+  late final GeneratedColumn<String> eligibility = GeneratedColumn<String>(
+    'eligibility',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _instructionsMeta = const VerificationMeta('instructions');
+  @override
+  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
+    'instructions',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _feeNotesMeta = const VerificationMeta('feeNotes');
+  @override
+  late final GeneratedColumn<String> feeNotes = GeneratedColumn<String>(
+    'fee_notes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _officialUrlMeta = const VerificationMeta('officialUrl');
+  @override
+  late final GeneratedColumn<String> officialUrl = GeneratedColumn<String>(
+    'official_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta('sourceUrl');
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _lastVerifiedOnMeta = const VerificationMeta('lastVerifiedOn');
+  @override
+  late final GeneratedColumn<DateTime> lastVerifiedOn = GeneratedColumn<DateTime>(
+    'last_verified_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    portal,
+    serviceChargePaise,
+    governmentFeePaise,
+    typicalDays,
+    archived,
+    updatedAt,
+    serviceKind,
+    unit,
+    portalId,
+    requiredDocuments,
+    eligibility,
+    instructions,
+    feeNotes,
+    officialUrl,
+    sourceUrl,
+    lastVerifiedOn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'service_catalog';
+  @override
+  VerificationContext validateIntegrity(Insertable<CatalogRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('portal')) {
+      context.handle(_portalMeta, portal.isAcceptableOrUnknown(data['portal']!, _portalMeta));
+    }
+    if (data.containsKey('service_charge_paise')) {
+      context.handle(
+        _serviceChargePaiseMeta,
+        serviceChargePaise.isAcceptableOrUnknown(data['service_charge_paise']!, _serviceChargePaiseMeta),
+      );
+    }
+    if (data.containsKey('government_fee_paise')) {
+      context.handle(
+        _governmentFeePaiseMeta,
+        governmentFeePaise.isAcceptableOrUnknown(data['government_fee_paise']!, _governmentFeePaiseMeta),
+      );
+    }
+    if (data.containsKey('typical_days')) {
+      context.handle(_typicalDaysMeta, typicalDays.isAcceptableOrUnknown(data['typical_days']!, _typicalDaysMeta));
+    }
+    if (data.containsKey('archived')) {
+      context.handle(_archivedMeta, archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('service_kind')) {
+      context.handle(_serviceKindMeta, serviceKind.isAcceptableOrUnknown(data['service_kind']!, _serviceKindMeta));
+    }
+    if (data.containsKey('unit')) {
+      context.handle(_unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
+    }
+    if (data.containsKey('portal_id')) {
+      context.handle(_portalIdMeta, portalId.isAcceptableOrUnknown(data['portal_id']!, _portalIdMeta));
+    }
+    if (data.containsKey('required_documents')) {
+      context.handle(
+        _requiredDocumentsMeta,
+        requiredDocuments.isAcceptableOrUnknown(data['required_documents']!, _requiredDocumentsMeta),
+      );
+    }
+    if (data.containsKey('eligibility')) {
+      context.handle(_eligibilityMeta, eligibility.isAcceptableOrUnknown(data['eligibility']!, _eligibilityMeta));
+    }
+    if (data.containsKey('instructions')) {
+      context.handle(_instructionsMeta, instructions.isAcceptableOrUnknown(data['instructions']!, _instructionsMeta));
+    }
+    if (data.containsKey('fee_notes')) {
+      context.handle(_feeNotesMeta, feeNotes.isAcceptableOrUnknown(data['fee_notes']!, _feeNotesMeta));
+    }
+    if (data.containsKey('official_url')) {
+      context.handle(_officialUrlMeta, officialUrl.isAcceptableOrUnknown(data['official_url']!, _officialUrlMeta));
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(_sourceUrlMeta, sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta));
+    }
+    if (data.containsKey('last_verified_on')) {
+      context.handle(
+        _lastVerifiedOnMeta,
+        lastVerifiedOn.isAcceptableOrUnknown(data['last_verified_on']!, _lastVerifiedOnMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CatalogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CatalogRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      portal: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}portal'])!,
+      serviceChargePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}service_charge_paise'],
+      )!,
+      governmentFeePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}government_fee_paise'],
+      )!,
+      typicalDays: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}typical_days']),
+      archived: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}archived'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      serviceKind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}service_kind'])!,
+      unit: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
+      portalId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}portal_id']),
+      requiredDocuments: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}required_documents'],
+      )!,
+      eligibility: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}eligibility'])!,
+      instructions: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}instructions'])!,
+      feeNotes: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fee_notes'])!,
+      officialUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}official_url'])!,
+      sourceUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source_url'])!,
+      lastVerifiedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_verified_on'],
+      ),
+    );
+  }
+
+  @override
+  $ServiceCatalogTable createAlias(String alias) {
+    return $ServiceCatalogTable(attachedDatabase, alias);
+  }
+}
+
+class CatalogRow extends DataClass implements Insertable<CatalogRow> {
+  final String id;
+  final String name;
+  final String portal;
+  final int serviceChargePaise;
+  final int governmentFeePaise;
+
+  /// Typical days from submission to delivery, used to suggest the
+  /// expected delivery date.
+  final int? typicalDays;
+  final bool archived;
+  final DateTime updatedAt;
+
+  /// ServiceKind.name: an application service or a counter service such as
+  /// printing (v8).
+  final String serviceKind;
+
+  /// What the price is per, e.g. "page", "copy" (v8).
+  final String unit;
+  final String? portalId;
+
+  /// One document per line.
+  final String requiredDocuments;
+  final String eligibility;
+  final String instructions;
+
+  /// What the official fee is and when it applies, in words.
+  final String feeNotes;
+
+  /// The service's own page on the official site.
+  final String officialUrl;
+
+  /// Where the guide information was checked.
+  final String sourceUrl;
+  final DateTime? lastVerifiedOn;
+  const CatalogRow({
+    required this.id,
+    required this.name,
+    required this.portal,
+    required this.serviceChargePaise,
+    required this.governmentFeePaise,
+    this.typicalDays,
+    required this.archived,
+    required this.updatedAt,
+    required this.serviceKind,
+    required this.unit,
+    this.portalId,
+    required this.requiredDocuments,
+    required this.eligibility,
+    required this.instructions,
+    required this.feeNotes,
+    required this.officialUrl,
+    required this.sourceUrl,
+    this.lastVerifiedOn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['portal'] = Variable<String>(portal);
+    map['service_charge_paise'] = Variable<int>(serviceChargePaise);
+    map['government_fee_paise'] = Variable<int>(governmentFeePaise);
+    if (!nullToAbsent || typicalDays != null) {
+      map['typical_days'] = Variable<int>(typicalDays);
+    }
+    map['archived'] = Variable<bool>(archived);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['service_kind'] = Variable<String>(serviceKind);
+    map['unit'] = Variable<String>(unit);
+    if (!nullToAbsent || portalId != null) {
+      map['portal_id'] = Variable<String>(portalId);
+    }
+    map['required_documents'] = Variable<String>(requiredDocuments);
+    map['eligibility'] = Variable<String>(eligibility);
+    map['instructions'] = Variable<String>(instructions);
+    map['fee_notes'] = Variable<String>(feeNotes);
+    map['official_url'] = Variable<String>(officialUrl);
+    map['source_url'] = Variable<String>(sourceUrl);
+    if (!nullToAbsent || lastVerifiedOn != null) {
+      map['last_verified_on'] = Variable<DateTime>(lastVerifiedOn);
+    }
+    return map;
+  }
+
+  ServiceCatalogCompanion toCompanion(bool nullToAbsent) {
+    return ServiceCatalogCompanion(
+      id: Value(id),
+      name: Value(name),
+      portal: Value(portal),
+      serviceChargePaise: Value(serviceChargePaise),
+      governmentFeePaise: Value(governmentFeePaise),
+      typicalDays: typicalDays == null && nullToAbsent ? const Value.absent() : Value(typicalDays),
+      archived: Value(archived),
+      updatedAt: Value(updatedAt),
+      serviceKind: Value(serviceKind),
+      unit: Value(unit),
+      portalId: portalId == null && nullToAbsent ? const Value.absent() : Value(portalId),
+      requiredDocuments: Value(requiredDocuments),
+      eligibility: Value(eligibility),
+      instructions: Value(instructions),
+      feeNotes: Value(feeNotes),
+      officialUrl: Value(officialUrl),
+      sourceUrl: Value(sourceUrl),
+      lastVerifiedOn: lastVerifiedOn == null && nullToAbsent ? const Value.absent() : Value(lastVerifiedOn),
+    );
+  }
+
+  factory CatalogRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CatalogRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      portal: serializer.fromJson<String>(json['portal']),
+      serviceChargePaise: serializer.fromJson<int>(json['serviceChargePaise']),
+      governmentFeePaise: serializer.fromJson<int>(json['governmentFeePaise']),
+      typicalDays: serializer.fromJson<int?>(json['typicalDays']),
+      archived: serializer.fromJson<bool>(json['archived']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      serviceKind: serializer.fromJson<String>(json['serviceKind']),
+      unit: serializer.fromJson<String>(json['unit']),
+      portalId: serializer.fromJson<String?>(json['portalId']),
+      requiredDocuments: serializer.fromJson<String>(json['requiredDocuments']),
+      eligibility: serializer.fromJson<String>(json['eligibility']),
+      instructions: serializer.fromJson<String>(json['instructions']),
+      feeNotes: serializer.fromJson<String>(json['feeNotes']),
+      officialUrl: serializer.fromJson<String>(json['officialUrl']),
+      sourceUrl: serializer.fromJson<String>(json['sourceUrl']),
+      lastVerifiedOn: serializer.fromJson<DateTime?>(json['lastVerifiedOn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'portal': serializer.toJson<String>(portal),
+      'serviceChargePaise': serializer.toJson<int>(serviceChargePaise),
+      'governmentFeePaise': serializer.toJson<int>(governmentFeePaise),
+      'typicalDays': serializer.toJson<int?>(typicalDays),
+      'archived': serializer.toJson<bool>(archived),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'serviceKind': serializer.toJson<String>(serviceKind),
+      'unit': serializer.toJson<String>(unit),
+      'portalId': serializer.toJson<String?>(portalId),
+      'requiredDocuments': serializer.toJson<String>(requiredDocuments),
+      'eligibility': serializer.toJson<String>(eligibility),
+      'instructions': serializer.toJson<String>(instructions),
+      'feeNotes': serializer.toJson<String>(feeNotes),
+      'officialUrl': serializer.toJson<String>(officialUrl),
+      'sourceUrl': serializer.toJson<String>(sourceUrl),
+      'lastVerifiedOn': serializer.toJson<DateTime?>(lastVerifiedOn),
+    };
+  }
+
+  CatalogRow copyWith({
+    String? id,
+    String? name,
+    String? portal,
+    int? serviceChargePaise,
+    int? governmentFeePaise,
+    Value<int?> typicalDays = const Value.absent(),
+    bool? archived,
+    DateTime? updatedAt,
+    String? serviceKind,
+    String? unit,
+    Value<String?> portalId = const Value.absent(),
+    String? requiredDocuments,
+    String? eligibility,
+    String? instructions,
+    String? feeNotes,
+    String? officialUrl,
+    String? sourceUrl,
+    Value<DateTime?> lastVerifiedOn = const Value.absent(),
+  }) => CatalogRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    portal: portal ?? this.portal,
+    serviceChargePaise: serviceChargePaise ?? this.serviceChargePaise,
+    governmentFeePaise: governmentFeePaise ?? this.governmentFeePaise,
+    typicalDays: typicalDays.present ? typicalDays.value : this.typicalDays,
+    archived: archived ?? this.archived,
+    updatedAt: updatedAt ?? this.updatedAt,
+    serviceKind: serviceKind ?? this.serviceKind,
+    unit: unit ?? this.unit,
+    portalId: portalId.present ? portalId.value : this.portalId,
+    requiredDocuments: requiredDocuments ?? this.requiredDocuments,
+    eligibility: eligibility ?? this.eligibility,
+    instructions: instructions ?? this.instructions,
+    feeNotes: feeNotes ?? this.feeNotes,
+    officialUrl: officialUrl ?? this.officialUrl,
+    sourceUrl: sourceUrl ?? this.sourceUrl,
+    lastVerifiedOn: lastVerifiedOn.present ? lastVerifiedOn.value : this.lastVerifiedOn,
+  );
+  CatalogRow copyWithCompanion(ServiceCatalogCompanion data) {
+    return CatalogRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      portal: data.portal.present ? data.portal.value : this.portal,
+      serviceChargePaise: data.serviceChargePaise.present ? data.serviceChargePaise.value : this.serviceChargePaise,
+      governmentFeePaise: data.governmentFeePaise.present ? data.governmentFeePaise.value : this.governmentFeePaise,
+      typicalDays: data.typicalDays.present ? data.typicalDays.value : this.typicalDays,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      serviceKind: data.serviceKind.present ? data.serviceKind.value : this.serviceKind,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      portalId: data.portalId.present ? data.portalId.value : this.portalId,
+      requiredDocuments: data.requiredDocuments.present ? data.requiredDocuments.value : this.requiredDocuments,
+      eligibility: data.eligibility.present ? data.eligibility.value : this.eligibility,
+      instructions: data.instructions.present ? data.instructions.value : this.instructions,
+      feeNotes: data.feeNotes.present ? data.feeNotes.value : this.feeNotes,
+      officialUrl: data.officialUrl.present ? data.officialUrl.value : this.officialUrl,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+      lastVerifiedOn: data.lastVerifiedOn.present ? data.lastVerifiedOn.value : this.lastVerifiedOn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatalogRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('portal: $portal, ')
+          ..write('serviceChargePaise: $serviceChargePaise, ')
+          ..write('governmentFeePaise: $governmentFeePaise, ')
+          ..write('typicalDays: $typicalDays, ')
+          ..write('archived: $archived, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('serviceKind: $serviceKind, ')
+          ..write('unit: $unit, ')
+          ..write('portalId: $portalId, ')
+          ..write('requiredDocuments: $requiredDocuments, ')
+          ..write('eligibility: $eligibility, ')
+          ..write('instructions: $instructions, ')
+          ..write('feeNotes: $feeNotes, ')
+          ..write('officialUrl: $officialUrl, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('lastVerifiedOn: $lastVerifiedOn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    portal,
+    serviceChargePaise,
+    governmentFeePaise,
+    typicalDays,
+    archived,
+    updatedAt,
+    serviceKind,
+    unit,
+    portalId,
+    requiredDocuments,
+    eligibility,
+    instructions,
+    feeNotes,
+    officialUrl,
+    sourceUrl,
+    lastVerifiedOn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CatalogRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.portal == this.portal &&
+          other.serviceChargePaise == this.serviceChargePaise &&
+          other.governmentFeePaise == this.governmentFeePaise &&
+          other.typicalDays == this.typicalDays &&
+          other.archived == this.archived &&
+          other.updatedAt == this.updatedAt &&
+          other.serviceKind == this.serviceKind &&
+          other.unit == this.unit &&
+          other.portalId == this.portalId &&
+          other.requiredDocuments == this.requiredDocuments &&
+          other.eligibility == this.eligibility &&
+          other.instructions == this.instructions &&
+          other.feeNotes == this.feeNotes &&
+          other.officialUrl == this.officialUrl &&
+          other.sourceUrl == this.sourceUrl &&
+          other.lastVerifiedOn == this.lastVerifiedOn);
+}
+
+class ServiceCatalogCompanion extends UpdateCompanion<CatalogRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> portal;
+  final Value<int> serviceChargePaise;
+  final Value<int> governmentFeePaise;
+  final Value<int?> typicalDays;
+  final Value<bool> archived;
+  final Value<DateTime> updatedAt;
+  final Value<String> serviceKind;
+  final Value<String> unit;
+  final Value<String?> portalId;
+  final Value<String> requiredDocuments;
+  final Value<String> eligibility;
+  final Value<String> instructions;
+  final Value<String> feeNotes;
+  final Value<String> officialUrl;
+  final Value<String> sourceUrl;
+  final Value<DateTime?> lastVerifiedOn;
+  final Value<int> rowid;
+  const ServiceCatalogCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.portal = const Value.absent(),
+    this.serviceChargePaise = const Value.absent(),
+    this.governmentFeePaise = const Value.absent(),
+    this.typicalDays = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.serviceKind = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.portalId = const Value.absent(),
+    this.requiredDocuments = const Value.absent(),
+    this.eligibility = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.feeNotes = const Value.absent(),
+    this.officialUrl = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.lastVerifiedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ServiceCatalogCompanion.insert({
+    required String id,
+    required String name,
+    this.portal = const Value.absent(),
+    this.serviceChargePaise = const Value.absent(),
+    this.governmentFeePaise = const Value.absent(),
+    this.typicalDays = const Value.absent(),
+    this.archived = const Value.absent(),
+    required DateTime updatedAt,
+    this.serviceKind = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.portalId = const Value.absent(),
+    this.requiredDocuments = const Value.absent(),
+    this.eligibility = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.feeNotes = const Value.absent(),
+    this.officialUrl = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.lastVerifiedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       updatedAt = Value(updatedAt);
+  static Insertable<CatalogRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? portal,
+    Expression<int>? serviceChargePaise,
+    Expression<int>? governmentFeePaise,
+    Expression<int>? typicalDays,
+    Expression<bool>? archived,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? serviceKind,
+    Expression<String>? unit,
+    Expression<String>? portalId,
+    Expression<String>? requiredDocuments,
+    Expression<String>? eligibility,
+    Expression<String>? instructions,
+    Expression<String>? feeNotes,
+    Expression<String>? officialUrl,
+    Expression<String>? sourceUrl,
+    Expression<DateTime>? lastVerifiedOn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (portal != null) 'portal': portal,
+      if (serviceChargePaise != null) 'service_charge_paise': serviceChargePaise,
+      if (governmentFeePaise != null) 'government_fee_paise': governmentFeePaise,
+      if (typicalDays != null) 'typical_days': typicalDays,
+      if (archived != null) 'archived': archived,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (serviceKind != null) 'service_kind': serviceKind,
+      if (unit != null) 'unit': unit,
+      if (portalId != null) 'portal_id': portalId,
+      if (requiredDocuments != null) 'required_documents': requiredDocuments,
+      if (eligibility != null) 'eligibility': eligibility,
+      if (instructions != null) 'instructions': instructions,
+      if (feeNotes != null) 'fee_notes': feeNotes,
+      if (officialUrl != null) 'official_url': officialUrl,
+      if (sourceUrl != null) 'source_url': sourceUrl,
+      if (lastVerifiedOn != null) 'last_verified_on': lastVerifiedOn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ServiceCatalogCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? portal,
+    Value<int>? serviceChargePaise,
+    Value<int>? governmentFeePaise,
+    Value<int?>? typicalDays,
+    Value<bool>? archived,
+    Value<DateTime>? updatedAt,
+    Value<String>? serviceKind,
+    Value<String>? unit,
+    Value<String?>? portalId,
+    Value<String>? requiredDocuments,
+    Value<String>? eligibility,
+    Value<String>? instructions,
+    Value<String>? feeNotes,
+    Value<String>? officialUrl,
+    Value<String>? sourceUrl,
+    Value<DateTime?>? lastVerifiedOn,
+    Value<int>? rowid,
+  }) {
+    return ServiceCatalogCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      portal: portal ?? this.portal,
+      serviceChargePaise: serviceChargePaise ?? this.serviceChargePaise,
+      governmentFeePaise: governmentFeePaise ?? this.governmentFeePaise,
+      typicalDays: typicalDays ?? this.typicalDays,
+      archived: archived ?? this.archived,
+      updatedAt: updatedAt ?? this.updatedAt,
+      serviceKind: serviceKind ?? this.serviceKind,
+      unit: unit ?? this.unit,
+      portalId: portalId ?? this.portalId,
+      requiredDocuments: requiredDocuments ?? this.requiredDocuments,
+      eligibility: eligibility ?? this.eligibility,
+      instructions: instructions ?? this.instructions,
+      feeNotes: feeNotes ?? this.feeNotes,
+      officialUrl: officialUrl ?? this.officialUrl,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      lastVerifiedOn: lastVerifiedOn ?? this.lastVerifiedOn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (portal.present) {
+      map['portal'] = Variable<String>(portal.value);
+    }
+    if (serviceChargePaise.present) {
+      map['service_charge_paise'] = Variable<int>(serviceChargePaise.value);
+    }
+    if (governmentFeePaise.present) {
+      map['government_fee_paise'] = Variable<int>(governmentFeePaise.value);
+    }
+    if (typicalDays.present) {
+      map['typical_days'] = Variable<int>(typicalDays.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (serviceKind.present) {
+      map['service_kind'] = Variable<String>(serviceKind.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (portalId.present) {
+      map['portal_id'] = Variable<String>(portalId.value);
+    }
+    if (requiredDocuments.present) {
+      map['required_documents'] = Variable<String>(requiredDocuments.value);
+    }
+    if (eligibility.present) {
+      map['eligibility'] = Variable<String>(eligibility.value);
+    }
+    if (instructions.present) {
+      map['instructions'] = Variable<String>(instructions.value);
+    }
+    if (feeNotes.present) {
+      map['fee_notes'] = Variable<String>(feeNotes.value);
+    }
+    if (officialUrl.present) {
+      map['official_url'] = Variable<String>(officialUrl.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
+    }
+    if (lastVerifiedOn.present) {
+      map['last_verified_on'] = Variable<DateTime>(lastVerifiedOn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ServiceCatalogCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('portal: $portal, ')
+          ..write('serviceChargePaise: $serviceChargePaise, ')
+          ..write('governmentFeePaise: $governmentFeePaise, ')
+          ..write('typicalDays: $typicalDays, ')
+          ..write('archived: $archived, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('serviceKind: $serviceKind, ')
+          ..write('unit: $unit, ')
+          ..write('portalId: $portalId, ')
+          ..write('requiredDocuments: $requiredDocuments, ')
+          ..write('eligibility: $eligibility, ')
+          ..write('instructions: $instructions, ')
+          ..write('feeNotes: $feeNotes, ')
+          ..write('officialUrl: $officialUrl, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('lastVerifiedOn: $lastVerifiedOn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $DocumentsTable extends Documents with TableInfo<$DocumentsTable, DocumentRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -81,6 +2028,83 @@ class $DocumentsTable extends Documents with TableInfo<$DocumentsTable, Document
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta('customerId');
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES customer_records (id) ON DELETE SET NULL'),
+  );
+  static const VerificationMeta _serviceIdMeta = const VerificationMeta('serviceId');
+  @override
+  late final GeneratedColumn<String> serviceId = GeneratedColumn<String>(
+    'service_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES service_catalog (id) ON DELETE SET NULL'),
+  );
+  static const VerificationMeta _docTypeMeta = const VerificationMeta('docType');
+  @override
+  late final GeneratedColumn<String> docType = GeneratedColumn<String>(
+    'doc_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('other'),
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta('contentHash');
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expiresOnMeta = const VerificationMeta('expiresOn');
+  @override
+  late final GeneratedColumn<DateTime> expiresOn = GeneratedColumn<DateTime>(
+    'expires_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastOpenedAtMeta = const VerificationMeta('lastOpenedAt');
+  @override
+  late final GeneratedColumn<DateTime> lastOpenedAt = GeneratedColumn<DateTime>(
+    'last_opened_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -91,6 +2115,14 @@ class $DocumentsTable extends Documents with TableInfo<$DocumentsTable, Document
     sizeBytes,
     source,
     createdAt,
+    customerId,
+    serviceId,
+    docType,
+    contentHash,
+    expiresOn,
+    lastOpenedAt,
+    note,
+    version,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -139,6 +2171,30 @@ class $DocumentsTable extends Documents with TableInfo<$DocumentsTable, Document
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('customer_id')) {
+      context.handle(_customerIdMeta, customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta));
+    }
+    if (data.containsKey('service_id')) {
+      context.handle(_serviceIdMeta, serviceId.isAcceptableOrUnknown(data['service_id']!, _serviceIdMeta));
+    }
+    if (data.containsKey('doc_type')) {
+      context.handle(_docTypeMeta, docType.isAcceptableOrUnknown(data['doc_type']!, _docTypeMeta));
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(_contentHashMeta, contentHash.isAcceptableOrUnknown(data['content_hash']!, _contentHashMeta));
+    }
+    if (data.containsKey('expires_on')) {
+      context.handle(_expiresOnMeta, expiresOn.isAcceptableOrUnknown(data['expires_on']!, _expiresOnMeta));
+    }
+    if (data.containsKey('last_opened_at')) {
+      context.handle(_lastOpenedAtMeta, lastOpenedAt.isAcceptableOrUnknown(data['last_opened_at']!, _lastOpenedAtMeta));
+    }
+    if (data.containsKey('note')) {
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
     return context;
   }
 
@@ -156,6 +2212,14 @@ class $DocumentsTable extends Documents with TableInfo<$DocumentsTable, Document
       sizeBytes: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}size_bytes'])!,
       source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      customerId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}customer_id']),
+      serviceId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}service_id']),
+      docType: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}doc_type'])!,
+      contentHash: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}content_hash']),
+      expiresOn: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}expires_on']),
+      lastOpenedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_opened_at']),
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note'])!,
+      version: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}version'])!,
     );
   }
 
@@ -179,6 +2243,26 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   /// How the file entered the app: picker, drop, scanner.
   final String source;
   final DateTime createdAt;
+
+  /// The customer's folder (documents stay, unfiled, if the customer goes).
+  final String? customerId;
+
+  /// The service it is for (PAN card, ration card…).
+  final String? serviceId;
+
+  /// DocType.name: aadhaar, pan, photo, signature, certificate…
+  final String docType;
+
+  /// SHA-256 of the current file, to find duplicates.
+  final String? contentHash;
+
+  /// When the document stops being valid (certificates, licences).
+  final DateTime? expiresOn;
+  final DateTime? lastOpenedAt;
+  final String note;
+
+  /// Current version number (1 for a new document).
+  final int version;
   const DocumentRow({
     required this.id,
     required this.displayName,
@@ -188,6 +2272,14 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     required this.sizeBytes,
     required this.source,
     required this.createdAt,
+    this.customerId,
+    this.serviceId,
+    required this.docType,
+    this.contentHash,
+    this.expiresOn,
+    this.lastOpenedAt,
+    required this.note,
+    required this.version,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -202,6 +2294,24 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     map['size_bytes'] = Variable<int>(sizeBytes);
     map['source'] = Variable<String>(source);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || customerId != null) {
+      map['customer_id'] = Variable<String>(customerId);
+    }
+    if (!nullToAbsent || serviceId != null) {
+      map['service_id'] = Variable<String>(serviceId);
+    }
+    map['doc_type'] = Variable<String>(docType);
+    if (!nullToAbsent || contentHash != null) {
+      map['content_hash'] = Variable<String>(contentHash);
+    }
+    if (!nullToAbsent || expiresOn != null) {
+      map['expires_on'] = Variable<DateTime>(expiresOn);
+    }
+    if (!nullToAbsent || lastOpenedAt != null) {
+      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt);
+    }
+    map['note'] = Variable<String>(note);
+    map['version'] = Variable<int>(version);
     return map;
   }
 
@@ -215,6 +2325,14 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       sizeBytes: Value(sizeBytes),
       source: Value(source),
       createdAt: Value(createdAt),
+      customerId: customerId == null && nullToAbsent ? const Value.absent() : Value(customerId),
+      serviceId: serviceId == null && nullToAbsent ? const Value.absent() : Value(serviceId),
+      docType: Value(docType),
+      contentHash: contentHash == null && nullToAbsent ? const Value.absent() : Value(contentHash),
+      expiresOn: expiresOn == null && nullToAbsent ? const Value.absent() : Value(expiresOn),
+      lastOpenedAt: lastOpenedAt == null && nullToAbsent ? const Value.absent() : Value(lastOpenedAt),
+      note: Value(note),
+      version: Value(version),
     );
   }
 
@@ -229,6 +2347,14 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
       source: serializer.fromJson<String>(json['source']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      customerId: serializer.fromJson<String?>(json['customerId']),
+      serviceId: serializer.fromJson<String?>(json['serviceId']),
+      docType: serializer.fromJson<String>(json['docType']),
+      contentHash: serializer.fromJson<String?>(json['contentHash']),
+      expiresOn: serializer.fromJson<DateTime?>(json['expiresOn']),
+      lastOpenedAt: serializer.fromJson<DateTime?>(json['lastOpenedAt']),
+      note: serializer.fromJson<String>(json['note']),
+      version: serializer.fromJson<int>(json['version']),
     );
   }
   @override
@@ -243,6 +2369,14 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'sizeBytes': serializer.toJson<int>(sizeBytes),
       'source': serializer.toJson<String>(source),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'customerId': serializer.toJson<String?>(customerId),
+      'serviceId': serializer.toJson<String?>(serviceId),
+      'docType': serializer.toJson<String>(docType),
+      'contentHash': serializer.toJson<String?>(contentHash),
+      'expiresOn': serializer.toJson<DateTime?>(expiresOn),
+      'lastOpenedAt': serializer.toJson<DateTime?>(lastOpenedAt),
+      'note': serializer.toJson<String>(note),
+      'version': serializer.toJson<int>(version),
     };
   }
 
@@ -255,6 +2389,14 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     int? sizeBytes,
     String? source,
     DateTime? createdAt,
+    Value<String?> customerId = const Value.absent(),
+    Value<String?> serviceId = const Value.absent(),
+    String? docType,
+    Value<String?> contentHash = const Value.absent(),
+    Value<DateTime?> expiresOn = const Value.absent(),
+    Value<DateTime?> lastOpenedAt = const Value.absent(),
+    String? note,
+    int? version,
   }) => DocumentRow(
     id: id ?? this.id,
     displayName: displayName ?? this.displayName,
@@ -264,6 +2406,14 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     sizeBytes: sizeBytes ?? this.sizeBytes,
     source: source ?? this.source,
     createdAt: createdAt ?? this.createdAt,
+    customerId: customerId.present ? customerId.value : this.customerId,
+    serviceId: serviceId.present ? serviceId.value : this.serviceId,
+    docType: docType ?? this.docType,
+    contentHash: contentHash.present ? contentHash.value : this.contentHash,
+    expiresOn: expiresOn.present ? expiresOn.value : this.expiresOn,
+    lastOpenedAt: lastOpenedAt.present ? lastOpenedAt.value : this.lastOpenedAt,
+    note: note ?? this.note,
+    version: version ?? this.version,
   );
   DocumentRow copyWithCompanion(DocumentsCompanion data) {
     return DocumentRow(
@@ -275,6 +2425,14 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       source: data.source.present ? data.source.value : this.source,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      customerId: data.customerId.present ? data.customerId.value : this.customerId,
+      serviceId: data.serviceId.present ? data.serviceId.value : this.serviceId,
+      docType: data.docType.present ? data.docType.value : this.docType,
+      contentHash: data.contentHash.present ? data.contentHash.value : this.contentHash,
+      expiresOn: data.expiresOn.present ? data.expiresOn.value : this.expiresOn,
+      lastOpenedAt: data.lastOpenedAt.present ? data.lastOpenedAt.value : this.lastOpenedAt,
+      note: data.note.present ? data.note.value : this.note,
+      version: data.version.present ? data.version.value : this.version,
     );
   }
 
@@ -288,13 +2446,38 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('mimeType: $mimeType, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('source: $source, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('customerId: $customerId, ')
+          ..write('serviceId: $serviceId, ')
+          ..write('docType: $docType, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('expiresOn: $expiresOn, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
+          ..write('note: $note, ')
+          ..write('version: $version')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, displayName, storedPath, originalPath, mimeType, sizeBytes, source, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    displayName,
+    storedPath,
+    originalPath,
+    mimeType,
+    sizeBytes,
+    source,
+    createdAt,
+    customerId,
+    serviceId,
+    docType,
+    contentHash,
+    expiresOn,
+    lastOpenedAt,
+    note,
+    version,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -306,7 +2489,15 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.mimeType == this.mimeType &&
           other.sizeBytes == this.sizeBytes &&
           other.source == this.source &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.customerId == this.customerId &&
+          other.serviceId == this.serviceId &&
+          other.docType == this.docType &&
+          other.contentHash == this.contentHash &&
+          other.expiresOn == this.expiresOn &&
+          other.lastOpenedAt == this.lastOpenedAt &&
+          other.note == this.note &&
+          other.version == this.version);
 }
 
 class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
@@ -318,6 +2509,14 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<int> sizeBytes;
   final Value<String> source;
   final Value<DateTime> createdAt;
+  final Value<String?> customerId;
+  final Value<String?> serviceId;
+  final Value<String> docType;
+  final Value<String?> contentHash;
+  final Value<DateTime?> expiresOn;
+  final Value<DateTime?> lastOpenedAt;
+  final Value<String> note;
+  final Value<int> version;
   final Value<int> rowid;
   const DocumentsCompanion({
     this.id = const Value.absent(),
@@ -328,6 +2527,14 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.sizeBytes = const Value.absent(),
     this.source = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.serviceId = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.expiresOn = const Value.absent(),
+    this.lastOpenedAt = const Value.absent(),
+    this.note = const Value.absent(),
+    this.version = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DocumentsCompanion.insert({
@@ -339,6 +2546,14 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     required int sizeBytes,
     required String source,
     required DateTime createdAt,
+    this.customerId = const Value.absent(),
+    this.serviceId = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.expiresOn = const Value.absent(),
+    this.lastOpenedAt = const Value.absent(),
+    this.note = const Value.absent(),
+    this.version = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        displayName = Value(displayName),
@@ -356,6 +2571,14 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<int>? sizeBytes,
     Expression<String>? source,
     Expression<DateTime>? createdAt,
+    Expression<String>? customerId,
+    Expression<String>? serviceId,
+    Expression<String>? docType,
+    Expression<String>? contentHash,
+    Expression<DateTime>? expiresOn,
+    Expression<DateTime>? lastOpenedAt,
+    Expression<String>? note,
+    Expression<int>? version,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -367,6 +2590,14 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       if (sizeBytes != null) 'size_bytes': sizeBytes,
       if (source != null) 'source': source,
       if (createdAt != null) 'created_at': createdAt,
+      if (customerId != null) 'customer_id': customerId,
+      if (serviceId != null) 'service_id': serviceId,
+      if (docType != null) 'doc_type': docType,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (expiresOn != null) 'expires_on': expiresOn,
+      if (lastOpenedAt != null) 'last_opened_at': lastOpenedAt,
+      if (note != null) 'note': note,
+      if (version != null) 'version': version,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -380,6 +2611,14 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<int>? sizeBytes,
     Value<String>? source,
     Value<DateTime>? createdAt,
+    Value<String?>? customerId,
+    Value<String?>? serviceId,
+    Value<String>? docType,
+    Value<String?>? contentHash,
+    Value<DateTime?>? expiresOn,
+    Value<DateTime?>? lastOpenedAt,
+    Value<String>? note,
+    Value<int>? version,
     Value<int>? rowid,
   }) {
     return DocumentsCompanion(
@@ -391,6 +2630,14 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       sizeBytes: sizeBytes ?? this.sizeBytes,
       source: source ?? this.source,
       createdAt: createdAt ?? this.createdAt,
+      customerId: customerId ?? this.customerId,
+      serviceId: serviceId ?? this.serviceId,
+      docType: docType ?? this.docType,
+      contentHash: contentHash ?? this.contentHash,
+      expiresOn: expiresOn ?? this.expiresOn,
+      lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
+      note: note ?? this.note,
+      version: version ?? this.version,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -422,6 +2669,30 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (serviceId.present) {
+      map['service_id'] = Variable<String>(serviceId.value);
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(docType.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (expiresOn.present) {
+      map['expires_on'] = Variable<DateTime>(expiresOn.value);
+    }
+    if (lastOpenedAt.present) {
+      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -439,6 +2710,14 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('sizeBytes: $sizeBytes, ')
           ..write('source: $source, ')
           ..write('createdAt: $createdAt, ')
+          ..write('customerId: $customerId, ')
+          ..write('serviceId: $serviceId, ')
+          ..write('docType: $docType, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('expiresOn: $expiresOn, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
+          ..write('note: $note, ')
+          ..write('version: $version, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1310,442 +3589,6 @@ class PrintCalibrationsCompanion extends UpdateCompanion<PrintCalibrationRow> {
           ..write('id: $id, ')
           ..write('payload: $payload, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $CustomerRecordsTable extends CustomerRecords with TableInfo<$CustomerRecordsTable, CustomerRecordRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $CustomerRecordsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nonceMeta = const VerificationMeta('nonce');
-  @override
-  late final GeneratedColumn<Uint8List> nonce = GeneratedColumn<Uint8List>(
-    'nonce',
-    aliasedName,
-    false,
-    type: DriftSqlType.blob,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _cipherTextMeta = const VerificationMeta('cipherText');
-  @override
-  late final GeneratedColumn<Uint8List> cipherText = GeneratedColumn<Uint8List>(
-    'cipher_text',
-    aliasedName,
-    false,
-    type: DriftSqlType.blob,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _temporaryMeta = const VerificationMeta('temporary');
-  @override
-  late final GeneratedColumn<bool> temporary = GeneratedColumn<bool>(
-    'temporary',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("temporary" IN (0, 1))'),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _expiresAtMeta = const VerificationMeta('expiresAt');
-  @override
-  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
-    'expires_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _lastUsedAtMeta = const VerificationMeta('lastUsedAt');
-  @override
-  late final GeneratedColumn<DateTime> lastUsedAt = GeneratedColumn<DateTime>(
-    'last_used_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [id, nonce, cipherText, temporary, expiresAt, lastUsedAt, updatedAt, createdAt];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'customer_records';
-  @override
-  VerificationContext validateIntegrity(Insertable<CustomerRecordRow> instance, {bool isInserting = false}) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('nonce')) {
-      context.handle(_nonceMeta, nonce.isAcceptableOrUnknown(data['nonce']!, _nonceMeta));
-    } else if (isInserting) {
-      context.missing(_nonceMeta);
-    }
-    if (data.containsKey('cipher_text')) {
-      context.handle(_cipherTextMeta, cipherText.isAcceptableOrUnknown(data['cipher_text']!, _cipherTextMeta));
-    } else if (isInserting) {
-      context.missing(_cipherTextMeta);
-    }
-    if (data.containsKey('temporary')) {
-      context.handle(_temporaryMeta, temporary.isAcceptableOrUnknown(data['temporary']!, _temporaryMeta));
-    }
-    if (data.containsKey('expires_at')) {
-      context.handle(_expiresAtMeta, expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta));
-    }
-    if (data.containsKey('last_used_at')) {
-      context.handle(_lastUsedAtMeta, lastUsedAt.isAcceptableOrUnknown(data['last_used_at']!, _lastUsedAtMeta));
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  CustomerRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CustomerRecordRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      nonce: attachedDatabase.typeMapping.read(DriftSqlType.blob, data['${effectivePrefix}nonce'])!,
-      cipherText: attachedDatabase.typeMapping.read(DriftSqlType.blob, data['${effectivePrefix}cipher_text'])!,
-      temporary: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}temporary'])!,
-      expiresAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}expires_at']),
-      lastUsedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_used_at']),
-      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at']),
-    );
-  }
-
-  @override
-  $CustomerRecordsTable createAlias(String alias) {
-    return $CustomerRecordsTable(attachedDatabase, alias);
-  }
-}
-
-class CustomerRecordRow extends DataClass implements Insertable<CustomerRecordRow> {
-  final String id;
-  final Uint8List nonce;
-  final Uint8List cipherText;
-  final bool temporary;
-  final DateTime? expiresAt;
-  final DateTime? lastUsedAt;
-  final DateTime updatedAt;
-
-  /// When the customer was added (v5). Plain so "new customers today" can be
-  /// counted while customer data is locked. Rows from v4 are backfilled.
-  final DateTime? createdAt;
-  const CustomerRecordRow({
-    required this.id,
-    required this.nonce,
-    required this.cipherText,
-    required this.temporary,
-    this.expiresAt,
-    this.lastUsedAt,
-    required this.updatedAt,
-    this.createdAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['nonce'] = Variable<Uint8List>(nonce);
-    map['cipher_text'] = Variable<Uint8List>(cipherText);
-    map['temporary'] = Variable<bool>(temporary);
-    if (!nullToAbsent || expiresAt != null) {
-      map['expires_at'] = Variable<DateTime>(expiresAt);
-    }
-    if (!nullToAbsent || lastUsedAt != null) {
-      map['last_used_at'] = Variable<DateTime>(lastUsedAt);
-    }
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || createdAt != null) {
-      map['created_at'] = Variable<DateTime>(createdAt);
-    }
-    return map;
-  }
-
-  CustomerRecordsCompanion toCompanion(bool nullToAbsent) {
-    return CustomerRecordsCompanion(
-      id: Value(id),
-      nonce: Value(nonce),
-      cipherText: Value(cipherText),
-      temporary: Value(temporary),
-      expiresAt: expiresAt == null && nullToAbsent ? const Value.absent() : Value(expiresAt),
-      lastUsedAt: lastUsedAt == null && nullToAbsent ? const Value.absent() : Value(lastUsedAt),
-      updatedAt: Value(updatedAt),
-      createdAt: createdAt == null && nullToAbsent ? const Value.absent() : Value(createdAt),
-    );
-  }
-
-  factory CustomerRecordRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CustomerRecordRow(
-      id: serializer.fromJson<String>(json['id']),
-      nonce: serializer.fromJson<Uint8List>(json['nonce']),
-      cipherText: serializer.fromJson<Uint8List>(json['cipherText']),
-      temporary: serializer.fromJson<bool>(json['temporary']),
-      expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
-      lastUsedAt: serializer.fromJson<DateTime?>(json['lastUsedAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'nonce': serializer.toJson<Uint8List>(nonce),
-      'cipherText': serializer.toJson<Uint8List>(cipherText),
-      'temporary': serializer.toJson<bool>(temporary),
-      'expiresAt': serializer.toJson<DateTime?>(expiresAt),
-      'lastUsedAt': serializer.toJson<DateTime?>(lastUsedAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'createdAt': serializer.toJson<DateTime?>(createdAt),
-    };
-  }
-
-  CustomerRecordRow copyWith({
-    String? id,
-    Uint8List? nonce,
-    Uint8List? cipherText,
-    bool? temporary,
-    Value<DateTime?> expiresAt = const Value.absent(),
-    Value<DateTime?> lastUsedAt = const Value.absent(),
-    DateTime? updatedAt,
-    Value<DateTime?> createdAt = const Value.absent(),
-  }) => CustomerRecordRow(
-    id: id ?? this.id,
-    nonce: nonce ?? this.nonce,
-    cipherText: cipherText ?? this.cipherText,
-    temporary: temporary ?? this.temporary,
-    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
-    lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    createdAt: createdAt.present ? createdAt.value : this.createdAt,
-  );
-  CustomerRecordRow copyWithCompanion(CustomerRecordsCompanion data) {
-    return CustomerRecordRow(
-      id: data.id.present ? data.id.value : this.id,
-      nonce: data.nonce.present ? data.nonce.value : this.nonce,
-      cipherText: data.cipherText.present ? data.cipherText.value : this.cipherText,
-      temporary: data.temporary.present ? data.temporary.value : this.temporary,
-      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
-      lastUsedAt: data.lastUsedAt.present ? data.lastUsedAt.value : this.lastUsedAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CustomerRecordRow(')
-          ..write('id: $id, ')
-          ..write('nonce: $nonce, ')
-          ..write('cipherText: $cipherText, ')
-          ..write('temporary: $temporary, ')
-          ..write('expiresAt: $expiresAt, ')
-          ..write('lastUsedAt: $lastUsedAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('createdAt: $createdAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    $driftBlobEquality.hash(nonce),
-    $driftBlobEquality.hash(cipherText),
-    temporary,
-    expiresAt,
-    lastUsedAt,
-    updatedAt,
-    createdAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is CustomerRecordRow &&
-          other.id == this.id &&
-          $driftBlobEquality.equals(other.nonce, this.nonce) &&
-          $driftBlobEquality.equals(other.cipherText, this.cipherText) &&
-          other.temporary == this.temporary &&
-          other.expiresAt == this.expiresAt &&
-          other.lastUsedAt == this.lastUsedAt &&
-          other.updatedAt == this.updatedAt &&
-          other.createdAt == this.createdAt);
-}
-
-class CustomerRecordsCompanion extends UpdateCompanion<CustomerRecordRow> {
-  final Value<String> id;
-  final Value<Uint8List> nonce;
-  final Value<Uint8List> cipherText;
-  final Value<bool> temporary;
-  final Value<DateTime?> expiresAt;
-  final Value<DateTime?> lastUsedAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> createdAt;
-  final Value<int> rowid;
-  const CustomerRecordsCompanion({
-    this.id = const Value.absent(),
-    this.nonce = const Value.absent(),
-    this.cipherText = const Value.absent(),
-    this.temporary = const Value.absent(),
-    this.expiresAt = const Value.absent(),
-    this.lastUsedAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  CustomerRecordsCompanion.insert({
-    required String id,
-    required Uint8List nonce,
-    required Uint8List cipherText,
-    this.temporary = const Value.absent(),
-    this.expiresAt = const Value.absent(),
-    this.lastUsedAt = const Value.absent(),
-    required DateTime updatedAt,
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       nonce = Value(nonce),
-       cipherText = Value(cipherText),
-       updatedAt = Value(updatedAt);
-  static Insertable<CustomerRecordRow> custom({
-    Expression<String>? id,
-    Expression<Uint8List>? nonce,
-    Expression<Uint8List>? cipherText,
-    Expression<bool>? temporary,
-    Expression<DateTime>? expiresAt,
-    Expression<DateTime>? lastUsedAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? createdAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (nonce != null) 'nonce': nonce,
-      if (cipherText != null) 'cipher_text': cipherText,
-      if (temporary != null) 'temporary': temporary,
-      if (expiresAt != null) 'expires_at': expiresAt,
-      if (lastUsedAt != null) 'last_used_at': lastUsedAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (createdAt != null) 'created_at': createdAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  CustomerRecordsCompanion copyWith({
-    Value<String>? id,
-    Value<Uint8List>? nonce,
-    Value<Uint8List>? cipherText,
-    Value<bool>? temporary,
-    Value<DateTime?>? expiresAt,
-    Value<DateTime?>? lastUsedAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? createdAt,
-    Value<int>? rowid,
-  }) {
-    return CustomerRecordsCompanion(
-      id: id ?? this.id,
-      nonce: nonce ?? this.nonce,
-      cipherText: cipherText ?? this.cipherText,
-      temporary: temporary ?? this.temporary,
-      expiresAt: expiresAt ?? this.expiresAt,
-      lastUsedAt: lastUsedAt ?? this.lastUsedAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      createdAt: createdAt ?? this.createdAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (nonce.present) {
-      map['nonce'] = Variable<Uint8List>(nonce.value);
-    }
-    if (cipherText.present) {
-      map['cipher_text'] = Variable<Uint8List>(cipherText.value);
-    }
-    if (temporary.present) {
-      map['temporary'] = Variable<bool>(temporary.value);
-    }
-    if (expiresAt.present) {
-      map['expires_at'] = Variable<DateTime>(expiresAt.value);
-    }
-    if (lastUsedAt.present) {
-      map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CustomerRecordsCompanion(')
-          ..write('id: $id, ')
-          ..write('nonce: $nonce, ')
-          ..write('cipherText: $cipherText, ')
-          ..write('temporary: $temporary, ')
-          ..write('expiresAt: $expiresAt, ')
-          ..write('lastUsedAt: $lastUsedAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5669,1517 +7512,6 @@ class CustomerRemindersCompanion extends UpdateCompanion<ReminderRow> {
   }
 }
 
-class $PortalsTable extends Portals with TableInfo<$PortalsTable, PortalRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $PortalsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _urlMeta = const VerificationMeta('url');
-  @override
-  late final GeneratedColumn<String> url = GeneratedColumn<String>(
-    'url',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
-  @override
-  late final GeneratedColumn<String> category = GeneratedColumn<String>(
-    'category',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
-  @override
-  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
-    'icon',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
-  @override
-  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
-    'notes',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _favoriteMeta = const VerificationMeta('favorite');
-  @override
-  late final GeneratedColumn<bool> favorite = GeneratedColumn<bool>(
-    'favorite',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("favorite" IN (0, 1))'),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _openCountMeta = const VerificationMeta('openCount');
-  @override
-  late final GeneratedColumn<int> openCount = GeneratedColumn<int>(
-    'open_count',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _lastOpenedAtMeta = const VerificationMeta('lastOpenedAt');
-  @override
-  late final GeneratedColumn<DateTime> lastOpenedAt = GeneratedColumn<DateTime>(
-    'last_opened_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _lastVerifiedOnMeta = const VerificationMeta('lastVerifiedOn');
-  @override
-  late final GeneratedColumn<DateTime> lastVerifiedOn = GeneratedColumn<DateTime>(
-    'last_verified_on',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _verifiedNoteMeta = const VerificationMeta('verifiedNote');
-  @override
-  late final GeneratedColumn<String> verifiedNote = GeneratedColumn<String>(
-    'verified_note',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _builtInMeta = const VerificationMeta('builtIn');
-  @override
-  late final GeneratedColumn<bool> builtIn = GeneratedColumn<bool>(
-    'built_in',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("built_in" IN (0, 1))'),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    name,
-    url,
-    category,
-    icon,
-    notes,
-    favorite,
-    openCount,
-    lastOpenedAt,
-    lastVerifiedOn,
-    verifiedNote,
-    builtIn,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'portals';
-  @override
-  VerificationContext validateIntegrity(Insertable<PortalRow> instance, {bool isInserting = false}) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('url')) {
-      context.handle(_urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
-    } else if (isInserting) {
-      context.missing(_urlMeta);
-    }
-    if (data.containsKey('category')) {
-      context.handle(_categoryMeta, category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
-    } else if (isInserting) {
-      context.missing(_categoryMeta);
-    }
-    if (data.containsKey('icon')) {
-      context.handle(_iconMeta, icon.isAcceptableOrUnknown(data['icon']!, _iconMeta));
-    }
-    if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
-    }
-    if (data.containsKey('favorite')) {
-      context.handle(_favoriteMeta, favorite.isAcceptableOrUnknown(data['favorite']!, _favoriteMeta));
-    }
-    if (data.containsKey('open_count')) {
-      context.handle(_openCountMeta, openCount.isAcceptableOrUnknown(data['open_count']!, _openCountMeta));
-    }
-    if (data.containsKey('last_opened_at')) {
-      context.handle(_lastOpenedAtMeta, lastOpenedAt.isAcceptableOrUnknown(data['last_opened_at']!, _lastOpenedAtMeta));
-    }
-    if (data.containsKey('last_verified_on')) {
-      context.handle(
-        _lastVerifiedOnMeta,
-        lastVerifiedOn.isAcceptableOrUnknown(data['last_verified_on']!, _lastVerifiedOnMeta),
-      );
-    }
-    if (data.containsKey('verified_note')) {
-      context.handle(_verifiedNoteMeta, verifiedNote.isAcceptableOrUnknown(data['verified_note']!, _verifiedNoteMeta));
-    }
-    if (data.containsKey('built_in')) {
-      context.handle(_builtInMeta, builtIn.isAcceptableOrUnknown(data['built_in']!, _builtInMeta));
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  PortalRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PortalRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
-      url: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}url'])!,
-      category: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category'])!,
-      icon: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}icon'])!,
-      notes: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
-      favorite: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}favorite'])!,
-      openCount: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}open_count'])!,
-      lastOpenedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_opened_at']),
-      lastVerifiedOn: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_verified_on'],
-      ),
-      verifiedNote: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}verified_note'])!,
-      builtIn: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}built_in'])!,
-      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-    );
-  }
-
-  @override
-  $PortalsTable createAlias(String alias) {
-    return $PortalsTable(attachedDatabase, alias);
-  }
-}
-
-class PortalRow extends DataClass implements Insertable<PortalRow> {
-  final String id;
-  final String name;
-
-  /// https:// (or http://) address opened in the default browser.
-  final String url;
-
-  /// PortalCategory.name.
-  final String category;
-
-  /// PortalIcon.name; empty for the category's icon.
-  final String icon;
-  final String notes;
-  final bool favorite;
-  final int openCount;
-  final DateTime? lastOpenedAt;
-
-  /// When someone confirmed the link is the official site, and how.
-  final DateTime? lastVerifiedOn;
-  final String verifiedNote;
-
-  /// Shipped with the app (can still be edited or deleted).
-  final bool builtIn;
-  final DateTime updatedAt;
-  const PortalRow({
-    required this.id,
-    required this.name,
-    required this.url,
-    required this.category,
-    required this.icon,
-    required this.notes,
-    required this.favorite,
-    required this.openCount,
-    this.lastOpenedAt,
-    this.lastVerifiedOn,
-    required this.verifiedNote,
-    required this.builtIn,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    map['url'] = Variable<String>(url);
-    map['category'] = Variable<String>(category);
-    map['icon'] = Variable<String>(icon);
-    map['notes'] = Variable<String>(notes);
-    map['favorite'] = Variable<bool>(favorite);
-    map['open_count'] = Variable<int>(openCount);
-    if (!nullToAbsent || lastOpenedAt != null) {
-      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt);
-    }
-    if (!nullToAbsent || lastVerifiedOn != null) {
-      map['last_verified_on'] = Variable<DateTime>(lastVerifiedOn);
-    }
-    map['verified_note'] = Variable<String>(verifiedNote);
-    map['built_in'] = Variable<bool>(builtIn);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  PortalsCompanion toCompanion(bool nullToAbsent) {
-    return PortalsCompanion(
-      id: Value(id),
-      name: Value(name),
-      url: Value(url),
-      category: Value(category),
-      icon: Value(icon),
-      notes: Value(notes),
-      favorite: Value(favorite),
-      openCount: Value(openCount),
-      lastOpenedAt: lastOpenedAt == null && nullToAbsent ? const Value.absent() : Value(lastOpenedAt),
-      lastVerifiedOn: lastVerifiedOn == null && nullToAbsent ? const Value.absent() : Value(lastVerifiedOn),
-      verifiedNote: Value(verifiedNote),
-      builtIn: Value(builtIn),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory PortalRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PortalRow(
-      id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      url: serializer.fromJson<String>(json['url']),
-      category: serializer.fromJson<String>(json['category']),
-      icon: serializer.fromJson<String>(json['icon']),
-      notes: serializer.fromJson<String>(json['notes']),
-      favorite: serializer.fromJson<bool>(json['favorite']),
-      openCount: serializer.fromJson<int>(json['openCount']),
-      lastOpenedAt: serializer.fromJson<DateTime?>(json['lastOpenedAt']),
-      lastVerifiedOn: serializer.fromJson<DateTime?>(json['lastVerifiedOn']),
-      verifiedNote: serializer.fromJson<String>(json['verifiedNote']),
-      builtIn: serializer.fromJson<bool>(json['builtIn']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'url': serializer.toJson<String>(url),
-      'category': serializer.toJson<String>(category),
-      'icon': serializer.toJson<String>(icon),
-      'notes': serializer.toJson<String>(notes),
-      'favorite': serializer.toJson<bool>(favorite),
-      'openCount': serializer.toJson<int>(openCount),
-      'lastOpenedAt': serializer.toJson<DateTime?>(lastOpenedAt),
-      'lastVerifiedOn': serializer.toJson<DateTime?>(lastVerifiedOn),
-      'verifiedNote': serializer.toJson<String>(verifiedNote),
-      'builtIn': serializer.toJson<bool>(builtIn),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  PortalRow copyWith({
-    String? id,
-    String? name,
-    String? url,
-    String? category,
-    String? icon,
-    String? notes,
-    bool? favorite,
-    int? openCount,
-    Value<DateTime?> lastOpenedAt = const Value.absent(),
-    Value<DateTime?> lastVerifiedOn = const Value.absent(),
-    String? verifiedNote,
-    bool? builtIn,
-    DateTime? updatedAt,
-  }) => PortalRow(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    url: url ?? this.url,
-    category: category ?? this.category,
-    icon: icon ?? this.icon,
-    notes: notes ?? this.notes,
-    favorite: favorite ?? this.favorite,
-    openCount: openCount ?? this.openCount,
-    lastOpenedAt: lastOpenedAt.present ? lastOpenedAt.value : this.lastOpenedAt,
-    lastVerifiedOn: lastVerifiedOn.present ? lastVerifiedOn.value : this.lastVerifiedOn,
-    verifiedNote: verifiedNote ?? this.verifiedNote,
-    builtIn: builtIn ?? this.builtIn,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  PortalRow copyWithCompanion(PortalsCompanion data) {
-    return PortalRow(
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      url: data.url.present ? data.url.value : this.url,
-      category: data.category.present ? data.category.value : this.category,
-      icon: data.icon.present ? data.icon.value : this.icon,
-      notes: data.notes.present ? data.notes.value : this.notes,
-      favorite: data.favorite.present ? data.favorite.value : this.favorite,
-      openCount: data.openCount.present ? data.openCount.value : this.openCount,
-      lastOpenedAt: data.lastOpenedAt.present ? data.lastOpenedAt.value : this.lastOpenedAt,
-      lastVerifiedOn: data.lastVerifiedOn.present ? data.lastVerifiedOn.value : this.lastVerifiedOn,
-      verifiedNote: data.verifiedNote.present ? data.verifiedNote.value : this.verifiedNote,
-      builtIn: data.builtIn.present ? data.builtIn.value : this.builtIn,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PortalRow(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('url: $url, ')
-          ..write('category: $category, ')
-          ..write('icon: $icon, ')
-          ..write('notes: $notes, ')
-          ..write('favorite: $favorite, ')
-          ..write('openCount: $openCount, ')
-          ..write('lastOpenedAt: $lastOpenedAt, ')
-          ..write('lastVerifiedOn: $lastVerifiedOn, ')
-          ..write('verifiedNote: $verifiedNote, ')
-          ..write('builtIn: $builtIn, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    name,
-    url,
-    category,
-    icon,
-    notes,
-    favorite,
-    openCount,
-    lastOpenedAt,
-    lastVerifiedOn,
-    verifiedNote,
-    builtIn,
-    updatedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is PortalRow &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.url == this.url &&
-          other.category == this.category &&
-          other.icon == this.icon &&
-          other.notes == this.notes &&
-          other.favorite == this.favorite &&
-          other.openCount == this.openCount &&
-          other.lastOpenedAt == this.lastOpenedAt &&
-          other.lastVerifiedOn == this.lastVerifiedOn &&
-          other.verifiedNote == this.verifiedNote &&
-          other.builtIn == this.builtIn &&
-          other.updatedAt == this.updatedAt);
-}
-
-class PortalsCompanion extends UpdateCompanion<PortalRow> {
-  final Value<String> id;
-  final Value<String> name;
-  final Value<String> url;
-  final Value<String> category;
-  final Value<String> icon;
-  final Value<String> notes;
-  final Value<bool> favorite;
-  final Value<int> openCount;
-  final Value<DateTime?> lastOpenedAt;
-  final Value<DateTime?> lastVerifiedOn;
-  final Value<String> verifiedNote;
-  final Value<bool> builtIn;
-  final Value<DateTime> updatedAt;
-  final Value<int> rowid;
-  const PortalsCompanion({
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.url = const Value.absent(),
-    this.category = const Value.absent(),
-    this.icon = const Value.absent(),
-    this.notes = const Value.absent(),
-    this.favorite = const Value.absent(),
-    this.openCount = const Value.absent(),
-    this.lastOpenedAt = const Value.absent(),
-    this.lastVerifiedOn = const Value.absent(),
-    this.verifiedNote = const Value.absent(),
-    this.builtIn = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  PortalsCompanion.insert({
-    required String id,
-    required String name,
-    required String url,
-    required String category,
-    this.icon = const Value.absent(),
-    this.notes = const Value.absent(),
-    this.favorite = const Value.absent(),
-    this.openCount = const Value.absent(),
-    this.lastOpenedAt = const Value.absent(),
-    this.lastVerifiedOn = const Value.absent(),
-    this.verifiedNote = const Value.absent(),
-    this.builtIn = const Value.absent(),
-    required DateTime updatedAt,
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name),
-       url = Value(url),
-       category = Value(category),
-       updatedAt = Value(updatedAt);
-  static Insertable<PortalRow> custom({
-    Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? url,
-    Expression<String>? category,
-    Expression<String>? icon,
-    Expression<String>? notes,
-    Expression<bool>? favorite,
-    Expression<int>? openCount,
-    Expression<DateTime>? lastOpenedAt,
-    Expression<DateTime>? lastVerifiedOn,
-    Expression<String>? verifiedNote,
-    Expression<bool>? builtIn,
-    Expression<DateTime>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (url != null) 'url': url,
-      if (category != null) 'category': category,
-      if (icon != null) 'icon': icon,
-      if (notes != null) 'notes': notes,
-      if (favorite != null) 'favorite': favorite,
-      if (openCount != null) 'open_count': openCount,
-      if (lastOpenedAt != null) 'last_opened_at': lastOpenedAt,
-      if (lastVerifiedOn != null) 'last_verified_on': lastVerifiedOn,
-      if (verifiedNote != null) 'verified_note': verifiedNote,
-      if (builtIn != null) 'built_in': builtIn,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  PortalsCompanion copyWith({
-    Value<String>? id,
-    Value<String>? name,
-    Value<String>? url,
-    Value<String>? category,
-    Value<String>? icon,
-    Value<String>? notes,
-    Value<bool>? favorite,
-    Value<int>? openCount,
-    Value<DateTime?>? lastOpenedAt,
-    Value<DateTime?>? lastVerifiedOn,
-    Value<String>? verifiedNote,
-    Value<bool>? builtIn,
-    Value<DateTime>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return PortalsCompanion(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      url: url ?? this.url,
-      category: category ?? this.category,
-      icon: icon ?? this.icon,
-      notes: notes ?? this.notes,
-      favorite: favorite ?? this.favorite,
-      openCount: openCount ?? this.openCount,
-      lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
-      lastVerifiedOn: lastVerifiedOn ?? this.lastVerifiedOn,
-      verifiedNote: verifiedNote ?? this.verifiedNote,
-      builtIn: builtIn ?? this.builtIn,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (url.present) {
-      map['url'] = Variable<String>(url.value);
-    }
-    if (category.present) {
-      map['category'] = Variable<String>(category.value);
-    }
-    if (icon.present) {
-      map['icon'] = Variable<String>(icon.value);
-    }
-    if (notes.present) {
-      map['notes'] = Variable<String>(notes.value);
-    }
-    if (favorite.present) {
-      map['favorite'] = Variable<bool>(favorite.value);
-    }
-    if (openCount.present) {
-      map['open_count'] = Variable<int>(openCount.value);
-    }
-    if (lastOpenedAt.present) {
-      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt.value);
-    }
-    if (lastVerifiedOn.present) {
-      map['last_verified_on'] = Variable<DateTime>(lastVerifiedOn.value);
-    }
-    if (verifiedNote.present) {
-      map['verified_note'] = Variable<String>(verifiedNote.value);
-    }
-    if (builtIn.present) {
-      map['built_in'] = Variable<bool>(builtIn.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PortalsCompanion(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('url: $url, ')
-          ..write('category: $category, ')
-          ..write('icon: $icon, ')
-          ..write('notes: $notes, ')
-          ..write('favorite: $favorite, ')
-          ..write('openCount: $openCount, ')
-          ..write('lastOpenedAt: $lastOpenedAt, ')
-          ..write('lastVerifiedOn: $lastVerifiedOn, ')
-          ..write('verifiedNote: $verifiedNote, ')
-          ..write('builtIn: $builtIn, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $ServiceCatalogTable extends ServiceCatalog with TableInfo<$ServiceCatalogTable, CatalogRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $ServiceCatalogTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _portalMeta = const VerificationMeta('portal');
-  @override
-  late final GeneratedColumn<String> portal = GeneratedColumn<String>(
-    'portal',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _serviceChargePaiseMeta = const VerificationMeta('serviceChargePaise');
-  @override
-  late final GeneratedColumn<int> serviceChargePaise = GeneratedColumn<int>(
-    'service_charge_paise',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _governmentFeePaiseMeta = const VerificationMeta('governmentFeePaise');
-  @override
-  late final GeneratedColumn<int> governmentFeePaise = GeneratedColumn<int>(
-    'government_fee_paise',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _typicalDaysMeta = const VerificationMeta('typicalDays');
-  @override
-  late final GeneratedColumn<int> typicalDays = GeneratedColumn<int>(
-    'typical_days',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _archivedMeta = const VerificationMeta('archived');
-  @override
-  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
-    'archived',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("archived" IN (0, 1))'),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _serviceKindMeta = const VerificationMeta('serviceKind');
-  @override
-  late final GeneratedColumn<String> serviceKind = GeneratedColumn<String>(
-    'service_kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('application'),
-  );
-  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
-  @override
-  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
-    'unit',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _portalIdMeta = const VerificationMeta('portalId');
-  @override
-  late final GeneratedColumn<String> portalId = GeneratedColumn<String>(
-    'portal_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES portals (id) ON DELETE SET NULL'),
-  );
-  static const VerificationMeta _requiredDocumentsMeta = const VerificationMeta('requiredDocuments');
-  @override
-  late final GeneratedColumn<String> requiredDocuments = GeneratedColumn<String>(
-    'required_documents',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _eligibilityMeta = const VerificationMeta('eligibility');
-  @override
-  late final GeneratedColumn<String> eligibility = GeneratedColumn<String>(
-    'eligibility',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _instructionsMeta = const VerificationMeta('instructions');
-  @override
-  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
-    'instructions',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _feeNotesMeta = const VerificationMeta('feeNotes');
-  @override
-  late final GeneratedColumn<String> feeNotes = GeneratedColumn<String>(
-    'fee_notes',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _officialUrlMeta = const VerificationMeta('officialUrl');
-  @override
-  late final GeneratedColumn<String> officialUrl = GeneratedColumn<String>(
-    'official_url',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _sourceUrlMeta = const VerificationMeta('sourceUrl');
-  @override
-  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
-    'source_url',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _lastVerifiedOnMeta = const VerificationMeta('lastVerifiedOn');
-  @override
-  late final GeneratedColumn<DateTime> lastVerifiedOn = GeneratedColumn<DateTime>(
-    'last_verified_on',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    name,
-    portal,
-    serviceChargePaise,
-    governmentFeePaise,
-    typicalDays,
-    archived,
-    updatedAt,
-    serviceKind,
-    unit,
-    portalId,
-    requiredDocuments,
-    eligibility,
-    instructions,
-    feeNotes,
-    officialUrl,
-    sourceUrl,
-    lastVerifiedOn,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'service_catalog';
-  @override
-  VerificationContext validateIntegrity(Insertable<CatalogRow> instance, {bool isInserting = false}) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('portal')) {
-      context.handle(_portalMeta, portal.isAcceptableOrUnknown(data['portal']!, _portalMeta));
-    }
-    if (data.containsKey('service_charge_paise')) {
-      context.handle(
-        _serviceChargePaiseMeta,
-        serviceChargePaise.isAcceptableOrUnknown(data['service_charge_paise']!, _serviceChargePaiseMeta),
-      );
-    }
-    if (data.containsKey('government_fee_paise')) {
-      context.handle(
-        _governmentFeePaiseMeta,
-        governmentFeePaise.isAcceptableOrUnknown(data['government_fee_paise']!, _governmentFeePaiseMeta),
-      );
-    }
-    if (data.containsKey('typical_days')) {
-      context.handle(_typicalDaysMeta, typicalDays.isAcceptableOrUnknown(data['typical_days']!, _typicalDaysMeta));
-    }
-    if (data.containsKey('archived')) {
-      context.handle(_archivedMeta, archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta));
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('service_kind')) {
-      context.handle(_serviceKindMeta, serviceKind.isAcceptableOrUnknown(data['service_kind']!, _serviceKindMeta));
-    }
-    if (data.containsKey('unit')) {
-      context.handle(_unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
-    }
-    if (data.containsKey('portal_id')) {
-      context.handle(_portalIdMeta, portalId.isAcceptableOrUnknown(data['portal_id']!, _portalIdMeta));
-    }
-    if (data.containsKey('required_documents')) {
-      context.handle(
-        _requiredDocumentsMeta,
-        requiredDocuments.isAcceptableOrUnknown(data['required_documents']!, _requiredDocumentsMeta),
-      );
-    }
-    if (data.containsKey('eligibility')) {
-      context.handle(_eligibilityMeta, eligibility.isAcceptableOrUnknown(data['eligibility']!, _eligibilityMeta));
-    }
-    if (data.containsKey('instructions')) {
-      context.handle(_instructionsMeta, instructions.isAcceptableOrUnknown(data['instructions']!, _instructionsMeta));
-    }
-    if (data.containsKey('fee_notes')) {
-      context.handle(_feeNotesMeta, feeNotes.isAcceptableOrUnknown(data['fee_notes']!, _feeNotesMeta));
-    }
-    if (data.containsKey('official_url')) {
-      context.handle(_officialUrlMeta, officialUrl.isAcceptableOrUnknown(data['official_url']!, _officialUrlMeta));
-    }
-    if (data.containsKey('source_url')) {
-      context.handle(_sourceUrlMeta, sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta));
-    }
-    if (data.containsKey('last_verified_on')) {
-      context.handle(
-        _lastVerifiedOnMeta,
-        lastVerifiedOn.isAcceptableOrUnknown(data['last_verified_on']!, _lastVerifiedOnMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  CatalogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CatalogRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
-      portal: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}portal'])!,
-      serviceChargePaise: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}service_charge_paise'],
-      )!,
-      governmentFeePaise: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}government_fee_paise'],
-      )!,
-      typicalDays: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}typical_days']),
-      archived: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}archived'])!,
-      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
-      serviceKind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}service_kind'])!,
-      unit: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
-      portalId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}portal_id']),
-      requiredDocuments: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}required_documents'],
-      )!,
-      eligibility: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}eligibility'])!,
-      instructions: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}instructions'])!,
-      feeNotes: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}fee_notes'])!,
-      officialUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}official_url'])!,
-      sourceUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source_url'])!,
-      lastVerifiedOn: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_verified_on'],
-      ),
-    );
-  }
-
-  @override
-  $ServiceCatalogTable createAlias(String alias) {
-    return $ServiceCatalogTable(attachedDatabase, alias);
-  }
-}
-
-class CatalogRow extends DataClass implements Insertable<CatalogRow> {
-  final String id;
-  final String name;
-  final String portal;
-  final int serviceChargePaise;
-  final int governmentFeePaise;
-
-  /// Typical days from submission to delivery, used to suggest the
-  /// expected delivery date.
-  final int? typicalDays;
-  final bool archived;
-  final DateTime updatedAt;
-
-  /// ServiceKind.name: an application service or a counter service such as
-  /// printing (v8).
-  final String serviceKind;
-
-  /// What the price is per, e.g. "page", "copy" (v8).
-  final String unit;
-  final String? portalId;
-
-  /// One document per line.
-  final String requiredDocuments;
-  final String eligibility;
-  final String instructions;
-
-  /// What the official fee is and when it applies, in words.
-  final String feeNotes;
-
-  /// The service's own page on the official site.
-  final String officialUrl;
-
-  /// Where the guide information was checked.
-  final String sourceUrl;
-  final DateTime? lastVerifiedOn;
-  const CatalogRow({
-    required this.id,
-    required this.name,
-    required this.portal,
-    required this.serviceChargePaise,
-    required this.governmentFeePaise,
-    this.typicalDays,
-    required this.archived,
-    required this.updatedAt,
-    required this.serviceKind,
-    required this.unit,
-    this.portalId,
-    required this.requiredDocuments,
-    required this.eligibility,
-    required this.instructions,
-    required this.feeNotes,
-    required this.officialUrl,
-    required this.sourceUrl,
-    this.lastVerifiedOn,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    map['portal'] = Variable<String>(portal);
-    map['service_charge_paise'] = Variable<int>(serviceChargePaise);
-    map['government_fee_paise'] = Variable<int>(governmentFeePaise);
-    if (!nullToAbsent || typicalDays != null) {
-      map['typical_days'] = Variable<int>(typicalDays);
-    }
-    map['archived'] = Variable<bool>(archived);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    map['service_kind'] = Variable<String>(serviceKind);
-    map['unit'] = Variable<String>(unit);
-    if (!nullToAbsent || portalId != null) {
-      map['portal_id'] = Variable<String>(portalId);
-    }
-    map['required_documents'] = Variable<String>(requiredDocuments);
-    map['eligibility'] = Variable<String>(eligibility);
-    map['instructions'] = Variable<String>(instructions);
-    map['fee_notes'] = Variable<String>(feeNotes);
-    map['official_url'] = Variable<String>(officialUrl);
-    map['source_url'] = Variable<String>(sourceUrl);
-    if (!nullToAbsent || lastVerifiedOn != null) {
-      map['last_verified_on'] = Variable<DateTime>(lastVerifiedOn);
-    }
-    return map;
-  }
-
-  ServiceCatalogCompanion toCompanion(bool nullToAbsent) {
-    return ServiceCatalogCompanion(
-      id: Value(id),
-      name: Value(name),
-      portal: Value(portal),
-      serviceChargePaise: Value(serviceChargePaise),
-      governmentFeePaise: Value(governmentFeePaise),
-      typicalDays: typicalDays == null && nullToAbsent ? const Value.absent() : Value(typicalDays),
-      archived: Value(archived),
-      updatedAt: Value(updatedAt),
-      serviceKind: Value(serviceKind),
-      unit: Value(unit),
-      portalId: portalId == null && nullToAbsent ? const Value.absent() : Value(portalId),
-      requiredDocuments: Value(requiredDocuments),
-      eligibility: Value(eligibility),
-      instructions: Value(instructions),
-      feeNotes: Value(feeNotes),
-      officialUrl: Value(officialUrl),
-      sourceUrl: Value(sourceUrl),
-      lastVerifiedOn: lastVerifiedOn == null && nullToAbsent ? const Value.absent() : Value(lastVerifiedOn),
-    );
-  }
-
-  factory CatalogRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CatalogRow(
-      id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      portal: serializer.fromJson<String>(json['portal']),
-      serviceChargePaise: serializer.fromJson<int>(json['serviceChargePaise']),
-      governmentFeePaise: serializer.fromJson<int>(json['governmentFeePaise']),
-      typicalDays: serializer.fromJson<int?>(json['typicalDays']),
-      archived: serializer.fromJson<bool>(json['archived']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      serviceKind: serializer.fromJson<String>(json['serviceKind']),
-      unit: serializer.fromJson<String>(json['unit']),
-      portalId: serializer.fromJson<String?>(json['portalId']),
-      requiredDocuments: serializer.fromJson<String>(json['requiredDocuments']),
-      eligibility: serializer.fromJson<String>(json['eligibility']),
-      instructions: serializer.fromJson<String>(json['instructions']),
-      feeNotes: serializer.fromJson<String>(json['feeNotes']),
-      officialUrl: serializer.fromJson<String>(json['officialUrl']),
-      sourceUrl: serializer.fromJson<String>(json['sourceUrl']),
-      lastVerifiedOn: serializer.fromJson<DateTime?>(json['lastVerifiedOn']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'portal': serializer.toJson<String>(portal),
-      'serviceChargePaise': serializer.toJson<int>(serviceChargePaise),
-      'governmentFeePaise': serializer.toJson<int>(governmentFeePaise),
-      'typicalDays': serializer.toJson<int?>(typicalDays),
-      'archived': serializer.toJson<bool>(archived),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'serviceKind': serializer.toJson<String>(serviceKind),
-      'unit': serializer.toJson<String>(unit),
-      'portalId': serializer.toJson<String?>(portalId),
-      'requiredDocuments': serializer.toJson<String>(requiredDocuments),
-      'eligibility': serializer.toJson<String>(eligibility),
-      'instructions': serializer.toJson<String>(instructions),
-      'feeNotes': serializer.toJson<String>(feeNotes),
-      'officialUrl': serializer.toJson<String>(officialUrl),
-      'sourceUrl': serializer.toJson<String>(sourceUrl),
-      'lastVerifiedOn': serializer.toJson<DateTime?>(lastVerifiedOn),
-    };
-  }
-
-  CatalogRow copyWith({
-    String? id,
-    String? name,
-    String? portal,
-    int? serviceChargePaise,
-    int? governmentFeePaise,
-    Value<int?> typicalDays = const Value.absent(),
-    bool? archived,
-    DateTime? updatedAt,
-    String? serviceKind,
-    String? unit,
-    Value<String?> portalId = const Value.absent(),
-    String? requiredDocuments,
-    String? eligibility,
-    String? instructions,
-    String? feeNotes,
-    String? officialUrl,
-    String? sourceUrl,
-    Value<DateTime?> lastVerifiedOn = const Value.absent(),
-  }) => CatalogRow(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    portal: portal ?? this.portal,
-    serviceChargePaise: serviceChargePaise ?? this.serviceChargePaise,
-    governmentFeePaise: governmentFeePaise ?? this.governmentFeePaise,
-    typicalDays: typicalDays.present ? typicalDays.value : this.typicalDays,
-    archived: archived ?? this.archived,
-    updatedAt: updatedAt ?? this.updatedAt,
-    serviceKind: serviceKind ?? this.serviceKind,
-    unit: unit ?? this.unit,
-    portalId: portalId.present ? portalId.value : this.portalId,
-    requiredDocuments: requiredDocuments ?? this.requiredDocuments,
-    eligibility: eligibility ?? this.eligibility,
-    instructions: instructions ?? this.instructions,
-    feeNotes: feeNotes ?? this.feeNotes,
-    officialUrl: officialUrl ?? this.officialUrl,
-    sourceUrl: sourceUrl ?? this.sourceUrl,
-    lastVerifiedOn: lastVerifiedOn.present ? lastVerifiedOn.value : this.lastVerifiedOn,
-  );
-  CatalogRow copyWithCompanion(ServiceCatalogCompanion data) {
-    return CatalogRow(
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      portal: data.portal.present ? data.portal.value : this.portal,
-      serviceChargePaise: data.serviceChargePaise.present ? data.serviceChargePaise.value : this.serviceChargePaise,
-      governmentFeePaise: data.governmentFeePaise.present ? data.governmentFeePaise.value : this.governmentFeePaise,
-      typicalDays: data.typicalDays.present ? data.typicalDays.value : this.typicalDays,
-      archived: data.archived.present ? data.archived.value : this.archived,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      serviceKind: data.serviceKind.present ? data.serviceKind.value : this.serviceKind,
-      unit: data.unit.present ? data.unit.value : this.unit,
-      portalId: data.portalId.present ? data.portalId.value : this.portalId,
-      requiredDocuments: data.requiredDocuments.present ? data.requiredDocuments.value : this.requiredDocuments,
-      eligibility: data.eligibility.present ? data.eligibility.value : this.eligibility,
-      instructions: data.instructions.present ? data.instructions.value : this.instructions,
-      feeNotes: data.feeNotes.present ? data.feeNotes.value : this.feeNotes,
-      officialUrl: data.officialUrl.present ? data.officialUrl.value : this.officialUrl,
-      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
-      lastVerifiedOn: data.lastVerifiedOn.present ? data.lastVerifiedOn.value : this.lastVerifiedOn,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CatalogRow(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('portal: $portal, ')
-          ..write('serviceChargePaise: $serviceChargePaise, ')
-          ..write('governmentFeePaise: $governmentFeePaise, ')
-          ..write('typicalDays: $typicalDays, ')
-          ..write('archived: $archived, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('serviceKind: $serviceKind, ')
-          ..write('unit: $unit, ')
-          ..write('portalId: $portalId, ')
-          ..write('requiredDocuments: $requiredDocuments, ')
-          ..write('eligibility: $eligibility, ')
-          ..write('instructions: $instructions, ')
-          ..write('feeNotes: $feeNotes, ')
-          ..write('officialUrl: $officialUrl, ')
-          ..write('sourceUrl: $sourceUrl, ')
-          ..write('lastVerifiedOn: $lastVerifiedOn')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    name,
-    portal,
-    serviceChargePaise,
-    governmentFeePaise,
-    typicalDays,
-    archived,
-    updatedAt,
-    serviceKind,
-    unit,
-    portalId,
-    requiredDocuments,
-    eligibility,
-    instructions,
-    feeNotes,
-    officialUrl,
-    sourceUrl,
-    lastVerifiedOn,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is CatalogRow &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.portal == this.portal &&
-          other.serviceChargePaise == this.serviceChargePaise &&
-          other.governmentFeePaise == this.governmentFeePaise &&
-          other.typicalDays == this.typicalDays &&
-          other.archived == this.archived &&
-          other.updatedAt == this.updatedAt &&
-          other.serviceKind == this.serviceKind &&
-          other.unit == this.unit &&
-          other.portalId == this.portalId &&
-          other.requiredDocuments == this.requiredDocuments &&
-          other.eligibility == this.eligibility &&
-          other.instructions == this.instructions &&
-          other.feeNotes == this.feeNotes &&
-          other.officialUrl == this.officialUrl &&
-          other.sourceUrl == this.sourceUrl &&
-          other.lastVerifiedOn == this.lastVerifiedOn);
-}
-
-class ServiceCatalogCompanion extends UpdateCompanion<CatalogRow> {
-  final Value<String> id;
-  final Value<String> name;
-  final Value<String> portal;
-  final Value<int> serviceChargePaise;
-  final Value<int> governmentFeePaise;
-  final Value<int?> typicalDays;
-  final Value<bool> archived;
-  final Value<DateTime> updatedAt;
-  final Value<String> serviceKind;
-  final Value<String> unit;
-  final Value<String?> portalId;
-  final Value<String> requiredDocuments;
-  final Value<String> eligibility;
-  final Value<String> instructions;
-  final Value<String> feeNotes;
-  final Value<String> officialUrl;
-  final Value<String> sourceUrl;
-  final Value<DateTime?> lastVerifiedOn;
-  final Value<int> rowid;
-  const ServiceCatalogCompanion({
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.portal = const Value.absent(),
-    this.serviceChargePaise = const Value.absent(),
-    this.governmentFeePaise = const Value.absent(),
-    this.typicalDays = const Value.absent(),
-    this.archived = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.serviceKind = const Value.absent(),
-    this.unit = const Value.absent(),
-    this.portalId = const Value.absent(),
-    this.requiredDocuments = const Value.absent(),
-    this.eligibility = const Value.absent(),
-    this.instructions = const Value.absent(),
-    this.feeNotes = const Value.absent(),
-    this.officialUrl = const Value.absent(),
-    this.sourceUrl = const Value.absent(),
-    this.lastVerifiedOn = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  ServiceCatalogCompanion.insert({
-    required String id,
-    required String name,
-    this.portal = const Value.absent(),
-    this.serviceChargePaise = const Value.absent(),
-    this.governmentFeePaise = const Value.absent(),
-    this.typicalDays = const Value.absent(),
-    this.archived = const Value.absent(),
-    required DateTime updatedAt,
-    this.serviceKind = const Value.absent(),
-    this.unit = const Value.absent(),
-    this.portalId = const Value.absent(),
-    this.requiredDocuments = const Value.absent(),
-    this.eligibility = const Value.absent(),
-    this.instructions = const Value.absent(),
-    this.feeNotes = const Value.absent(),
-    this.officialUrl = const Value.absent(),
-    this.sourceUrl = const Value.absent(),
-    this.lastVerifiedOn = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name),
-       updatedAt = Value(updatedAt);
-  static Insertable<CatalogRow> custom({
-    Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? portal,
-    Expression<int>? serviceChargePaise,
-    Expression<int>? governmentFeePaise,
-    Expression<int>? typicalDays,
-    Expression<bool>? archived,
-    Expression<DateTime>? updatedAt,
-    Expression<String>? serviceKind,
-    Expression<String>? unit,
-    Expression<String>? portalId,
-    Expression<String>? requiredDocuments,
-    Expression<String>? eligibility,
-    Expression<String>? instructions,
-    Expression<String>? feeNotes,
-    Expression<String>? officialUrl,
-    Expression<String>? sourceUrl,
-    Expression<DateTime>? lastVerifiedOn,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (portal != null) 'portal': portal,
-      if (serviceChargePaise != null) 'service_charge_paise': serviceChargePaise,
-      if (governmentFeePaise != null) 'government_fee_paise': governmentFeePaise,
-      if (typicalDays != null) 'typical_days': typicalDays,
-      if (archived != null) 'archived': archived,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (serviceKind != null) 'service_kind': serviceKind,
-      if (unit != null) 'unit': unit,
-      if (portalId != null) 'portal_id': portalId,
-      if (requiredDocuments != null) 'required_documents': requiredDocuments,
-      if (eligibility != null) 'eligibility': eligibility,
-      if (instructions != null) 'instructions': instructions,
-      if (feeNotes != null) 'fee_notes': feeNotes,
-      if (officialUrl != null) 'official_url': officialUrl,
-      if (sourceUrl != null) 'source_url': sourceUrl,
-      if (lastVerifiedOn != null) 'last_verified_on': lastVerifiedOn,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  ServiceCatalogCompanion copyWith({
-    Value<String>? id,
-    Value<String>? name,
-    Value<String>? portal,
-    Value<int>? serviceChargePaise,
-    Value<int>? governmentFeePaise,
-    Value<int?>? typicalDays,
-    Value<bool>? archived,
-    Value<DateTime>? updatedAt,
-    Value<String>? serviceKind,
-    Value<String>? unit,
-    Value<String?>? portalId,
-    Value<String>? requiredDocuments,
-    Value<String>? eligibility,
-    Value<String>? instructions,
-    Value<String>? feeNotes,
-    Value<String>? officialUrl,
-    Value<String>? sourceUrl,
-    Value<DateTime?>? lastVerifiedOn,
-    Value<int>? rowid,
-  }) {
-    return ServiceCatalogCompanion(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      portal: portal ?? this.portal,
-      serviceChargePaise: serviceChargePaise ?? this.serviceChargePaise,
-      governmentFeePaise: governmentFeePaise ?? this.governmentFeePaise,
-      typicalDays: typicalDays ?? this.typicalDays,
-      archived: archived ?? this.archived,
-      updatedAt: updatedAt ?? this.updatedAt,
-      serviceKind: serviceKind ?? this.serviceKind,
-      unit: unit ?? this.unit,
-      portalId: portalId ?? this.portalId,
-      requiredDocuments: requiredDocuments ?? this.requiredDocuments,
-      eligibility: eligibility ?? this.eligibility,
-      instructions: instructions ?? this.instructions,
-      feeNotes: feeNotes ?? this.feeNotes,
-      officialUrl: officialUrl ?? this.officialUrl,
-      sourceUrl: sourceUrl ?? this.sourceUrl,
-      lastVerifiedOn: lastVerifiedOn ?? this.lastVerifiedOn,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (portal.present) {
-      map['portal'] = Variable<String>(portal.value);
-    }
-    if (serviceChargePaise.present) {
-      map['service_charge_paise'] = Variable<int>(serviceChargePaise.value);
-    }
-    if (governmentFeePaise.present) {
-      map['government_fee_paise'] = Variable<int>(governmentFeePaise.value);
-    }
-    if (typicalDays.present) {
-      map['typical_days'] = Variable<int>(typicalDays.value);
-    }
-    if (archived.present) {
-      map['archived'] = Variable<bool>(archived.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (serviceKind.present) {
-      map['service_kind'] = Variable<String>(serviceKind.value);
-    }
-    if (unit.present) {
-      map['unit'] = Variable<String>(unit.value);
-    }
-    if (portalId.present) {
-      map['portal_id'] = Variable<String>(portalId.value);
-    }
-    if (requiredDocuments.present) {
-      map['required_documents'] = Variable<String>(requiredDocuments.value);
-    }
-    if (eligibility.present) {
-      map['eligibility'] = Variable<String>(eligibility.value);
-    }
-    if (instructions.present) {
-      map['instructions'] = Variable<String>(instructions.value);
-    }
-    if (feeNotes.present) {
-      map['fee_notes'] = Variable<String>(feeNotes.value);
-    }
-    if (officialUrl.present) {
-      map['official_url'] = Variable<String>(officialUrl.value);
-    }
-    if (sourceUrl.present) {
-      map['source_url'] = Variable<String>(sourceUrl.value);
-    }
-    if (lastVerifiedOn.present) {
-      map['last_verified_on'] = Variable<DateTime>(lastVerifiedOn.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ServiceCatalogCompanion(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('portal: $portal, ')
-          ..write('serviceChargePaise: $serviceChargePaise, ')
-          ..write('governmentFeePaise: $governmentFeePaise, ')
-          ..write('typicalDays: $typicalDays, ')
-          ..write('archived: $archived, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('serviceKind: $serviceKind, ')
-          ..write('unit: $unit, ')
-          ..write('portalId: $portalId, ')
-          ..write('requiredDocuments: $requiredDocuments, ')
-          ..write('eligibility: $eligibility, ')
-          ..write('instructions: $instructions, ')
-          ..write('feeNotes: $feeNotes, ')
-          ..write('officialUrl: $officialUrl, ')
-          ..write('sourceUrl: $sourceUrl, ')
-          ..write('lastVerifiedOn: $lastVerifiedOn, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $BillLinesTable extends BillLines with TableInfo<$BillLinesTable, BillLineRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -10730,14 +11062,935 @@ class HindiWordsCompanion extends UpdateCompanion<HindiWordRow> {
   }
 }
 
+class $BackupHistoryTable extends BackupHistory with TableInfo<$BackupHistoryTable, BackupHistoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BackupHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _destinationMeta = const VerificationMeta('destination');
+  @override
+  late final GeneratedColumn<String> destination = GeneratedColumn<String>(
+    'destination',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _automaticMeta = const VerificationMeta('automatic');
+  @override
+  late final GeneratedColumn<bool> automatic = GeneratedColumn<bool>(
+    'automatic',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("automatic" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta('sizeBytes');
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _okMeta = const VerificationMeta('ok');
+  @override
+  late final GeneratedColumn<bool> ok = GeneratedColumn<bool>(
+    'ok',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("ok" IN (0, 1))'),
+  );
+  static const VerificationMeta _messageMeta = const VerificationMeta('message');
+  @override
+  late final GeneratedColumn<String> message = GeneratedColumn<String>(
+    'message',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, at, action, destination, automatic, path, sizeBytes, ok, message];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'backup_history';
+  @override
+  VerificationContext validateIntegrity(Insertable<BackupHistoryRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(_actionMeta, action.isAcceptableOrUnknown(data['action']!, _actionMeta));
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('destination')) {
+      context.handle(_destinationMeta, destination.isAcceptableOrUnknown(data['destination']!, _destinationMeta));
+    } else if (isInserting) {
+      context.missing(_destinationMeta);
+    }
+    if (data.containsKey('automatic')) {
+      context.handle(_automaticMeta, automatic.isAcceptableOrUnknown(data['automatic']!, _automaticMeta));
+    }
+    if (data.containsKey('path')) {
+      context.handle(_pathMeta, path.isAcceptableOrUnknown(data['path']!, _pathMeta));
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(_sizeBytesMeta, sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta));
+    }
+    if (data.containsKey('ok')) {
+      context.handle(_okMeta, ok.isAcceptableOrUnknown(data['ok']!, _okMeta));
+    } else if (isInserting) {
+      context.missing(_okMeta);
+    }
+    if (data.containsKey('message')) {
+      context.handle(_messageMeta, message.isAcceptableOrUnknown(data['message']!, _messageMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BackupHistoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BackupHistoryRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      at: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}at'])!,
+      action: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}action'])!,
+      destination: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}destination'])!,
+      automatic: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}automatic'])!,
+      path: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}path'])!,
+      sizeBytes: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}size_bytes'])!,
+      ok: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}ok'])!,
+      message: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}message'])!,
+    );
+  }
+
+  @override
+  $BackupHistoryTable createAlias(String alias) {
+    return $BackupHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class BackupHistoryRow extends DataClass implements Insertable<BackupHistoryRow> {
+  final int id;
+  final DateTime at;
+
+  /// backup or restore.
+  final String action;
+
+  /// BackupDestination.name: thisComputer, folder, cloud.
+  final String destination;
+  final bool automatic;
+  final String path;
+  final int sizeBytes;
+  final bool ok;
+
+  /// Error, or a short summary such as "12 customers, 40 bills".
+  final String message;
+  const BackupHistoryRow({
+    required this.id,
+    required this.at,
+    required this.action,
+    required this.destination,
+    required this.automatic,
+    required this.path,
+    required this.sizeBytes,
+    required this.ok,
+    required this.message,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['action'] = Variable<String>(action);
+    map['destination'] = Variable<String>(destination);
+    map['automatic'] = Variable<bool>(automatic);
+    map['path'] = Variable<String>(path);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['ok'] = Variable<bool>(ok);
+    map['message'] = Variable<String>(message);
+    return map;
+  }
+
+  BackupHistoryCompanion toCompanion(bool nullToAbsent) {
+    return BackupHistoryCompanion(
+      id: Value(id),
+      at: Value(at),
+      action: Value(action),
+      destination: Value(destination),
+      automatic: Value(automatic),
+      path: Value(path),
+      sizeBytes: Value(sizeBytes),
+      ok: Value(ok),
+      message: Value(message),
+    );
+  }
+
+  factory BackupHistoryRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BackupHistoryRow(
+      id: serializer.fromJson<int>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      action: serializer.fromJson<String>(json['action']),
+      destination: serializer.fromJson<String>(json['destination']),
+      automatic: serializer.fromJson<bool>(json['automatic']),
+      path: serializer.fromJson<String>(json['path']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      ok: serializer.fromJson<bool>(json['ok']),
+      message: serializer.fromJson<String>(json['message']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'action': serializer.toJson<String>(action),
+      'destination': serializer.toJson<String>(destination),
+      'automatic': serializer.toJson<bool>(automatic),
+      'path': serializer.toJson<String>(path),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'ok': serializer.toJson<bool>(ok),
+      'message': serializer.toJson<String>(message),
+    };
+  }
+
+  BackupHistoryRow copyWith({
+    int? id,
+    DateTime? at,
+    String? action,
+    String? destination,
+    bool? automatic,
+    String? path,
+    int? sizeBytes,
+    bool? ok,
+    String? message,
+  }) => BackupHistoryRow(
+    id: id ?? this.id,
+    at: at ?? this.at,
+    action: action ?? this.action,
+    destination: destination ?? this.destination,
+    automatic: automatic ?? this.automatic,
+    path: path ?? this.path,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    ok: ok ?? this.ok,
+    message: message ?? this.message,
+  );
+  BackupHistoryRow copyWithCompanion(BackupHistoryCompanion data) {
+    return BackupHistoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      action: data.action.present ? data.action.value : this.action,
+      destination: data.destination.present ? data.destination.value : this.destination,
+      automatic: data.automatic.present ? data.automatic.value : this.automatic,
+      path: data.path.present ? data.path.value : this.path,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      ok: data.ok.present ? data.ok.value : this.ok,
+      message: data.message.present ? data.message.value : this.message,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackupHistoryRow(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('action: $action, ')
+          ..write('destination: $destination, ')
+          ..write('automatic: $automatic, ')
+          ..write('path: $path, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('ok: $ok, ')
+          ..write('message: $message')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, at, action, destination, automatic, path, sizeBytes, ok, message);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BackupHistoryRow &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.action == this.action &&
+          other.destination == this.destination &&
+          other.automatic == this.automatic &&
+          other.path == this.path &&
+          other.sizeBytes == this.sizeBytes &&
+          other.ok == this.ok &&
+          other.message == this.message);
+}
+
+class BackupHistoryCompanion extends UpdateCompanion<BackupHistoryRow> {
+  final Value<int> id;
+  final Value<DateTime> at;
+  final Value<String> action;
+  final Value<String> destination;
+  final Value<bool> automatic;
+  final Value<String> path;
+  final Value<int> sizeBytes;
+  final Value<bool> ok;
+  final Value<String> message;
+  const BackupHistoryCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.action = const Value.absent(),
+    this.destination = const Value.absent(),
+    this.automatic = const Value.absent(),
+    this.path = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.ok = const Value.absent(),
+    this.message = const Value.absent(),
+  });
+  BackupHistoryCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime at,
+    required String action,
+    required String destination,
+    this.automatic = const Value.absent(),
+    this.path = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    required bool ok,
+    this.message = const Value.absent(),
+  }) : at = Value(at),
+       action = Value(action),
+       destination = Value(destination),
+       ok = Value(ok);
+  static Insertable<BackupHistoryRow> custom({
+    Expression<int>? id,
+    Expression<DateTime>? at,
+    Expression<String>? action,
+    Expression<String>? destination,
+    Expression<bool>? automatic,
+    Expression<String>? path,
+    Expression<int>? sizeBytes,
+    Expression<bool>? ok,
+    Expression<String>? message,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (action != null) 'action': action,
+      if (destination != null) 'destination': destination,
+      if (automatic != null) 'automatic': automatic,
+      if (path != null) 'path': path,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (ok != null) 'ok': ok,
+      if (message != null) 'message': message,
+    });
+  }
+
+  BackupHistoryCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? at,
+    Value<String>? action,
+    Value<String>? destination,
+    Value<bool>? automatic,
+    Value<String>? path,
+    Value<int>? sizeBytes,
+    Value<bool>? ok,
+    Value<String>? message,
+  }) {
+    return BackupHistoryCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      action: action ?? this.action,
+      destination: destination ?? this.destination,
+      automatic: automatic ?? this.automatic,
+      path: path ?? this.path,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      ok: ok ?? this.ok,
+      message: message ?? this.message,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (destination.present) {
+      map['destination'] = Variable<String>(destination.value);
+    }
+    if (automatic.present) {
+      map['automatic'] = Variable<bool>(automatic.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (ok.present) {
+      map['ok'] = Variable<bool>(ok.value);
+    }
+    if (message.present) {
+      map['message'] = Variable<String>(message.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackupHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('action: $action, ')
+          ..write('destination: $destination, ')
+          ..write('automatic: $automatic, ')
+          ..write('path: $path, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('ok: $ok, ')
+          ..write('message: $message')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DocumentVersionsTable extends DocumentVersions with TableInfo<$DocumentVersionsTable, DocumentVersionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DocumentVersionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta('documentId');
+  @override
+  late final GeneratedColumn<String> documentId = GeneratedColumn<String>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES documents (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storedPathMeta = const VerificationMeta('storedPath');
+  @override
+  late final GeneratedColumn<String> storedPath = GeneratedColumn<String>(
+    'stored_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta('displayName');
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta('sizeBytes');
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta('contentHash');
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    version,
+    storedPath,
+    displayName,
+    sizeBytes,
+    contentHash,
+    createdAt,
+    note,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'document_versions';
+  @override
+  VerificationContext validateIntegrity(Insertable<DocumentVersionRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(_documentIdMeta, documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta));
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('stored_path')) {
+      context.handle(_storedPathMeta, storedPath.isAcceptableOrUnknown(data['stored_path']!, _storedPathMeta));
+    } else if (isInserting) {
+      context.missing(_storedPathMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(_displayNameMeta, displayName.isAcceptableOrUnknown(data['display_name']!, _displayNameMeta));
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(_sizeBytesMeta, sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta));
+    } else if (isInserting) {
+      context.missing(_sizeBytesMeta);
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(_contentHashMeta, contentHash.isAcceptableOrUnknown(data['content_hash']!, _contentHashMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DocumentVersionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DocumentVersionRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      documentId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}document_id'])!,
+      version: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      storedPath: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}stored_path'])!,
+      displayName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}display_name'])!,
+      sizeBytes: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}size_bytes'])!,
+      contentHash: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}content_hash']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note'])!,
+    );
+  }
+
+  @override
+  $DocumentVersionsTable createAlias(String alias) {
+    return $DocumentVersionsTable(attachedDatabase, alias);
+  }
+}
+
+class DocumentVersionRow extends DataClass implements Insertable<DocumentVersionRow> {
+  final int id;
+  final String documentId;
+  final int version;
+  final String storedPath;
+  final String displayName;
+  final int sizeBytes;
+  final String? contentHash;
+  final DateTime createdAt;
+
+  /// Why it was replaced: "Replaced by a new file", "Edited in Photo tools"…
+  final String note;
+  const DocumentVersionRow({
+    required this.id,
+    required this.documentId,
+    required this.version,
+    required this.storedPath,
+    required this.displayName,
+    required this.sizeBytes,
+    this.contentHash,
+    required this.createdAt,
+    required this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<String>(documentId);
+    map['version'] = Variable<int>(version);
+    map['stored_path'] = Variable<String>(storedPath);
+    map['display_name'] = Variable<String>(displayName);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    if (!nullToAbsent || contentHash != null) {
+      map['content_hash'] = Variable<String>(contentHash);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['note'] = Variable<String>(note);
+    return map;
+  }
+
+  DocumentVersionsCompanion toCompanion(bool nullToAbsent) {
+    return DocumentVersionsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      version: Value(version),
+      storedPath: Value(storedPath),
+      displayName: Value(displayName),
+      sizeBytes: Value(sizeBytes),
+      contentHash: contentHash == null && nullToAbsent ? const Value.absent() : Value(contentHash),
+      createdAt: Value(createdAt),
+      note: Value(note),
+    );
+  }
+
+  factory DocumentVersionRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DocumentVersionRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<String>(json['documentId']),
+      version: serializer.fromJson<int>(json['version']),
+      storedPath: serializer.fromJson<String>(json['storedPath']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      contentHash: serializer.fromJson<String?>(json['contentHash']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      note: serializer.fromJson<String>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<String>(documentId),
+      'version': serializer.toJson<int>(version),
+      'storedPath': serializer.toJson<String>(storedPath),
+      'displayName': serializer.toJson<String>(displayName),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'contentHash': serializer.toJson<String?>(contentHash),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'note': serializer.toJson<String>(note),
+    };
+  }
+
+  DocumentVersionRow copyWith({
+    int? id,
+    String? documentId,
+    int? version,
+    String? storedPath,
+    String? displayName,
+    int? sizeBytes,
+    Value<String?> contentHash = const Value.absent(),
+    DateTime? createdAt,
+    String? note,
+  }) => DocumentVersionRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    version: version ?? this.version,
+    storedPath: storedPath ?? this.storedPath,
+    displayName: displayName ?? this.displayName,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    contentHash: contentHash.present ? contentHash.value : this.contentHash,
+    createdAt: createdAt ?? this.createdAt,
+    note: note ?? this.note,
+  );
+  DocumentVersionRow copyWithCompanion(DocumentVersionsCompanion data) {
+    return DocumentVersionRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present ? data.documentId.value : this.documentId,
+      version: data.version.present ? data.version.value : this.version,
+      storedPath: data.storedPath.present ? data.storedPath.value : this.storedPath,
+      displayName: data.displayName.present ? data.displayName.value : this.displayName,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      contentHash: data.contentHash.present ? data.contentHash.value : this.contentHash,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentVersionRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('version: $version, ')
+          ..write('storedPath: $storedPath, ')
+          ..write('displayName: $displayName, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, documentId, version, storedPath, displayName, sizeBytes, contentHash, createdAt, note);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DocumentVersionRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.version == this.version &&
+          other.storedPath == this.storedPath &&
+          other.displayName == this.displayName &&
+          other.sizeBytes == this.sizeBytes &&
+          other.contentHash == this.contentHash &&
+          other.createdAt == this.createdAt &&
+          other.note == this.note);
+}
+
+class DocumentVersionsCompanion extends UpdateCompanion<DocumentVersionRow> {
+  final Value<int> id;
+  final Value<String> documentId;
+  final Value<int> version;
+  final Value<String> storedPath;
+  final Value<String> displayName;
+  final Value<int> sizeBytes;
+  final Value<String?> contentHash;
+  final Value<DateTime> createdAt;
+  final Value<String> note;
+  const DocumentVersionsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.storedPath = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.note = const Value.absent(),
+  });
+  DocumentVersionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String documentId,
+    required int version,
+    required String storedPath,
+    required String displayName,
+    required int sizeBytes,
+    this.contentHash = const Value.absent(),
+    required DateTime createdAt,
+    this.note = const Value.absent(),
+  }) : documentId = Value(documentId),
+       version = Value(version),
+       storedPath = Value(storedPath),
+       displayName = Value(displayName),
+       sizeBytes = Value(sizeBytes),
+       createdAt = Value(createdAt);
+  static Insertable<DocumentVersionRow> custom({
+    Expression<int>? id,
+    Expression<String>? documentId,
+    Expression<int>? version,
+    Expression<String>? storedPath,
+    Expression<String>? displayName,
+    Expression<int>? sizeBytes,
+    Expression<String>? contentHash,
+    Expression<DateTime>? createdAt,
+    Expression<String>? note,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (version != null) 'version': version,
+      if (storedPath != null) 'stored_path': storedPath,
+      if (displayName != null) 'display_name': displayName,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (createdAt != null) 'created_at': createdAt,
+      if (note != null) 'note': note,
+    });
+  }
+
+  DocumentVersionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? documentId,
+    Value<int>? version,
+    Value<String>? storedPath,
+    Value<String>? displayName,
+    Value<int>? sizeBytes,
+    Value<String?>? contentHash,
+    Value<DateTime>? createdAt,
+    Value<String>? note,
+  }) {
+    return DocumentVersionsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      version: version ?? this.version,
+      storedPath: storedPath ?? this.storedPath,
+      displayName: displayName ?? this.displayName,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      contentHash: contentHash ?? this.contentHash,
+      createdAt: createdAt ?? this.createdAt,
+      note: note ?? this.note,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<String>(documentId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (storedPath.present) {
+      map['stored_path'] = Variable<String>(storedPath.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentVersionsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('version: $version, ')
+          ..write('storedPath: $storedPath, ')
+          ..write('displayName: $displayName, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $CustomerRecordsTable customerRecords = $CustomerRecordsTable(this);
+  late final $PortalsTable portals = $PortalsTable(this);
+  late final $ServiceCatalogTable serviceCatalog = $ServiceCatalogTable(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
   late final $ImagePresetsTable imagePresets = $ImagePresetsTable(this);
   late final $CardLayoutsTable cardLayouts = $CardLayoutsTable(this);
   late final $PrintCalibrationsTable printCalibrations = $PrintCalibrationsTable(this);
-  late final $CustomerRecordsTable customerRecords = $CustomerRecordsTable(this);
   late final $FormTemplatesTable formTemplates = $FormTemplatesTable(this);
   late final $CustomerApplicationsTable customerApplications = $CustomerApplicationsTable(this);
   late final $CustomerBillsTable customerBills = $CustomerBillsTable(this);
@@ -10747,8 +12000,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CustomerEventsTable customerEvents = $CustomerEventsTable(this);
   late final $AccessLogTable accessLog = $AccessLogTable(this);
   late final $CustomerRemindersTable customerReminders = $CustomerRemindersTable(this);
-  late final $PortalsTable portals = $PortalsTable(this);
-  late final $ServiceCatalogTable serviceCatalog = $ServiceCatalogTable(this);
   late final $BillLinesTable billLines = $BillLinesTable(this);
   late final $WalletAccountsTable walletAccounts = $WalletAccountsTable(this);
   late final $ExpensesTable expenses = $ExpensesTable(this);
@@ -10757,6 +12008,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WalletChecksTable walletChecks = $WalletChecksTable(this);
   late final $SnippetsTable snippets = $SnippetsTable(this);
   late final $HindiWordsTable hindiWords = $HindiWordsTable(this);
+  late final $BackupHistoryTable backupHistory = $BackupHistoryTable(this);
+  late final $DocumentVersionsTable documentVersions = $DocumentVersionsTable(this);
+  late final Index documentsCustomer = Index(
+    'documents_customer',
+    'CREATE INDEX documents_customer ON documents (customer_id)',
+  );
+  late final Index documentsHash = Index('documents_hash', 'CREATE INDEX documents_hash ON documents (content_hash)');
+  late final Index documentsExpires = Index(
+    'documents_expires',
+    'CREATE INDEX documents_expires ON documents (expires_on)',
+  );
   late final Index customerApplicationsCustomer = Index(
     'customer_applications_customer',
     'CREATE INDEX customer_applications_customer ON customer_applications (customer_id)',
@@ -10816,17 +12078,23 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'wallet_checks_account',
     'CREATE INDEX wallet_checks_account ON wallet_checks (account_id, at)',
   );
+  late final Index documentVersionsDocument = Index(
+    'document_versions_document',
+    'CREATE INDEX document_versions_document ON document_versions (document_id)',
+  );
   late final DocumentsDao documentsDao = DocumentsDao(this as AppDatabase);
   late final ImagePresetsDao imagePresetsDao = ImagePresetsDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    customerRecords,
+    portals,
+    serviceCatalog,
     documents,
     imagePresets,
     cardLayouts,
     printCalibrations,
-    customerRecords,
     formTemplates,
     customerApplications,
     customerBills,
@@ -10836,8 +12104,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     customerEvents,
     accessLog,
     customerReminders,
-    portals,
-    serviceCatalog,
     billLines,
     walletAccounts,
     expenses,
@@ -10846,6 +12112,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     walletChecks,
     snippets,
     hindiWords,
+    backupHistory,
+    documentVersions,
+    documentsCustomer,
+    documentsHash,
+    documentsExpires,
     customerApplicationsCustomer,
     customerApplicationsStatus,
     customerApplicationsExpected,
@@ -10863,9 +12134,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     walletEntriesAccount,
     walletEntriesTo,
     walletChecksAccount,
+    documentVersionsDocument,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('portals', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('service_catalog', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('customer_records', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('documents', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('service_catalog', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('documents', kind: UpdateKind.update)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName('customer_records', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('customer_applications', kind: UpdateKind.delete)],
@@ -10907,10 +12191,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       result: [TableUpdate('customer_reminders', kind: UpdateKind.delete)],
     ),
     WritePropagation(
-      on: TableUpdateQuery.onTableName('portals', limitUpdateKind: UpdateKind.delete),
-      result: [TableUpdate('service_catalog', kind: UpdateKind.update)],
-    ),
-    WritePropagation(
       on: TableUpdateQuery.onTableName('customer_bills', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('bill_lines', kind: UpdateKind.delete)],
     ),
@@ -10938,9 +12218,1730 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       on: TableUpdateQuery.onTableName('wallet_entries', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('wallet_checks', kind: UpdateKind.update)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('documents', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('document_versions', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
+typedef $$CustomerRecordsTableCreateCompanionBuilder = CustomerRecordsCompanion Function({
+  required String id,
+  required Uint8List nonce,
+  required Uint8List cipherText,
+  Value<bool> temporary,
+  Value<DateTime?> expiresAt,
+  Value<DateTime?> lastUsedAt,
+  required DateTime updatedAt,
+  Value<DateTime?> createdAt,
+  Value<int> rowid,
+});
+typedef $$CustomerRecordsTableUpdateCompanionBuilder = CustomerRecordsCompanion Function({
+  Value<String> id,
+  Value<Uint8List> nonce,
+  Value<Uint8List> cipherText,
+  Value<bool> temporary,
+  Value<DateTime?> expiresAt,
+  Value<DateTime?> lastUsedAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> createdAt,
+  Value<int> rowid,
+});
+
+final class $$CustomerRecordsTableReferences
+    extends BaseReferences<_$AppDatabase, $CustomerRecordsTable, CustomerRecordRow> {
+  $$CustomerRecordsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$DocumentsTable, List<DocumentRow>> _documentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.documents, aliasName: 'customer_records__id__documents__customer_id');
+
+  $$DocumentsTableProcessedTableManager get documentsRefs {
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_documentsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CustomerApplicationsTable, List<ApplicationRow>> _customerApplicationsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.customerApplications,
+    aliasName: 'customer_records__id__customer_applications__customer_id',
+  );
+
+  $$CustomerApplicationsTableProcessedTableManager get customerApplicationsRefs {
+    final manager = $$CustomerApplicationsTableTableManager(
+      $_db,
+      $_db.customerApplications,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_customerApplicationsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CustomerBillsTable, List<BillRow>> _customerBillsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.customerBills, aliasName: 'customer_records__id__customer_bills__customer_id');
+
+  $$CustomerBillsTableProcessedTableManager get customerBillsRefs {
+    final manager = $$CustomerBillsTableTableManager(
+      $_db,
+      $_db.customerBills,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_customerBillsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CustomerPaymentsTable, List<PaymentRow>> _customerPaymentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.customerPayments,
+        aliasName: 'customer_records__id__customer_payments__customer_id',
+      );
+
+  $$CustomerPaymentsTableProcessedTableManager get customerPaymentsRefs {
+    final manager = $$CustomerPaymentsTableTableManager(
+      $_db,
+      $_db.customerPayments,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_customerPaymentsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CustomerNotesTable, List<NoteRow>> _customerNotesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.customerNotes, aliasName: 'customer_records__id__customer_notes__customer_id');
+
+  $$CustomerNotesTableProcessedTableManager get customerNotesRefs {
+    final manager = $$CustomerNotesTableTableManager(
+      $_db,
+      $_db.customerNotes,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_customerNotesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CustomerFilesTable, List<CustomerFileRow>> _customerFilesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.customerFiles, aliasName: 'customer_records__id__customer_files__customer_id');
+
+  $$CustomerFilesTableProcessedTableManager get customerFilesRefs {
+    final manager = $$CustomerFilesTableTableManager(
+      $_db,
+      $_db.customerFiles,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_customerFilesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CustomerEventsTable, List<CustomerEventRow>> _customerEventsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.customerEvents, aliasName: 'customer_records__id__customer_events__customer_id');
+
+  $$CustomerEventsTableProcessedTableManager get customerEventsRefs {
+    final manager = $$CustomerEventsTableTableManager(
+      $_db,
+      $_db.customerEvents,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_customerEventsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CustomerRemindersTable, List<ReminderRow>> _customerRemindersRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.customerReminders,
+    aliasName: 'customer_records__id__customer_reminders__customer_id',
+  );
+
+  $$CustomerRemindersTableProcessedTableManager get customerRemindersRefs {
+    final manager = $$CustomerRemindersTableTableManager(
+      $_db,
+      $_db.customerReminders,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_customerRemindersRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$CustomerRecordsTableFilterComposer extends Composer<_$AppDatabase, $CustomerRecordsTable> {
+  $$CustomerRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<Uint8List> get nonce =>
+      $composableBuilder(column: $table.nonce, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<Uint8List> get cipherText =>
+      $composableBuilder(column: $table.cipherText, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get temporary =>
+      $composableBuilder(column: $table.temporary, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastUsedAt =>
+      $composableBuilder(column: $table.lastUsedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> documentsRefs(Expression<bool> Function($$DocumentsTableFilterComposer f) f) {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerApplicationsRefs(Expression<bool> Function($$CustomerApplicationsTableFilterComposer f) f) {
+    final $$CustomerApplicationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerApplications,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerApplicationsTableFilterComposer(
+            $db: $db,
+            $table: $db.customerApplications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerBillsRefs(Expression<bool> Function($$CustomerBillsTableFilterComposer f) f) {
+    final $$CustomerBillsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerBills,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerBillsTableFilterComposer(
+            $db: $db,
+            $table: $db.customerBills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerPaymentsRefs(Expression<bool> Function($$CustomerPaymentsTableFilterComposer f) f) {
+    final $$CustomerPaymentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerPayments,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerPaymentsTableFilterComposer(
+            $db: $db,
+            $table: $db.customerPayments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerNotesRefs(Expression<bool> Function($$CustomerNotesTableFilterComposer f) f) {
+    final $$CustomerNotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerNotes,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerNotesTableFilterComposer(
+            $db: $db,
+            $table: $db.customerNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerFilesRefs(Expression<bool> Function($$CustomerFilesTableFilterComposer f) f) {
+    final $$CustomerFilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerFiles,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerFilesTableFilterComposer(
+            $db: $db,
+            $table: $db.customerFiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerEventsRefs(Expression<bool> Function($$CustomerEventsTableFilterComposer f) f) {
+    final $$CustomerEventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerEvents,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerEventsTableFilterComposer(
+            $db: $db,
+            $table: $db.customerEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerRemindersRefs(Expression<bool> Function($$CustomerRemindersTableFilterComposer f) f) {
+    final $$CustomerRemindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerReminders,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerRemindersTableFilterComposer(
+            $db: $db,
+            $table: $db.customerReminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CustomerRecordsTableOrderingComposer extends Composer<_$AppDatabase, $CustomerRecordsTable> {
+  $$CustomerRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<Uint8List> get nonce =>
+      $composableBuilder(column: $table.nonce, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<Uint8List> get cipherText =>
+      $composableBuilder(column: $table.cipherText, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get temporary =>
+      $composableBuilder(column: $table.temporary, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastUsedAt =>
+      $composableBuilder(column: $table.lastUsedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CustomerRecordsTableAnnotationComposer extends Composer<_$AppDatabase, $CustomerRecordsTable> {
+  $$CustomerRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get nonce => $composableBuilder(column: $table.nonce, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get cipherText =>
+      $composableBuilder(column: $table.cipherText, builder: (column) => column);
+
+  GeneratedColumn<bool> get temporary => $composableBuilder(column: $table.temporary, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiresAt => $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastUsedAt =>
+      $composableBuilder(column: $table.lastUsedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> documentsRefs<T extends Object>(Expression<T> Function($$DocumentsTableAnnotationComposer a) f) {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> customerApplicationsRefs<T extends Object>(
+    Expression<T> Function($$CustomerApplicationsTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerApplicationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerApplications,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerApplicationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customerApplications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> customerBillsRefs<T extends Object>(
+    Expression<T> Function($$CustomerBillsTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerBillsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerBills,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerBillsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customerBills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> customerPaymentsRefs<T extends Object>(
+    Expression<T> Function($$CustomerPaymentsTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerPaymentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerPayments,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerPaymentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customerPayments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> customerNotesRefs<T extends Object>(
+    Expression<T> Function($$CustomerNotesTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerNotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerNotes,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerNotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customerNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> customerFilesRefs<T extends Object>(
+    Expression<T> Function($$CustomerFilesTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerFilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerFiles,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerFilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customerFiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> customerEventsRefs<T extends Object>(
+    Expression<T> Function($$CustomerEventsTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerEventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerEvents,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerEventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customerEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> customerRemindersRefs<T extends Object>(
+    Expression<T> Function($$CustomerRemindersTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerRemindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerReminders,
+      getReferencedColumn: (t) => t.customerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerRemindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customerReminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CustomerRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CustomerRecordsTable,
+          CustomerRecordRow,
+          $$CustomerRecordsTableFilterComposer,
+          $$CustomerRecordsTableOrderingComposer,
+          $$CustomerRecordsTableAnnotationComposer,
+          $$CustomerRecordsTableCreateCompanionBuilder,
+          $$CustomerRecordsTableUpdateCompanionBuilder,
+          (CustomerRecordRow, $$CustomerRecordsTableReferences),
+          CustomerRecordRow,
+          PrefetchHooks Function({
+            bool documentsRefs,
+            bool customerApplicationsRefs,
+            bool customerBillsRefs,
+            bool customerPaymentsRefs,
+            bool customerNotesRefs,
+            bool customerFilesRefs,
+            bool customerEventsRefs,
+            bool customerRemindersRefs,
+          })
+        > {
+  $$CustomerRecordsTableTableManager(_$AppDatabase db, $CustomerRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CustomerRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CustomerRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CustomerRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> nonce = const Value.absent(),
+                Value<Uint8List> cipherText = const Value.absent(),
+                Value<bool> temporary = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<DateTime?> lastUsedAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CustomerRecordsCompanion(
+                id: id,
+                nonce: nonce,
+                cipherText: cipherText,
+                temporary: temporary,
+                expiresAt: expiresAt,
+                lastUsedAt: lastUsedAt,
+                updatedAt: updatedAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required Uint8List nonce,
+                required Uint8List cipherText,
+                Value<bool> temporary = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<DateTime?> lastUsedAt = const Value.absent(),
+                required DateTime updatedAt,
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CustomerRecordsCompanion.insert(
+                id: id,
+                nonce: nonce,
+                cipherText: cipherText,
+                temporary: temporary,
+                expiresAt: expiresAt,
+                lastUsedAt: lastUsedAt,
+                updatedAt: updatedAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CustomerRecordsTable, CustomerRecordRow>(table),
+                  $$CustomerRecordsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                documentsRefs = false,
+                customerApplicationsRefs = false,
+                customerBillsRefs = false,
+                customerPaymentsRefs = false,
+                customerNotesRefs = false,
+                customerFilesRefs = false,
+                customerEventsRefs = false,
+                customerRemindersRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (documentsRefs) db.documents,
+                    if (customerApplicationsRefs) db.customerApplications,
+                    if (customerBillsRefs) db.customerBills,
+                    if (customerPaymentsRefs) db.customerPayments,
+                    if (customerNotesRefs) db.customerNotes,
+                    if (customerFilesRefs) db.customerFiles,
+                    if (customerEventsRefs) db.customerEvents,
+                    if (customerRemindersRefs) db.customerReminders,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (documentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRecordRow,
+                          $CustomerRecordsTable,
+                          DocumentRow,
+                          $DocumentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomerRecordsTableReferences._documentsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$CustomerRecordsTableReferences(db, table, p0).documentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (customerApplicationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRecordRow,
+                          $CustomerRecordsTable,
+                          ApplicationRow,
+                          $CustomerApplicationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomerRecordsTableReferences._customerApplicationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomerRecordsTableReferences(db, table, p0).customerApplicationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (customerBillsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRecordRow,
+                          $CustomerRecordsTable,
+                          BillRow,
+                          $CustomerBillsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomerRecordsTableReferences._customerBillsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomerRecordsTableReferences(db, table, p0).customerBillsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (customerPaymentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRecordRow,
+                          $CustomerRecordsTable,
+                          PaymentRow,
+                          $CustomerPaymentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomerRecordsTableReferences._customerPaymentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomerRecordsTableReferences(db, table, p0).customerPaymentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (customerNotesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRecordRow,
+                          $CustomerRecordsTable,
+                          NoteRow,
+                          $CustomerNotesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomerRecordsTableReferences._customerNotesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomerRecordsTableReferences(db, table, p0).customerNotesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (customerFilesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRecordRow,
+                          $CustomerRecordsTable,
+                          CustomerFileRow,
+                          $CustomerFilesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomerRecordsTableReferences._customerFilesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomerRecordsTableReferences(db, table, p0).customerFilesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (customerEventsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRecordRow,
+                          $CustomerRecordsTable,
+                          CustomerEventRow,
+                          $CustomerEventsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomerRecordsTableReferences._customerEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomerRecordsTableReferences(db, table, p0).customerEventsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (customerRemindersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRecordRow,
+                          $CustomerRecordsTable,
+                          ReminderRow,
+                          $CustomerRemindersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomerRecordsTableReferences._customerRemindersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomerRecordsTableReferences(db, table, p0).customerRemindersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CustomerRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CustomerRecordsTable,
+      CustomerRecordRow,
+      $$CustomerRecordsTableFilterComposer,
+      $$CustomerRecordsTableOrderingComposer,
+      $$CustomerRecordsTableAnnotationComposer,
+      $$CustomerRecordsTableCreateCompanionBuilder,
+      $$CustomerRecordsTableUpdateCompanionBuilder,
+      (CustomerRecordRow, $$CustomerRecordsTableReferences),
+      CustomerRecordRow,
+      PrefetchHooks Function({
+        bool documentsRefs,
+        bool customerApplicationsRefs,
+        bool customerBillsRefs,
+        bool customerPaymentsRefs,
+        bool customerNotesRefs,
+        bool customerFilesRefs,
+        bool customerEventsRefs,
+        bool customerRemindersRefs,
+      })
+    >;
+typedef $$PortalsTableCreateCompanionBuilder = PortalsCompanion Function({
+  required String id,
+  required String name,
+  required String url,
+  required String category,
+  Value<String> icon,
+  Value<String> notes,
+  Value<bool> favorite,
+  Value<int> openCount,
+  Value<DateTime?> lastOpenedAt,
+  Value<DateTime?> lastVerifiedOn,
+  Value<String> verifiedNote,
+  Value<bool> builtIn,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$PortalsTableUpdateCompanionBuilder = PortalsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> url,
+  Value<String> category,
+  Value<String> icon,
+  Value<String> notes,
+  Value<bool> favorite,
+  Value<int> openCount,
+  Value<DateTime?> lastOpenedAt,
+  Value<DateTime?> lastVerifiedOn,
+  Value<String> verifiedNote,
+  Value<bool> builtIn,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$PortalsTableReferences extends BaseReferences<_$AppDatabase, $PortalsTable, PortalRow> {
+  $$PortalsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ServiceCatalogTable, List<CatalogRow>> _serviceCatalogRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.serviceCatalog, aliasName: 'portals__id__service_catalog__portal_id');
+
+  $$ServiceCatalogTableProcessedTableManager get serviceCatalogRefs {
+    final manager = $$ServiceCatalogTableTableManager(
+      $_db,
+      $_db.serviceCatalog,
+    ).filter((f) => f.portalId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_serviceCatalogRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$WalletAccountsTable, List<WalletAccountRow>> _walletAccountsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.walletAccounts, aliasName: 'portals__id__wallet_accounts__portal_id');
+
+  $$WalletAccountsTableProcessedTableManager get walletAccountsRefs {
+    final manager = $$WalletAccountsTableTableManager(
+      $_db,
+      $_db.walletAccounts,
+    ).filter((f) => f.portalId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_walletAccountsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$PortalsTableFilterComposer extends Composer<_$AppDatabase, $PortalsTable> {
+  $$PortalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get url => $composableBuilder(column: $table.url, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get icon => $composableBuilder(column: $table.icon, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get favorite =>
+      $composableBuilder(column: $table.favorite, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get openCount =>
+      $composableBuilder(column: $table.openCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastVerifiedOn =>
+      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get verifiedNote =>
+      $composableBuilder(column: $table.verifiedNote, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get builtIn =>
+      $composableBuilder(column: $table.builtIn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> serviceCatalogRefs(Expression<bool> Function($$ServiceCatalogTableFilterComposer f) f) {
+    final $$ServiceCatalogTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.serviceCatalog,
+      getReferencedColumn: (t) => t.portalId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ServiceCatalogTableFilterComposer(
+            $db: $db,
+            $table: $db.serviceCatalog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> walletAccountsRefs(Expression<bool> Function($$WalletAccountsTableFilterComposer f) f) {
+    final $$WalletAccountsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.walletAccounts,
+      getReferencedColumn: (t) => t.portalId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WalletAccountsTableFilterComposer(
+            $db: $db,
+            $table: $db.walletAccounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PortalsTableOrderingComposer extends Composer<_$AppDatabase, $PortalsTable> {
+  $$PortalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get favorite =>
+      $composableBuilder(column: $table.favorite, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get openCount =>
+      $composableBuilder(column: $table.openCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastVerifiedOn =>
+      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get verifiedNote =>
+      $composableBuilder(column: $table.verifiedNote, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get builtIn =>
+      $composableBuilder(column: $table.builtIn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$PortalsTableAnnotationComposer extends Composer<_$AppDatabase, $PortalsTable> {
+  $$PortalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get url => $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<String> get category => $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get icon => $composableBuilder(column: $table.icon, builder: (column) => column);
+
+  GeneratedColumn<String> get notes => $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get favorite => $composableBuilder(column: $table.favorite, builder: (column) => column);
+
+  GeneratedColumn<int> get openCount => $composableBuilder(column: $table.openCount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastVerifiedOn =>
+      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => column);
+
+  GeneratedColumn<String> get verifiedNote =>
+      $composableBuilder(column: $table.verifiedNote, builder: (column) => column);
+
+  GeneratedColumn<bool> get builtIn => $composableBuilder(column: $table.builtIn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> serviceCatalogRefs<T extends Object>(
+    Expression<T> Function($$ServiceCatalogTableAnnotationComposer a) f,
+  ) {
+    final $$ServiceCatalogTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.serviceCatalog,
+      getReferencedColumn: (t) => t.portalId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ServiceCatalogTableAnnotationComposer(
+            $db: $db,
+            $table: $db.serviceCatalog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> walletAccountsRefs<T extends Object>(
+    Expression<T> Function($$WalletAccountsTableAnnotationComposer a) f,
+  ) {
+    final $$WalletAccountsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.walletAccounts,
+      getReferencedColumn: (t) => t.portalId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WalletAccountsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.walletAccounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PortalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PortalsTable,
+          PortalRow,
+          $$PortalsTableFilterComposer,
+          $$PortalsTableOrderingComposer,
+          $$PortalsTableAnnotationComposer,
+          $$PortalsTableCreateCompanionBuilder,
+          $$PortalsTableUpdateCompanionBuilder,
+          (PortalRow, $$PortalsTableReferences),
+          PortalRow,
+          PrefetchHooks Function({bool serviceCatalogRefs, bool walletAccountsRefs})
+        > {
+  $$PortalsTableTableManager(_$AppDatabase db, $PortalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$PortalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$PortalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$PortalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+                Value<bool> favorite = const Value.absent(),
+                Value<int> openCount = const Value.absent(),
+                Value<DateTime?> lastOpenedAt = const Value.absent(),
+                Value<DateTime?> lastVerifiedOn = const Value.absent(),
+                Value<String> verifiedNote = const Value.absent(),
+                Value<bool> builtIn = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PortalsCompanion(
+                id: id,
+                name: name,
+                url: url,
+                category: category,
+                icon: icon,
+                notes: notes,
+                favorite: favorite,
+                openCount: openCount,
+                lastOpenedAt: lastOpenedAt,
+                lastVerifiedOn: lastVerifiedOn,
+                verifiedNote: verifiedNote,
+                builtIn: builtIn,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String url,
+                required String category,
+                Value<String> icon = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+                Value<bool> favorite = const Value.absent(),
+                Value<int> openCount = const Value.absent(),
+                Value<DateTime?> lastOpenedAt = const Value.absent(),
+                Value<DateTime?> lastVerifiedOn = const Value.absent(),
+                Value<String> verifiedNote = const Value.absent(),
+                Value<bool> builtIn = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PortalsCompanion.insert(
+                id: id,
+                name: name,
+                url: url,
+                category: category,
+                icon: icon,
+                notes: notes,
+                favorite: favorite,
+                openCount: openCount,
+                lastOpenedAt: lastOpenedAt,
+                lastVerifiedOn: lastVerifiedOn,
+                verifiedNote: verifiedNote,
+                builtIn: builtIn,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$PortalsTable, PortalRow>(table), $$PortalsTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({serviceCatalogRefs = false, walletAccountsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (serviceCatalogRefs) db.serviceCatalog,
+                if (walletAccountsRefs) db.walletAccounts,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (serviceCatalogRefs)
+                    await $_getPrefetchedDataByColumns<PortalRow, $PortalsTable, CatalogRow, $ServiceCatalogTable>(
+                      currentTable: table,
+                      referencedTable: $$PortalsTableReferences._serviceCatalogRefsTable(db),
+                      managerFromTypedResult: (p0) => $$PortalsTableReferences(db, table, p0).serviceCatalogRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'portal_id',
+                      typedResults: items,
+                    ),
+                  if (walletAccountsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      PortalRow,
+                      $PortalsTable,
+                      WalletAccountRow,
+                      $WalletAccountsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PortalsTableReferences._walletAccountsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$PortalsTableReferences(db, table, p0).walletAccountsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'portal_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PortalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PortalsTable,
+      PortalRow,
+      $$PortalsTableFilterComposer,
+      $$PortalsTableOrderingComposer,
+      $$PortalsTableAnnotationComposer,
+      $$PortalsTableCreateCompanionBuilder,
+      $$PortalsTableUpdateCompanionBuilder,
+      (PortalRow, $$PortalsTableReferences),
+      PortalRow,
+      PrefetchHooks Function({bool serviceCatalogRefs, bool walletAccountsRefs})
+    >;
+typedef $$ServiceCatalogTableCreateCompanionBuilder = ServiceCatalogCompanion Function({
+  required String id,
+  required String name,
+  Value<String> portal,
+  Value<int> serviceChargePaise,
+  Value<int> governmentFeePaise,
+  Value<int?> typicalDays,
+  Value<bool> archived,
+  required DateTime updatedAt,
+  Value<String> serviceKind,
+  Value<String> unit,
+  Value<String?> portalId,
+  Value<String> requiredDocuments,
+  Value<String> eligibility,
+  Value<String> instructions,
+  Value<String> feeNotes,
+  Value<String> officialUrl,
+  Value<String> sourceUrl,
+  Value<DateTime?> lastVerifiedOn,
+  Value<int> rowid,
+});
+typedef $$ServiceCatalogTableUpdateCompanionBuilder = ServiceCatalogCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> portal,
+  Value<int> serviceChargePaise,
+  Value<int> governmentFeePaise,
+  Value<int?> typicalDays,
+  Value<bool> archived,
+  Value<DateTime> updatedAt,
+  Value<String> serviceKind,
+  Value<String> unit,
+  Value<String?> portalId,
+  Value<String> requiredDocuments,
+  Value<String> eligibility,
+  Value<String> instructions,
+  Value<String> feeNotes,
+  Value<String> officialUrl,
+  Value<String> sourceUrl,
+  Value<DateTime?> lastVerifiedOn,
+  Value<int> rowid,
+});
+
+final class $$ServiceCatalogTableReferences extends BaseReferences<_$AppDatabase, $ServiceCatalogTable, CatalogRow> {
+  $$ServiceCatalogTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PortalsTable _portalIdTable(_$AppDatabase db) =>
+      db.portals.createAlias('service_catalog__portal_id__portals__id');
+
+  $$PortalsTableProcessedTableManager? get portalId {
+    final $_column = $_itemColumn<String>('portal_id');
+    if ($_column == null) return null;
+    final manager = $$PortalsTableTableManager($_db, $_db.portals).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_portalIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$DocumentsTable, List<DocumentRow>> _documentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.documents, aliasName: 'service_catalog__id__documents__service_id');
+
+  $$DocumentsTableProcessedTableManager get documentsRefs {
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.serviceId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_documentsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ServiceCatalogTableFilterComposer extends Composer<_$AppDatabase, $ServiceCatalogTable> {
+  $$ServiceCatalogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get portal =>
+      $composableBuilder(column: $table.portal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serviceChargePaise =>
+      $composableBuilder(column: $table.serviceChargePaise, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get governmentFeePaise =>
+      $composableBuilder(column: $table.governmentFeePaise, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get typicalDays =>
+      $composableBuilder(column: $table.typicalDays, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get serviceKind =>
+      $composableBuilder(column: $table.serviceKind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get requiredDocuments =>
+      $composableBuilder(column: $table.requiredDocuments, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get eligibility =>
+      $composableBuilder(column: $table.eligibility, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get instructions =>
+      $composableBuilder(column: $table.instructions, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get feeNotes =>
+      $composableBuilder(column: $table.feeNotes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get officialUrl =>
+      $composableBuilder(column: $table.officialUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastVerifiedOn =>
+      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => ColumnFilters(column));
+
+  $$PortalsTableFilterComposer get portalId {
+    final $$PortalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.portalId,
+      referencedTable: $db.portals,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$PortalsTableFilterComposer(
+            $db: $db,
+            $table: $db.portals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> documentsRefs(Expression<bool> Function($$DocumentsTableFilterComposer f) f) {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.serviceId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ServiceCatalogTableOrderingComposer extends Composer<_$AppDatabase, $ServiceCatalogTable> {
+  $$ServiceCatalogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get portal =>
+      $composableBuilder(column: $table.portal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serviceChargePaise =>
+      $composableBuilder(column: $table.serviceChargePaise, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get governmentFeePaise =>
+      $composableBuilder(column: $table.governmentFeePaise, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get typicalDays =>
+      $composableBuilder(column: $table.typicalDays, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get serviceKind =>
+      $composableBuilder(column: $table.serviceKind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get requiredDocuments =>
+      $composableBuilder(column: $table.requiredDocuments, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get eligibility =>
+      $composableBuilder(column: $table.eligibility, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get instructions =>
+      $composableBuilder(column: $table.instructions, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get feeNotes =>
+      $composableBuilder(column: $table.feeNotes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get officialUrl =>
+      $composableBuilder(column: $table.officialUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastVerifiedOn =>
+      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => ColumnOrderings(column));
+
+  $$PortalsTableOrderingComposer get portalId {
+    final $$PortalsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.portalId,
+      referencedTable: $db.portals,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$PortalsTableOrderingComposer(
+            $db: $db,
+            $table: $db.portals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ServiceCatalogTableAnnotationComposer extends Composer<_$AppDatabase, $ServiceCatalogTable> {
+  $$ServiceCatalogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get portal => $composableBuilder(column: $table.portal, builder: (column) => column);
+
+  GeneratedColumn<int> get serviceChargePaise =>
+      $composableBuilder(column: $table.serviceChargePaise, builder: (column) => column);
+
+  GeneratedColumn<int> get governmentFeePaise =>
+      $composableBuilder(column: $table.governmentFeePaise, builder: (column) => column);
+
+  GeneratedColumn<int> get typicalDays => $composableBuilder(column: $table.typicalDays, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived => $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get serviceKind =>
+      $composableBuilder(column: $table.serviceKind, builder: (column) => column);
+
+  GeneratedColumn<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get requiredDocuments =>
+      $composableBuilder(column: $table.requiredDocuments, builder: (column) => column);
+
+  GeneratedColumn<String> get eligibility =>
+      $composableBuilder(column: $table.eligibility, builder: (column) => column);
+
+  GeneratedColumn<String> get instructions =>
+      $composableBuilder(column: $table.instructions, builder: (column) => column);
+
+  GeneratedColumn<String> get feeNotes => $composableBuilder(column: $table.feeNotes, builder: (column) => column);
+
+  GeneratedColumn<String> get officialUrl =>
+      $composableBuilder(column: $table.officialUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceUrl => $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastVerifiedOn =>
+      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => column);
+
+  $$PortalsTableAnnotationComposer get portalId {
+    final $$PortalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.portalId,
+      referencedTable: $db.portals,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$PortalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.portals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> documentsRefs<T extends Object>(Expression<T> Function($$DocumentsTableAnnotationComposer a) f) {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.serviceId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ServiceCatalogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ServiceCatalogTable,
+          CatalogRow,
+          $$ServiceCatalogTableFilterComposer,
+          $$ServiceCatalogTableOrderingComposer,
+          $$ServiceCatalogTableAnnotationComposer,
+          $$ServiceCatalogTableCreateCompanionBuilder,
+          $$ServiceCatalogTableUpdateCompanionBuilder,
+          (CatalogRow, $$ServiceCatalogTableReferences),
+          CatalogRow,
+          PrefetchHooks Function({bool portalId, bool documentsRefs})
+        > {
+  $$ServiceCatalogTableTableManager(_$AppDatabase db, $ServiceCatalogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ServiceCatalogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ServiceCatalogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ServiceCatalogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> portal = const Value.absent(),
+                Value<int> serviceChargePaise = const Value.absent(),
+                Value<int> governmentFeePaise = const Value.absent(),
+                Value<int?> typicalDays = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> serviceKind = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<String?> portalId = const Value.absent(),
+                Value<String> requiredDocuments = const Value.absent(),
+                Value<String> eligibility = const Value.absent(),
+                Value<String> instructions = const Value.absent(),
+                Value<String> feeNotes = const Value.absent(),
+                Value<String> officialUrl = const Value.absent(),
+                Value<String> sourceUrl = const Value.absent(),
+                Value<DateTime?> lastVerifiedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ServiceCatalogCompanion(
+                id: id,
+                name: name,
+                portal: portal,
+                serviceChargePaise: serviceChargePaise,
+                governmentFeePaise: governmentFeePaise,
+                typicalDays: typicalDays,
+                archived: archived,
+                updatedAt: updatedAt,
+                serviceKind: serviceKind,
+                unit: unit,
+                portalId: portalId,
+                requiredDocuments: requiredDocuments,
+                eligibility: eligibility,
+                instructions: instructions,
+                feeNotes: feeNotes,
+                officialUrl: officialUrl,
+                sourceUrl: sourceUrl,
+                lastVerifiedOn: lastVerifiedOn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String> portal = const Value.absent(),
+                Value<int> serviceChargePaise = const Value.absent(),
+                Value<int> governmentFeePaise = const Value.absent(),
+                Value<int?> typicalDays = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                required DateTime updatedAt,
+                Value<String> serviceKind = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<String?> portalId = const Value.absent(),
+                Value<String> requiredDocuments = const Value.absent(),
+                Value<String> eligibility = const Value.absent(),
+                Value<String> instructions = const Value.absent(),
+                Value<String> feeNotes = const Value.absent(),
+                Value<String> officialUrl = const Value.absent(),
+                Value<String> sourceUrl = const Value.absent(),
+                Value<DateTime?> lastVerifiedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ServiceCatalogCompanion.insert(
+                id: id,
+                name: name,
+                portal: portal,
+                serviceChargePaise: serviceChargePaise,
+                governmentFeePaise: governmentFeePaise,
+                typicalDays: typicalDays,
+                archived: archived,
+                updatedAt: updatedAt,
+                serviceKind: serviceKind,
+                unit: unit,
+                portalId: portalId,
+                requiredDocuments: requiredDocuments,
+                eligibility: eligibility,
+                instructions: instructions,
+                feeNotes: feeNotes,
+                officialUrl: officialUrl,
+                sourceUrl: sourceUrl,
+                lastVerifiedOn: lastVerifiedOn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ServiceCatalogTable, CatalogRow>(table),
+                  $$ServiceCatalogTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({portalId = false, documentsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (documentsRefs) db.documents],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (portalId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.portalId,
+                        referencedTable: $$ServiceCatalogTableReferences._portalIdTable(db),
+                        referencedColumn: $$ServiceCatalogTableReferences._portalIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (documentsRefs)
+                    await $_getPrefetchedDataByColumns<CatalogRow, $ServiceCatalogTable, DocumentRow, $DocumentsTable>(
+                      currentTable: table,
+                      referencedTable: $$ServiceCatalogTableReferences._documentsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$ServiceCatalogTableReferences(db, table, p0).documentsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'service_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ServiceCatalogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ServiceCatalogTable,
+      CatalogRow,
+      $$ServiceCatalogTableFilterComposer,
+      $$ServiceCatalogTableOrderingComposer,
+      $$ServiceCatalogTableAnnotationComposer,
+      $$ServiceCatalogTableCreateCompanionBuilder,
+      $$ServiceCatalogTableUpdateCompanionBuilder,
+      (CatalogRow, $$ServiceCatalogTableReferences),
+      CatalogRow,
+      PrefetchHooks Function({bool portalId, bool documentsRefs})
+    >;
 typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   required String id,
   required String displayName,
@@ -10950,6 +13951,14 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   required int sizeBytes,
   required String source,
   required DateTime createdAt,
+  Value<String?> customerId,
+  Value<String?> serviceId,
+  Value<String> docType,
+  Value<String?> contentHash,
+  Value<DateTime?> expiresOn,
+  Value<DateTime?> lastOpenedAt,
+  Value<String> note,
+  Value<int> version,
   Value<int> rowid,
 });
 typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
@@ -10961,8 +13970,64 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> sizeBytes,
   Value<String> source,
   Value<DateTime> createdAt,
+  Value<String?> customerId,
+  Value<String?> serviceId,
+  Value<String> docType,
+  Value<String?> contentHash,
+  Value<DateTime?> expiresOn,
+  Value<DateTime?> lastOpenedAt,
+  Value<String> note,
+  Value<int> version,
   Value<int> rowid,
 });
+
+final class $$DocumentsTableReferences extends BaseReferences<_$AppDatabase, $DocumentsTable, DocumentRow> {
+  $$DocumentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CustomerRecordsTable _customerIdTable(_$AppDatabase db) =>
+      db.customerRecords.createAlias('documents__customer_id__customer_records__id');
+
+  $$CustomerRecordsTableProcessedTableManager? get customerId {
+    final $_column = $_itemColumn<String>('customer_id');
+    if ($_column == null) return null;
+    final manager = $$CustomerRecordsTableTableManager(
+      $_db,
+      $_db.customerRecords,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $ServiceCatalogTable _serviceIdTable(_$AppDatabase db) =>
+      db.serviceCatalog.createAlias('documents__service_id__service_catalog__id');
+
+  $$ServiceCatalogTableProcessedTableManager? get serviceId {
+    final $_column = $_itemColumn<String>('service_id');
+    if ($_column == null) return null;
+    final manager = $$ServiceCatalogTableTableManager(
+      $_db,
+      $_db.serviceCatalog,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_serviceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$DocumentVersionsTable, List<DocumentVersionRow>> _documentVersionsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(db.documentVersions, aliasName: 'documents__id__document_versions__document_id');
+
+  $$DocumentVersionsTableProcessedTableManager get documentVersionsRefs {
+    final manager = $$DocumentVersionsTableTableManager(
+      $_db,
+      $_db.documentVersions,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_documentVersionsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
 
 class $$DocumentsTableFilterComposer extends Composer<_$AppDatabase, $DocumentsTable> {
   $$DocumentsTableFilterComposer({
@@ -10994,6 +14059,77 @@ class $$DocumentsTableFilterComposer extends Composer<_$AppDatabase, $DocumentsT
 
   ColumnFilters<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get expiresOn =>
+      $composableBuilder(column: $table.expiresOn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  $$CustomerRecordsTableFilterComposer get customerId {
+    final $$CustomerRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customerRecords,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.customerRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServiceCatalogTableFilterComposer get serviceId {
+    final $$ServiceCatalogTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serviceId,
+      referencedTable: $db.serviceCatalog,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ServiceCatalogTableFilterComposer(
+            $db: $db,
+            $table: $db.serviceCatalog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> documentVersionsRefs(Expression<bool> Function($$DocumentVersionsTableFilterComposer f) f) {
+    final $$DocumentVersionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentVersions,
+      getReferencedColumn: (t) => t.documentId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentVersionsTableFilterComposer(
+            $db: $db,
+            $table: $db.documentVersions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableOrderingComposer extends Composer<_$AppDatabase, $DocumentsTable> {
@@ -11026,6 +14162,60 @@ class $$DocumentsTableOrderingComposer extends Composer<_$AppDatabase, $Document
 
   ColumnOrderings<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get expiresOn =>
+      $composableBuilder(column: $table.expiresOn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  $$CustomerRecordsTableOrderingComposer get customerId {
+    final $$CustomerRecordsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customerRecords,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerRecordsTableOrderingComposer(
+            $db: $db,
+            $table: $db.customerRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServiceCatalogTableOrderingComposer get serviceId {
+    final $$ServiceCatalogTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serviceId,
+      referencedTable: $db.serviceCatalog,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ServiceCatalogTableOrderingComposer(
+            $db: $db,
+            $table: $db.serviceCatalog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$DocumentsTableAnnotationComposer extends Composer<_$AppDatabase, $DocumentsTable> {
@@ -11053,6 +14243,76 @@ class $$DocumentsTableAnnotationComposer extends Composer<_$AppDatabase, $Docume
   GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get docType => $composableBuilder(column: $table.docType, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiresOn => $composableBuilder(column: $table.expiresOn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get version => $composableBuilder(column: $table.version, builder: (column) => column);
+
+  $$CustomerRecordsTableAnnotationComposer get customerId {
+    final $$CustomerRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customerRecords,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CustomerRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customerRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServiceCatalogTableAnnotationComposer get serviceId {
+    final $$ServiceCatalogTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serviceId,
+      referencedTable: $db.serviceCatalog,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ServiceCatalogTableAnnotationComposer(
+            $db: $db,
+            $table: $db.serviceCatalog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> documentVersionsRefs<T extends Object>(
+    Expression<T> Function($$DocumentVersionsTableAnnotationComposer a) f,
+  ) {
+    final $$DocumentVersionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentVersions,
+      getReferencedColumn: (t) => t.documentId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentVersionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentVersions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableTableManager
@@ -11066,9 +14326,9 @@ class $$DocumentsTableTableManager
           $$DocumentsTableAnnotationComposer,
           $$DocumentsTableCreateCompanionBuilder,
           $$DocumentsTableUpdateCompanionBuilder,
-          (DocumentRow, BaseReferences<_$AppDatabase, $DocumentsTable, DocumentRow>),
+          (DocumentRow, $$DocumentsTableReferences),
           DocumentRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool customerId, bool serviceId, bool documentVersionsRefs})
         > {
   $$DocumentsTableTableManager(_$AppDatabase db, $DocumentsTable table)
     : super(
@@ -11088,6 +14348,14 @@ class $$DocumentsTableTableManager
                 Value<int> sizeBytes = const Value.absent(),
                 Value<String> source = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> customerId = const Value.absent(),
+                Value<String?> serviceId = const Value.absent(),
+                Value<String> docType = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+                Value<DateTime?> expiresOn = const Value.absent(),
+                Value<DateTime?> lastOpenedAt = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int> version = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DocumentsCompanion(
                 id: id,
@@ -11098,6 +14366,14 @@ class $$DocumentsTableTableManager
                 sizeBytes: sizeBytes,
                 source: source,
                 createdAt: createdAt,
+                customerId: customerId,
+                serviceId: serviceId,
+                docType: docType,
+                contentHash: contentHash,
+                expiresOn: expiresOn,
+                lastOpenedAt: lastOpenedAt,
+                note: note,
+                version: version,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11110,6 +14386,14 @@ class $$DocumentsTableTableManager
                 required int sizeBytes,
                 required String source,
                 required DateTime createdAt,
+                Value<String?> customerId = const Value.absent(),
+                Value<String?> serviceId = const Value.absent(),
+                Value<String> docType = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+                Value<DateTime?> expiresOn = const Value.absent(),
+                Value<DateTime?> lastOpenedAt = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int> version = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DocumentsCompanion.insert(
                 id: id,
@@ -11120,17 +14404,78 @@ class $$DocumentsTableTableManager
                 sizeBytes: sizeBytes,
                 source: source,
                 createdAt: createdAt,
+                customerId: customerId,
+                serviceId: serviceId,
+                docType: docType,
+                contentHash: contentHash,
+                expiresOn: expiresOn,
+                lastOpenedAt: lastOpenedAt,
+                note: note,
+                version: version,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$DocumentsTable, DocumentRow>(table),
-                  BaseReferences<_$AppDatabase, $DocumentsTable, DocumentRow>(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<$DocumentsTable, DocumentRow>(table), $$DocumentsTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({customerId = false, serviceId = false, documentVersionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (documentVersionsRefs) db.documentVersions],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (customerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.customerId,
+                        referencedTable: $$DocumentsTableReferences._customerIdTable(db),
+                        referencedColumn: $$DocumentsTableReferences._customerIdTable(db).id,
+                      ) as T;
+                    }
+                    if (serviceId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.serviceId,
+                        referencedTable: $$DocumentsTableReferences._serviceIdTable(db),
+                        referencedColumn: $$DocumentsTableReferences._serviceIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (documentVersionsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      DocumentRow,
+                      $DocumentsTable,
+                      DocumentVersionRow,
+                      $DocumentVersionsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DocumentsTableReferences._documentVersionsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$DocumentsTableReferences(db, table, p0).documentVersionsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'document_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -11145,9 +14490,9 @@ typedef $$DocumentsTableProcessedTableManager =
       $$DocumentsTableAnnotationComposer,
       $$DocumentsTableCreateCompanionBuilder,
       $$DocumentsTableUpdateCompanionBuilder,
-      (DocumentRow, BaseReferences<_$AppDatabase, $DocumentsTable, DocumentRow>),
+      (DocumentRow, $$DocumentsTableReferences),
       DocumentRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool customerId, bool serviceId, bool documentVersionsRefs})
     >;
 typedef $$ImagePresetsTableCreateCompanionBuilder = ImagePresetsCompanion Function({
   required String id,
@@ -11598,735 +14943,6 @@ typedef $$PrintCalibrationsTableProcessedTableManager =
       (PrintCalibrationRow, BaseReferences<_$AppDatabase, $PrintCalibrationsTable, PrintCalibrationRow>),
       PrintCalibrationRow,
       PrefetchHooks Function()
-    >;
-typedef $$CustomerRecordsTableCreateCompanionBuilder = CustomerRecordsCompanion Function({
-  required String id,
-  required Uint8List nonce,
-  required Uint8List cipherText,
-  Value<bool> temporary,
-  Value<DateTime?> expiresAt,
-  Value<DateTime?> lastUsedAt,
-  required DateTime updatedAt,
-  Value<DateTime?> createdAt,
-  Value<int> rowid,
-});
-typedef $$CustomerRecordsTableUpdateCompanionBuilder = CustomerRecordsCompanion Function({
-  Value<String> id,
-  Value<Uint8List> nonce,
-  Value<Uint8List> cipherText,
-  Value<bool> temporary,
-  Value<DateTime?> expiresAt,
-  Value<DateTime?> lastUsedAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> createdAt,
-  Value<int> rowid,
-});
-
-final class $$CustomerRecordsTableReferences
-    extends BaseReferences<_$AppDatabase, $CustomerRecordsTable, CustomerRecordRow> {
-  $$CustomerRecordsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$CustomerApplicationsTable, List<ApplicationRow>> _customerApplicationsRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.customerApplications,
-    aliasName: 'customer_records__id__customer_applications__customer_id',
-  );
-
-  $$CustomerApplicationsTableProcessedTableManager get customerApplicationsRefs {
-    final manager = $$CustomerApplicationsTableTableManager(
-      $_db,
-      $_db.customerApplications,
-    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_customerApplicationsRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$CustomerBillsTable, List<BillRow>> _customerBillsRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.customerBills, aliasName: 'customer_records__id__customer_bills__customer_id');
-
-  $$CustomerBillsTableProcessedTableManager get customerBillsRefs {
-    final manager = $$CustomerBillsTableTableManager(
-      $_db,
-      $_db.customerBills,
-    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_customerBillsRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$CustomerPaymentsTable, List<PaymentRow>> _customerPaymentsRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.customerPayments,
-        aliasName: 'customer_records__id__customer_payments__customer_id',
-      );
-
-  $$CustomerPaymentsTableProcessedTableManager get customerPaymentsRefs {
-    final manager = $$CustomerPaymentsTableTableManager(
-      $_db,
-      $_db.customerPayments,
-    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_customerPaymentsRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$CustomerNotesTable, List<NoteRow>> _customerNotesRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.customerNotes, aliasName: 'customer_records__id__customer_notes__customer_id');
-
-  $$CustomerNotesTableProcessedTableManager get customerNotesRefs {
-    final manager = $$CustomerNotesTableTableManager(
-      $_db,
-      $_db.customerNotes,
-    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_customerNotesRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$CustomerFilesTable, List<CustomerFileRow>> _customerFilesRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.customerFiles, aliasName: 'customer_records__id__customer_files__customer_id');
-
-  $$CustomerFilesTableProcessedTableManager get customerFilesRefs {
-    final manager = $$CustomerFilesTableTableManager(
-      $_db,
-      $_db.customerFiles,
-    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_customerFilesRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$CustomerEventsTable, List<CustomerEventRow>> _customerEventsRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.customerEvents, aliasName: 'customer_records__id__customer_events__customer_id');
-
-  $$CustomerEventsTableProcessedTableManager get customerEventsRefs {
-    final manager = $$CustomerEventsTableTableManager(
-      $_db,
-      $_db.customerEvents,
-    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_customerEventsRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$CustomerRemindersTable, List<ReminderRow>> _customerRemindersRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.customerReminders,
-    aliasName: 'customer_records__id__customer_reminders__customer_id',
-  );
-
-  $$CustomerRemindersTableProcessedTableManager get customerRemindersRefs {
-    final manager = $$CustomerRemindersTableTableManager(
-      $_db,
-      $_db.customerReminders,
-    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_customerRemindersRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-}
-
-class $$CustomerRecordsTableFilterComposer extends Composer<_$AppDatabase, $CustomerRecordsTable> {
-  $$CustomerRecordsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<Uint8List> get nonce =>
-      $composableBuilder(column: $table.nonce, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<Uint8List> get cipherText =>
-      $composableBuilder(column: $table.cipherText, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<bool> get temporary =>
-      $composableBuilder(column: $table.temporary, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get expiresAt =>
-      $composableBuilder(column: $table.expiresAt, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get lastUsedAt =>
-      $composableBuilder(column: $table.lastUsedAt, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
-
-  Expression<bool> customerApplicationsRefs(Expression<bool> Function($$CustomerApplicationsTableFilterComposer f) f) {
-    final $$CustomerApplicationsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerApplications,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerApplicationsTableFilterComposer(
-            $db: $db,
-            $table: $db.customerApplications,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> customerBillsRefs(Expression<bool> Function($$CustomerBillsTableFilterComposer f) f) {
-    final $$CustomerBillsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerBills,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerBillsTableFilterComposer(
-            $db: $db,
-            $table: $db.customerBills,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> customerPaymentsRefs(Expression<bool> Function($$CustomerPaymentsTableFilterComposer f) f) {
-    final $$CustomerPaymentsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerPayments,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerPaymentsTableFilterComposer(
-            $db: $db,
-            $table: $db.customerPayments,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> customerNotesRefs(Expression<bool> Function($$CustomerNotesTableFilterComposer f) f) {
-    final $$CustomerNotesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerNotes,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerNotesTableFilterComposer(
-            $db: $db,
-            $table: $db.customerNotes,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> customerFilesRefs(Expression<bool> Function($$CustomerFilesTableFilterComposer f) f) {
-    final $$CustomerFilesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerFiles,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerFilesTableFilterComposer(
-            $db: $db,
-            $table: $db.customerFiles,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> customerEventsRefs(Expression<bool> Function($$CustomerEventsTableFilterComposer f) f) {
-    final $$CustomerEventsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerEvents,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerEventsTableFilterComposer(
-            $db: $db,
-            $table: $db.customerEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> customerRemindersRefs(Expression<bool> Function($$CustomerRemindersTableFilterComposer f) f) {
-    final $$CustomerRemindersTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerReminders,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerRemindersTableFilterComposer(
-            $db: $db,
-            $table: $db.customerReminders,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$CustomerRecordsTableOrderingComposer extends Composer<_$AppDatabase, $CustomerRecordsTable> {
-  $$CustomerRecordsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<Uint8List> get nonce =>
-      $composableBuilder(column: $table.nonce, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<Uint8List> get cipherText =>
-      $composableBuilder(column: $table.cipherText, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<bool> get temporary =>
-      $composableBuilder(column: $table.temporary, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get expiresAt =>
-      $composableBuilder(column: $table.expiresAt, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get lastUsedAt =>
-      $composableBuilder(column: $table.lastUsedAt, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
-}
-
-class $$CustomerRecordsTableAnnotationComposer extends Composer<_$AppDatabase, $CustomerRecordsTable> {
-  $$CustomerRecordsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<Uint8List> get nonce => $composableBuilder(column: $table.nonce, builder: (column) => column);
-
-  GeneratedColumn<Uint8List> get cipherText =>
-      $composableBuilder(column: $table.cipherText, builder: (column) => column);
-
-  GeneratedColumn<bool> get temporary => $composableBuilder(column: $table.temporary, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get expiresAt => $composableBuilder(column: $table.expiresAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get lastUsedAt =>
-      $composableBuilder(column: $table.lastUsedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  Expression<T> customerApplicationsRefs<T extends Object>(
-    Expression<T> Function($$CustomerApplicationsTableAnnotationComposer a) f,
-  ) {
-    final $$CustomerApplicationsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerApplications,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerApplicationsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.customerApplications,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> customerBillsRefs<T extends Object>(
-    Expression<T> Function($$CustomerBillsTableAnnotationComposer a) f,
-  ) {
-    final $$CustomerBillsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerBills,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerBillsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.customerBills,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> customerPaymentsRefs<T extends Object>(
-    Expression<T> Function($$CustomerPaymentsTableAnnotationComposer a) f,
-  ) {
-    final $$CustomerPaymentsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerPayments,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerPaymentsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.customerPayments,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> customerNotesRefs<T extends Object>(
-    Expression<T> Function($$CustomerNotesTableAnnotationComposer a) f,
-  ) {
-    final $$CustomerNotesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerNotes,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerNotesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.customerNotes,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> customerFilesRefs<T extends Object>(
-    Expression<T> Function($$CustomerFilesTableAnnotationComposer a) f,
-  ) {
-    final $$CustomerFilesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerFiles,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerFilesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.customerFiles,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> customerEventsRefs<T extends Object>(
-    Expression<T> Function($$CustomerEventsTableAnnotationComposer a) f,
-  ) {
-    final $$CustomerEventsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerEvents,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerEventsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.customerEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> customerRemindersRefs<T extends Object>(
-    Expression<T> Function($$CustomerRemindersTableAnnotationComposer a) f,
-  ) {
-    final $$CustomerRemindersTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.customerReminders,
-      getReferencedColumn: (t) => t.customerId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$CustomerRemindersTableAnnotationComposer(
-            $db: $db,
-            $table: $db.customerReminders,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$CustomerRecordsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $CustomerRecordsTable,
-          CustomerRecordRow,
-          $$CustomerRecordsTableFilterComposer,
-          $$CustomerRecordsTableOrderingComposer,
-          $$CustomerRecordsTableAnnotationComposer,
-          $$CustomerRecordsTableCreateCompanionBuilder,
-          $$CustomerRecordsTableUpdateCompanionBuilder,
-          (CustomerRecordRow, $$CustomerRecordsTableReferences),
-          CustomerRecordRow,
-          PrefetchHooks Function({
-            bool customerApplicationsRefs,
-            bool customerBillsRefs,
-            bool customerPaymentsRefs,
-            bool customerNotesRefs,
-            bool customerFilesRefs,
-            bool customerEventsRefs,
-            bool customerRemindersRefs,
-          })
-        > {
-  $$CustomerRecordsTableTableManager(_$AppDatabase db, $CustomerRecordsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () => $$CustomerRecordsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$CustomerRecordsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$CustomerRecordsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<Uint8List> nonce = const Value.absent(),
-                Value<Uint8List> cipherText = const Value.absent(),
-                Value<bool> temporary = const Value.absent(),
-                Value<DateTime?> expiresAt = const Value.absent(),
-                Value<DateTime?> lastUsedAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => CustomerRecordsCompanion(
-                id: id,
-                nonce: nonce,
-                cipherText: cipherText,
-                temporary: temporary,
-                expiresAt: expiresAt,
-                lastUsedAt: lastUsedAt,
-                updatedAt: updatedAt,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required Uint8List nonce,
-                required Uint8List cipherText,
-                Value<bool> temporary = const Value.absent(),
-                Value<DateTime?> expiresAt = const Value.absent(),
-                Value<DateTime?> lastUsedAt = const Value.absent(),
-                required DateTime updatedAt,
-                Value<DateTime?> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => CustomerRecordsCompanion.insert(
-                id: id,
-                nonce: nonce,
-                cipherText: cipherText,
-                temporary: temporary,
-                expiresAt: expiresAt,
-                lastUsedAt: lastUsedAt,
-                updatedAt: updatedAt,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$CustomerRecordsTable, CustomerRecordRow>(table),
-                  $$CustomerRecordsTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback:
-              ({
-                customerApplicationsRefs = false,
-                customerBillsRefs = false,
-                customerPaymentsRefs = false,
-                customerNotesRefs = false,
-                customerFilesRefs = false,
-                customerEventsRefs = false,
-                customerRemindersRefs = false,
-              }) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (customerApplicationsRefs) db.customerApplications,
-                    if (customerBillsRefs) db.customerBills,
-                    if (customerPaymentsRefs) db.customerPayments,
-                    if (customerNotesRefs) db.customerNotes,
-                    if (customerFilesRefs) db.customerFiles,
-                    if (customerEventsRefs) db.customerEvents,
-                    if (customerRemindersRefs) db.customerReminders,
-                  ],
-                  addJoins: null,
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (customerApplicationsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CustomerRecordRow,
-                          $CustomerRecordsTable,
-                          ApplicationRow,
-                          $CustomerApplicationsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$CustomerRecordsTableReferences._customerApplicationsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CustomerRecordsTableReferences(db, table, p0).customerApplicationsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'customer_id',
-                          typedResults: items,
-                        ),
-                      if (customerBillsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CustomerRecordRow,
-                          $CustomerRecordsTable,
-                          BillRow,
-                          $CustomerBillsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$CustomerRecordsTableReferences._customerBillsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CustomerRecordsTableReferences(db, table, p0).customerBillsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'customer_id',
-                          typedResults: items,
-                        ),
-                      if (customerPaymentsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CustomerRecordRow,
-                          $CustomerRecordsTable,
-                          PaymentRow,
-                          $CustomerPaymentsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$CustomerRecordsTableReferences._customerPaymentsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CustomerRecordsTableReferences(db, table, p0).customerPaymentsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'customer_id',
-                          typedResults: items,
-                        ),
-                      if (customerNotesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CustomerRecordRow,
-                          $CustomerRecordsTable,
-                          NoteRow,
-                          $CustomerNotesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$CustomerRecordsTableReferences._customerNotesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CustomerRecordsTableReferences(db, table, p0).customerNotesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'customer_id',
-                          typedResults: items,
-                        ),
-                      if (customerFilesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CustomerRecordRow,
-                          $CustomerRecordsTable,
-                          CustomerFileRow,
-                          $CustomerFilesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$CustomerRecordsTableReferences._customerFilesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CustomerRecordsTableReferences(db, table, p0).customerFilesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'customer_id',
-                          typedResults: items,
-                        ),
-                      if (customerEventsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CustomerRecordRow,
-                          $CustomerRecordsTable,
-                          CustomerEventRow,
-                          $CustomerEventsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$CustomerRecordsTableReferences._customerEventsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CustomerRecordsTableReferences(db, table, p0).customerEventsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'customer_id',
-                          typedResults: items,
-                        ),
-                      if (customerRemindersRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CustomerRecordRow,
-                          $CustomerRecordsTable,
-                          ReminderRow,
-                          $CustomerRemindersTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$CustomerRecordsTableReferences._customerRemindersRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CustomerRecordsTableReferences(db, table, p0).customerRemindersRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'customer_id',
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
-              },
-        ),
-      );
-}
-
-typedef $$CustomerRecordsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $CustomerRecordsTable,
-      CustomerRecordRow,
-      $$CustomerRecordsTableFilterComposer,
-      $$CustomerRecordsTableOrderingComposer,
-      $$CustomerRecordsTableAnnotationComposer,
-      $$CustomerRecordsTableCreateCompanionBuilder,
-      $$CustomerRecordsTableUpdateCompanionBuilder,
-      (CustomerRecordRow, $$CustomerRecordsTableReferences),
-      CustomerRecordRow,
-      PrefetchHooks Function({
-        bool customerApplicationsRefs,
-        bool customerBillsRefs,
-        bool customerPaymentsRefs,
-        bool customerNotesRefs,
-        bool customerFilesRefs,
-        bool customerEventsRefs,
-        bool customerRemindersRefs,
-      })
     >;
 typedef $$FormTemplatesTableCreateCompanionBuilder = FormTemplatesCompanion Function({
   required String id,
@@ -15319,868 +17935,6 @@ typedef $$CustomerRemindersTableProcessedTableManager =
       ReminderRow,
       PrefetchHooks Function({bool customerId, bool applicationId})
     >;
-typedef $$PortalsTableCreateCompanionBuilder = PortalsCompanion Function({
-  required String id,
-  required String name,
-  required String url,
-  required String category,
-  Value<String> icon,
-  Value<String> notes,
-  Value<bool> favorite,
-  Value<int> openCount,
-  Value<DateTime?> lastOpenedAt,
-  Value<DateTime?> lastVerifiedOn,
-  Value<String> verifiedNote,
-  Value<bool> builtIn,
-  required DateTime updatedAt,
-  Value<int> rowid,
-});
-typedef $$PortalsTableUpdateCompanionBuilder = PortalsCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> url,
-  Value<String> category,
-  Value<String> icon,
-  Value<String> notes,
-  Value<bool> favorite,
-  Value<int> openCount,
-  Value<DateTime?> lastOpenedAt,
-  Value<DateTime?> lastVerifiedOn,
-  Value<String> verifiedNote,
-  Value<bool> builtIn,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
-
-final class $$PortalsTableReferences extends BaseReferences<_$AppDatabase, $PortalsTable, PortalRow> {
-  $$PortalsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$ServiceCatalogTable, List<CatalogRow>> _serviceCatalogRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.serviceCatalog, aliasName: 'portals__id__service_catalog__portal_id');
-
-  $$ServiceCatalogTableProcessedTableManager get serviceCatalogRefs {
-    final manager = $$ServiceCatalogTableTableManager(
-      $_db,
-      $_db.serviceCatalog,
-    ).filter((f) => f.portalId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_serviceCatalogRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$WalletAccountsTable, List<WalletAccountRow>> _walletAccountsRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.walletAccounts, aliasName: 'portals__id__wallet_accounts__portal_id');
-
-  $$WalletAccountsTableProcessedTableManager get walletAccountsRefs {
-    final manager = $$WalletAccountsTableTableManager(
-      $_db,
-      $_db.walletAccounts,
-    ).filter((f) => f.portalId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_walletAccountsRefsTable($_db));
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
-  }
-}
-
-class $$PortalsTableFilterComposer extends Composer<_$AppDatabase, $PortalsTable> {
-  $$PortalsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get url => $composableBuilder(column: $table.url, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get icon => $composableBuilder(column: $table.icon, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<bool> get favorite =>
-      $composableBuilder(column: $table.favorite, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get openCount =>
-      $composableBuilder(column: $table.openCount, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get lastOpenedAt =>
-      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get lastVerifiedOn =>
-      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get verifiedNote =>
-      $composableBuilder(column: $table.verifiedNote, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<bool> get builtIn =>
-      $composableBuilder(column: $table.builtIn, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
-
-  Expression<bool> serviceCatalogRefs(Expression<bool> Function($$ServiceCatalogTableFilterComposer f) f) {
-    final $$ServiceCatalogTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.serviceCatalog,
-      getReferencedColumn: (t) => t.portalId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$ServiceCatalogTableFilterComposer(
-            $db: $db,
-            $table: $db.serviceCatalog,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> walletAccountsRefs(Expression<bool> Function($$WalletAccountsTableFilterComposer f) f) {
-    final $$WalletAccountsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.walletAccounts,
-      getReferencedColumn: (t) => t.portalId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$WalletAccountsTableFilterComposer(
-            $db: $db,
-            $table: $db.walletAccounts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$PortalsTableOrderingComposer extends Composer<_$AppDatabase, $PortalsTable> {
-  $$PortalsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get url =>
-      $composableBuilder(column: $table.url, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get icon =>
-      $composableBuilder(column: $table.icon, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<bool> get favorite =>
-      $composableBuilder(column: $table.favorite, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get openCount =>
-      $composableBuilder(column: $table.openCount, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get lastOpenedAt =>
-      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get lastVerifiedOn =>
-      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get verifiedNote =>
-      $composableBuilder(column: $table.verifiedNote, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<bool> get builtIn =>
-      $composableBuilder(column: $table.builtIn, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
-}
-
-class $$PortalsTableAnnotationComposer extends Composer<_$AppDatabase, $PortalsTable> {
-  $$PortalsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get url => $composableBuilder(column: $table.url, builder: (column) => column);
-
-  GeneratedColumn<String> get category => $composableBuilder(column: $table.category, builder: (column) => column);
-
-  GeneratedColumn<String> get icon => $composableBuilder(column: $table.icon, builder: (column) => column);
-
-  GeneratedColumn<String> get notes => $composableBuilder(column: $table.notes, builder: (column) => column);
-
-  GeneratedColumn<bool> get favorite => $composableBuilder(column: $table.favorite, builder: (column) => column);
-
-  GeneratedColumn<int> get openCount => $composableBuilder(column: $table.openCount, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get lastOpenedAt =>
-      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get lastVerifiedOn =>
-      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => column);
-
-  GeneratedColumn<String> get verifiedNote =>
-      $composableBuilder(column: $table.verifiedNote, builder: (column) => column);
-
-  GeneratedColumn<bool> get builtIn => $composableBuilder(column: $table.builtIn, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  Expression<T> serviceCatalogRefs<T extends Object>(
-    Expression<T> Function($$ServiceCatalogTableAnnotationComposer a) f,
-  ) {
-    final $$ServiceCatalogTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.serviceCatalog,
-      getReferencedColumn: (t) => t.portalId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$ServiceCatalogTableAnnotationComposer(
-            $db: $db,
-            $table: $db.serviceCatalog,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> walletAccountsRefs<T extends Object>(
-    Expression<T> Function($$WalletAccountsTableAnnotationComposer a) f,
-  ) {
-    final $$WalletAccountsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.walletAccounts,
-      getReferencedColumn: (t) => t.portalId,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$WalletAccountsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.walletAccounts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$PortalsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $PortalsTable,
-          PortalRow,
-          $$PortalsTableFilterComposer,
-          $$PortalsTableOrderingComposer,
-          $$PortalsTableAnnotationComposer,
-          $$PortalsTableCreateCompanionBuilder,
-          $$PortalsTableUpdateCompanionBuilder,
-          (PortalRow, $$PortalsTableReferences),
-          PortalRow,
-          PrefetchHooks Function({bool serviceCatalogRefs, bool walletAccountsRefs})
-        > {
-  $$PortalsTableTableManager(_$AppDatabase db, $PortalsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () => $$PortalsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$PortalsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$PortalsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String> url = const Value.absent(),
-                Value<String> category = const Value.absent(),
-                Value<String> icon = const Value.absent(),
-                Value<String> notes = const Value.absent(),
-                Value<bool> favorite = const Value.absent(),
-                Value<int> openCount = const Value.absent(),
-                Value<DateTime?> lastOpenedAt = const Value.absent(),
-                Value<DateTime?> lastVerifiedOn = const Value.absent(),
-                Value<String> verifiedNote = const Value.absent(),
-                Value<bool> builtIn = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => PortalsCompanion(
-                id: id,
-                name: name,
-                url: url,
-                category: category,
-                icon: icon,
-                notes: notes,
-                favorite: favorite,
-                openCount: openCount,
-                lastOpenedAt: lastOpenedAt,
-                lastVerifiedOn: lastVerifiedOn,
-                verifiedNote: verifiedNote,
-                builtIn: builtIn,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String name,
-                required String url,
-                required String category,
-                Value<String> icon = const Value.absent(),
-                Value<String> notes = const Value.absent(),
-                Value<bool> favorite = const Value.absent(),
-                Value<int> openCount = const Value.absent(),
-                Value<DateTime?> lastOpenedAt = const Value.absent(),
-                Value<DateTime?> lastVerifiedOn = const Value.absent(),
-                Value<String> verifiedNote = const Value.absent(),
-                Value<bool> builtIn = const Value.absent(),
-                required DateTime updatedAt,
-                Value<int> rowid = const Value.absent(),
-              }) => PortalsCompanion.insert(
-                id: id,
-                name: name,
-                url: url,
-                category: category,
-                icon: icon,
-                notes: notes,
-                favorite: favorite,
-                openCount: openCount,
-                lastOpenedAt: lastOpenedAt,
-                lastVerifiedOn: lastVerifiedOn,
-                verifiedNote: verifiedNote,
-                builtIn: builtIn,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable<$PortalsTable, PortalRow>(table), $$PortalsTableReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: ({serviceCatalogRefs = false, walletAccountsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (serviceCatalogRefs) db.serviceCatalog,
-                if (walletAccountsRefs) db.walletAccounts,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (serviceCatalogRefs)
-                    await $_getPrefetchedDataByColumns<PortalRow, $PortalsTable, CatalogRow, $ServiceCatalogTable>(
-                      currentTable: table,
-                      referencedTable: $$PortalsTableReferences._serviceCatalogRefsTable(db),
-                      managerFromTypedResult: (p0) => $$PortalsTableReferences(db, table, p0).serviceCatalogRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'portal_id',
-                      typedResults: items,
-                    ),
-                  if (walletAccountsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      PortalRow,
-                      $PortalsTable,
-                      WalletAccountRow,
-                      $WalletAccountsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$PortalsTableReferences._walletAccountsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$PortalsTableReferences(db, table, p0).walletAccountsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'portal_id',
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$PortalsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $PortalsTable,
-      PortalRow,
-      $$PortalsTableFilterComposer,
-      $$PortalsTableOrderingComposer,
-      $$PortalsTableAnnotationComposer,
-      $$PortalsTableCreateCompanionBuilder,
-      $$PortalsTableUpdateCompanionBuilder,
-      (PortalRow, $$PortalsTableReferences),
-      PortalRow,
-      PrefetchHooks Function({bool serviceCatalogRefs, bool walletAccountsRefs})
-    >;
-typedef $$ServiceCatalogTableCreateCompanionBuilder = ServiceCatalogCompanion Function({
-  required String id,
-  required String name,
-  Value<String> portal,
-  Value<int> serviceChargePaise,
-  Value<int> governmentFeePaise,
-  Value<int?> typicalDays,
-  Value<bool> archived,
-  required DateTime updatedAt,
-  Value<String> serviceKind,
-  Value<String> unit,
-  Value<String?> portalId,
-  Value<String> requiredDocuments,
-  Value<String> eligibility,
-  Value<String> instructions,
-  Value<String> feeNotes,
-  Value<String> officialUrl,
-  Value<String> sourceUrl,
-  Value<DateTime?> lastVerifiedOn,
-  Value<int> rowid,
-});
-typedef $$ServiceCatalogTableUpdateCompanionBuilder = ServiceCatalogCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> portal,
-  Value<int> serviceChargePaise,
-  Value<int> governmentFeePaise,
-  Value<int?> typicalDays,
-  Value<bool> archived,
-  Value<DateTime> updatedAt,
-  Value<String> serviceKind,
-  Value<String> unit,
-  Value<String?> portalId,
-  Value<String> requiredDocuments,
-  Value<String> eligibility,
-  Value<String> instructions,
-  Value<String> feeNotes,
-  Value<String> officialUrl,
-  Value<String> sourceUrl,
-  Value<DateTime?> lastVerifiedOn,
-  Value<int> rowid,
-});
-
-final class $$ServiceCatalogTableReferences extends BaseReferences<_$AppDatabase, $ServiceCatalogTable, CatalogRow> {
-  $$ServiceCatalogTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $PortalsTable _portalIdTable(_$AppDatabase db) =>
-      db.portals.createAlias('service_catalog__portal_id__portals__id');
-
-  $$PortalsTableProcessedTableManager? get portalId {
-    final $_column = $_itemColumn<String>('portal_id');
-    if ($_column == null) return null;
-    final manager = $$PortalsTableTableManager($_db, $_db.portals).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_portalIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
-  }
-}
-
-class $$ServiceCatalogTableFilterComposer extends Composer<_$AppDatabase, $ServiceCatalogTable> {
-  $$ServiceCatalogTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get portal =>
-      $composableBuilder(column: $table.portal, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get serviceChargePaise =>
-      $composableBuilder(column: $table.serviceChargePaise, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get governmentFeePaise =>
-      $composableBuilder(column: $table.governmentFeePaise, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<int> get typicalDays =>
-      $composableBuilder(column: $table.typicalDays, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<bool> get archived =>
-      $composableBuilder(column: $table.archived, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get serviceKind =>
-      $composableBuilder(column: $table.serviceKind, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get requiredDocuments =>
-      $composableBuilder(column: $table.requiredDocuments, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get eligibility =>
-      $composableBuilder(column: $table.eligibility, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get instructions =>
-      $composableBuilder(column: $table.instructions, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get feeNotes =>
-      $composableBuilder(column: $table.feeNotes, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get officialUrl =>
-      $composableBuilder(column: $table.officialUrl, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get sourceUrl =>
-      $composableBuilder(column: $table.sourceUrl, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get lastVerifiedOn =>
-      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => ColumnFilters(column));
-
-  $$PortalsTableFilterComposer get portalId {
-    final $$PortalsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.portalId,
-      referencedTable: $db.portals,
-      getReferencedColumn: (t) => t.id,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PortalsTableFilterComposer(
-            $db: $db,
-            $table: $db.portals,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$ServiceCatalogTableOrderingComposer extends Composer<_$AppDatabase, $ServiceCatalogTable> {
-  $$ServiceCatalogTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get portal =>
-      $composableBuilder(column: $table.portal, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get serviceChargePaise =>
-      $composableBuilder(column: $table.serviceChargePaise, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get governmentFeePaise =>
-      $composableBuilder(column: $table.governmentFeePaise, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get typicalDays =>
-      $composableBuilder(column: $table.typicalDays, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<bool> get archived =>
-      $composableBuilder(column: $table.archived, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get serviceKind =>
-      $composableBuilder(column: $table.serviceKind, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get unit =>
-      $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get requiredDocuments =>
-      $composableBuilder(column: $table.requiredDocuments, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get eligibility =>
-      $composableBuilder(column: $table.eligibility, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get instructions =>
-      $composableBuilder(column: $table.instructions, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get feeNotes =>
-      $composableBuilder(column: $table.feeNotes, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get officialUrl =>
-      $composableBuilder(column: $table.officialUrl, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get sourceUrl =>
-      $composableBuilder(column: $table.sourceUrl, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get lastVerifiedOn =>
-      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => ColumnOrderings(column));
-
-  $$PortalsTableOrderingComposer get portalId {
-    final $$PortalsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.portalId,
-      referencedTable: $db.portals,
-      getReferencedColumn: (t) => t.id,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PortalsTableOrderingComposer(
-            $db: $db,
-            $table: $db.portals,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$ServiceCatalogTableAnnotationComposer extends Composer<_$AppDatabase, $ServiceCatalogTable> {
-  $$ServiceCatalogTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get portal => $composableBuilder(column: $table.portal, builder: (column) => column);
-
-  GeneratedColumn<int> get serviceChargePaise =>
-      $composableBuilder(column: $table.serviceChargePaise, builder: (column) => column);
-
-  GeneratedColumn<int> get governmentFeePaise =>
-      $composableBuilder(column: $table.governmentFeePaise, builder: (column) => column);
-
-  GeneratedColumn<int> get typicalDays => $composableBuilder(column: $table.typicalDays, builder: (column) => column);
-
-  GeneratedColumn<bool> get archived => $composableBuilder(column: $table.archived, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get serviceKind =>
-      $composableBuilder(column: $table.serviceKind, builder: (column) => column);
-
-  GeneratedColumn<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => column);
-
-  GeneratedColumn<String> get requiredDocuments =>
-      $composableBuilder(column: $table.requiredDocuments, builder: (column) => column);
-
-  GeneratedColumn<String> get eligibility =>
-      $composableBuilder(column: $table.eligibility, builder: (column) => column);
-
-  GeneratedColumn<String> get instructions =>
-      $composableBuilder(column: $table.instructions, builder: (column) => column);
-
-  GeneratedColumn<String> get feeNotes => $composableBuilder(column: $table.feeNotes, builder: (column) => column);
-
-  GeneratedColumn<String> get officialUrl =>
-      $composableBuilder(column: $table.officialUrl, builder: (column) => column);
-
-  GeneratedColumn<String> get sourceUrl => $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get lastVerifiedOn =>
-      $composableBuilder(column: $table.lastVerifiedOn, builder: (column) => column);
-
-  $$PortalsTableAnnotationComposer get portalId {
-    final $$PortalsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.portalId,
-      referencedTable: $db.portals,
-      getReferencedColumn: (t) => t.id,
-      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PortalsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.portals,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$ServiceCatalogTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $ServiceCatalogTable,
-          CatalogRow,
-          $$ServiceCatalogTableFilterComposer,
-          $$ServiceCatalogTableOrderingComposer,
-          $$ServiceCatalogTableAnnotationComposer,
-          $$ServiceCatalogTableCreateCompanionBuilder,
-          $$ServiceCatalogTableUpdateCompanionBuilder,
-          (CatalogRow, $$ServiceCatalogTableReferences),
-          CatalogRow,
-          PrefetchHooks Function({bool portalId})
-        > {
-  $$ServiceCatalogTableTableManager(_$AppDatabase db, $ServiceCatalogTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () => $$ServiceCatalogTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$ServiceCatalogTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$ServiceCatalogTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String> portal = const Value.absent(),
-                Value<int> serviceChargePaise = const Value.absent(),
-                Value<int> governmentFeePaise = const Value.absent(),
-                Value<int?> typicalDays = const Value.absent(),
-                Value<bool> archived = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<String> serviceKind = const Value.absent(),
-                Value<String> unit = const Value.absent(),
-                Value<String?> portalId = const Value.absent(),
-                Value<String> requiredDocuments = const Value.absent(),
-                Value<String> eligibility = const Value.absent(),
-                Value<String> instructions = const Value.absent(),
-                Value<String> feeNotes = const Value.absent(),
-                Value<String> officialUrl = const Value.absent(),
-                Value<String> sourceUrl = const Value.absent(),
-                Value<DateTime?> lastVerifiedOn = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => ServiceCatalogCompanion(
-                id: id,
-                name: name,
-                portal: portal,
-                serviceChargePaise: serviceChargePaise,
-                governmentFeePaise: governmentFeePaise,
-                typicalDays: typicalDays,
-                archived: archived,
-                updatedAt: updatedAt,
-                serviceKind: serviceKind,
-                unit: unit,
-                portalId: portalId,
-                requiredDocuments: requiredDocuments,
-                eligibility: eligibility,
-                instructions: instructions,
-                feeNotes: feeNotes,
-                officialUrl: officialUrl,
-                sourceUrl: sourceUrl,
-                lastVerifiedOn: lastVerifiedOn,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String name,
-                Value<String> portal = const Value.absent(),
-                Value<int> serviceChargePaise = const Value.absent(),
-                Value<int> governmentFeePaise = const Value.absent(),
-                Value<int?> typicalDays = const Value.absent(),
-                Value<bool> archived = const Value.absent(),
-                required DateTime updatedAt,
-                Value<String> serviceKind = const Value.absent(),
-                Value<String> unit = const Value.absent(),
-                Value<String?> portalId = const Value.absent(),
-                Value<String> requiredDocuments = const Value.absent(),
-                Value<String> eligibility = const Value.absent(),
-                Value<String> instructions = const Value.absent(),
-                Value<String> feeNotes = const Value.absent(),
-                Value<String> officialUrl = const Value.absent(),
-                Value<String> sourceUrl = const Value.absent(),
-                Value<DateTime?> lastVerifiedOn = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => ServiceCatalogCompanion.insert(
-                id: id,
-                name: name,
-                portal: portal,
-                serviceChargePaise: serviceChargePaise,
-                governmentFeePaise: governmentFeePaise,
-                typicalDays: typicalDays,
-                archived: archived,
-                updatedAt: updatedAt,
-                serviceKind: serviceKind,
-                unit: unit,
-                portalId: portalId,
-                requiredDocuments: requiredDocuments,
-                eligibility: eligibility,
-                instructions: instructions,
-                feeNotes: feeNotes,
-                officialUrl: officialUrl,
-                sourceUrl: sourceUrl,
-                lastVerifiedOn: lastVerifiedOn,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$ServiceCatalogTable, CatalogRow>(table),
-                  $$ServiceCatalogTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({portalId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (portalId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.portalId,
-                        referencedTable: $$ServiceCatalogTableReferences._portalIdTable(db),
-                        referencedColumn: $$ServiceCatalogTableReferences._portalIdTable(db).id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$ServiceCatalogTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $ServiceCatalogTable,
-      CatalogRow,
-      $$ServiceCatalogTableFilterComposer,
-      $$ServiceCatalogTableOrderingComposer,
-      $$ServiceCatalogTableAnnotationComposer,
-      $$ServiceCatalogTableCreateCompanionBuilder,
-      $$ServiceCatalogTableUpdateCompanionBuilder,
-      (CatalogRow, $$ServiceCatalogTableReferences),
-      CatalogRow,
-      PrefetchHooks Function({bool portalId})
-    >;
 typedef $$BillLinesTableCreateCompanionBuilder = BillLinesCompanion Function({
   Value<int> id,
   required String billId,
@@ -18796,17 +20550,543 @@ typedef $$HindiWordsTableProcessedTableManager =
       HindiWordRow,
       PrefetchHooks Function()
     >;
+typedef $$BackupHistoryTableCreateCompanionBuilder = BackupHistoryCompanion Function({
+  Value<int> id,
+  required DateTime at,
+  required String action,
+  required String destination,
+  Value<bool> automatic,
+  Value<String> path,
+  Value<int> sizeBytes,
+  required bool ok,
+  Value<String> message,
+});
+typedef $$BackupHistoryTableUpdateCompanionBuilder = BackupHistoryCompanion Function({
+  Value<int> id,
+  Value<DateTime> at,
+  Value<String> action,
+  Value<String> destination,
+  Value<bool> automatic,
+  Value<String> path,
+  Value<int> sizeBytes,
+  Value<bool> ok,
+  Value<String> message,
+});
+
+class $$BackupHistoryTableFilterComposer extends Composer<_$AppDatabase, $BackupHistoryTable> {
+  $$BackupHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get at => $composableBuilder(column: $table.at, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get destination =>
+      $composableBuilder(column: $table.destination, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get automatic =>
+      $composableBuilder(column: $table.automatic, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get path => $composableBuilder(column: $table.path, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get ok => $composableBuilder(column: $table.ok, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get message =>
+      $composableBuilder(column: $table.message, builder: (column) => ColumnFilters(column));
+}
+
+class $$BackupHistoryTableOrderingComposer extends Composer<_$AppDatabase, $BackupHistoryTable> {
+  $$BackupHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get destination =>
+      $composableBuilder(column: $table.destination, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get automatic =>
+      $composableBuilder(column: $table.automatic, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get ok => $composableBuilder(column: $table.ok, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get message =>
+      $composableBuilder(column: $table.message, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BackupHistoryTableAnnotationComposer extends Composer<_$AppDatabase, $BackupHistoryTable> {
+  $$BackupHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at => $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get action => $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get destination =>
+      $composableBuilder(column: $table.destination, builder: (column) => column);
+
+  GeneratedColumn<bool> get automatic => $composableBuilder(column: $table.automatic, builder: (column) => column);
+
+  GeneratedColumn<String> get path => $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes => $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<bool> get ok => $composableBuilder(column: $table.ok, builder: (column) => column);
+
+  GeneratedColumn<String> get message => $composableBuilder(column: $table.message, builder: (column) => column);
+}
+
+class $$BackupHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BackupHistoryTable,
+          BackupHistoryRow,
+          $$BackupHistoryTableFilterComposer,
+          $$BackupHistoryTableOrderingComposer,
+          $$BackupHistoryTableAnnotationComposer,
+          $$BackupHistoryTableCreateCompanionBuilder,
+          $$BackupHistoryTableUpdateCompanionBuilder,
+          (BackupHistoryRow, BaseReferences<_$AppDatabase, $BackupHistoryTable, BackupHistoryRow>),
+          BackupHistoryRow,
+          PrefetchHooks Function()
+        > {
+  $$BackupHistoryTableTableManager(_$AppDatabase db, $BackupHistoryTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$BackupHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BackupHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BackupHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String> destination = const Value.absent(),
+                Value<bool> automatic = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<bool> ok = const Value.absent(),
+                Value<String> message = const Value.absent(),
+              }) => BackupHistoryCompanion(
+                id: id,
+                at: at,
+                action: action,
+                destination: destination,
+                automatic: automatic,
+                path: path,
+                sizeBytes: sizeBytes,
+                ok: ok,
+                message: message,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime at,
+                required String action,
+                required String destination,
+                Value<bool> automatic = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                required bool ok,
+                Value<String> message = const Value.absent(),
+              }) => BackupHistoryCompanion.insert(
+                id: id,
+                at: at,
+                action: action,
+                destination: destination,
+                automatic: automatic,
+                path: path,
+                sizeBytes: sizeBytes,
+                ok: ok,
+                message: message,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BackupHistoryTable, BackupHistoryRow>(table),
+                  BaseReferences<_$AppDatabase, $BackupHistoryTable, BackupHistoryRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BackupHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BackupHistoryTable,
+      BackupHistoryRow,
+      $$BackupHistoryTableFilterComposer,
+      $$BackupHistoryTableOrderingComposer,
+      $$BackupHistoryTableAnnotationComposer,
+      $$BackupHistoryTableCreateCompanionBuilder,
+      $$BackupHistoryTableUpdateCompanionBuilder,
+      (BackupHistoryRow, BaseReferences<_$AppDatabase, $BackupHistoryTable, BackupHistoryRow>),
+      BackupHistoryRow,
+      PrefetchHooks Function()
+    >;
+typedef $$DocumentVersionsTableCreateCompanionBuilder = DocumentVersionsCompanion Function({
+  Value<int> id,
+  required String documentId,
+  required int version,
+  required String storedPath,
+  required String displayName,
+  required int sizeBytes,
+  Value<String?> contentHash,
+  required DateTime createdAt,
+  Value<String> note,
+});
+typedef $$DocumentVersionsTableUpdateCompanionBuilder = DocumentVersionsCompanion Function({
+  Value<int> id,
+  Value<String> documentId,
+  Value<int> version,
+  Value<String> storedPath,
+  Value<String> displayName,
+  Value<int> sizeBytes,
+  Value<String?> contentHash,
+  Value<DateTime> createdAt,
+  Value<String> note,
+});
+
+final class $$DocumentVersionsTableReferences
+    extends BaseReferences<_$AppDatabase, $DocumentVersionsTable, DocumentVersionRow> {
+  $$DocumentVersionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('document_versions__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<String>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager($_db, $_db.documents).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$DocumentVersionsTableFilterComposer extends Composer<_$AppDatabase, $DocumentVersionsTable> {
+  $$DocumentVersionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get storedPath =>
+      $composableBuilder(column: $table.storedPath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get displayName =>
+      $composableBuilder(column: $table.displayName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentVersionsTableOrderingComposer extends Composer<_$AppDatabase, $DocumentVersionsTable> {
+  $$DocumentVersionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get storedPath =>
+      $composableBuilder(column: $table.storedPath, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get displayName =>
+      $composableBuilder(column: $table.displayName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentVersionsTableAnnotationComposer extends Composer<_$AppDatabase, $DocumentVersionsTable> {
+  $$DocumentVersionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get version => $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get storedPath => $composableBuilder(column: $table.storedPath, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName =>
+      $composableBuilder(column: $table.displayName, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes => $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentVersionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DocumentVersionsTable,
+          DocumentVersionRow,
+          $$DocumentVersionsTableFilterComposer,
+          $$DocumentVersionsTableOrderingComposer,
+          $$DocumentVersionsTableAnnotationComposer,
+          $$DocumentVersionsTableCreateCompanionBuilder,
+          $$DocumentVersionsTableUpdateCompanionBuilder,
+          (DocumentVersionRow, $$DocumentVersionsTableReferences),
+          DocumentVersionRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$DocumentVersionsTableTableManager(_$AppDatabase db, $DocumentVersionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$DocumentVersionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$DocumentVersionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$DocumentVersionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> documentId = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> storedPath = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> note = const Value.absent(),
+              }) => DocumentVersionsCompanion(
+                id: id,
+                documentId: documentId,
+                version: version,
+                storedPath: storedPath,
+                displayName: displayName,
+                sizeBytes: sizeBytes,
+                contentHash: contentHash,
+                createdAt: createdAt,
+                note: note,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String documentId,
+                required int version,
+                required String storedPath,
+                required String displayName,
+                required int sizeBytes,
+                Value<String?> contentHash = const Value.absent(),
+                required DateTime createdAt,
+                Value<String> note = const Value.absent(),
+              }) => DocumentVersionsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                version: version,
+                storedPath: storedPath,
+                displayName: displayName,
+                sizeBytes: sizeBytes,
+                contentHash: contentHash,
+                createdAt: createdAt,
+                note: note,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DocumentVersionsTable, DocumentVersionRow>(table),
+                  $$DocumentVersionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$DocumentVersionsTableReferences._documentIdTable(db),
+                        referencedColumn: $$DocumentVersionsTableReferences._documentIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DocumentVersionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DocumentVersionsTable,
+      DocumentVersionRow,
+      $$DocumentVersionsTableFilterComposer,
+      $$DocumentVersionsTableOrderingComposer,
+      $$DocumentVersionsTableAnnotationComposer,
+      $$DocumentVersionsTableCreateCompanionBuilder,
+      $$DocumentVersionsTableUpdateCompanionBuilder,
+      (DocumentVersionRow, $$DocumentVersionsTableReferences),
+      DocumentVersionRow,
+      PrefetchHooks Function({bool documentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$CustomerRecordsTableTableManager get customerRecords =>
+      $$CustomerRecordsTableTableManager(_db, _db.customerRecords);
+  $$PortalsTableTableManager get portals => $$PortalsTableTableManager(_db, _db.portals);
+  $$ServiceCatalogTableTableManager get serviceCatalog => $$ServiceCatalogTableTableManager(_db, _db.serviceCatalog);
   $$DocumentsTableTableManager get documents => $$DocumentsTableTableManager(_db, _db.documents);
   $$ImagePresetsTableTableManager get imagePresets => $$ImagePresetsTableTableManager(_db, _db.imagePresets);
   $$CardLayoutsTableTableManager get cardLayouts => $$CardLayoutsTableTableManager(_db, _db.cardLayouts);
   $$PrintCalibrationsTableTableManager get printCalibrations =>
       $$PrintCalibrationsTableTableManager(_db, _db.printCalibrations);
-  $$CustomerRecordsTableTableManager get customerRecords =>
-      $$CustomerRecordsTableTableManager(_db, _db.customerRecords);
   $$FormTemplatesTableTableManager get formTemplates => $$FormTemplatesTableTableManager(_db, _db.formTemplates);
   $$CustomerApplicationsTableTableManager get customerApplications =>
       $$CustomerApplicationsTableTableManager(_db, _db.customerApplications);
@@ -18819,8 +21099,6 @@ class $AppDatabaseManager {
   $$AccessLogTableTableManager get accessLog => $$AccessLogTableTableManager(_db, _db.accessLog);
   $$CustomerRemindersTableTableManager get customerReminders =>
       $$CustomerRemindersTableTableManager(_db, _db.customerReminders);
-  $$PortalsTableTableManager get portals => $$PortalsTableTableManager(_db, _db.portals);
-  $$ServiceCatalogTableTableManager get serviceCatalog => $$ServiceCatalogTableTableManager(_db, _db.serviceCatalog);
   $$BillLinesTableTableManager get billLines => $$BillLinesTableTableManager(_db, _db.billLines);
   $$WalletAccountsTableTableManager get walletAccounts => $$WalletAccountsTableTableManager(_db, _db.walletAccounts);
   $$ExpensesTableTableManager get expenses => $$ExpensesTableTableManager(_db, _db.expenses);
@@ -18829,4 +21107,7 @@ class $AppDatabaseManager {
   $$WalletChecksTableTableManager get walletChecks => $$WalletChecksTableTableManager(_db, _db.walletChecks);
   $$SnippetsTableTableManager get snippets => $$SnippetsTableTableManager(_db, _db.snippets);
   $$HindiWordsTableTableManager get hindiWords => $$HindiWordsTableTableManager(_db, _db.hindiWords);
+  $$BackupHistoryTableTableManager get backupHistory => $$BackupHistoryTableTableManager(_db, _db.backupHistory);
+  $$DocumentVersionsTableTableManager get documentVersions =>
+      $$DocumentVersionsTableTableManager(_db, _db.documentVersions);
 }

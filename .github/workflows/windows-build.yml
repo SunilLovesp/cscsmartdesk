@@ -25,8 +25,20 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # Licensing: set these repository secrets to build a licensed app. Without
+      # them the build is not connected to a license server (nothing locked).
       - name: Build
-        run: flutter build windows --release
+        shell: pwsh
+        env:
+          LICENSE_SERVER_URL: ${{ secrets.LICENSE_SERVER_URL }}
+          LICENSE_PUBLIC_KEY: ${{ secrets.LICENSE_PUBLIC_KEY }}
+          LICENSE_PURCHASE_URL: ${{ secrets.LICENSE_PURCHASE_URL }}
+        run: |
+          $defines = @("--dart-define=APP_ENV=prod")
+          if ($env:LICENSE_SERVER_URL) { $defines += "--dart-define=LICENSE_SERVER_URL=$env:LICENSE_SERVER_URL" }
+          if ($env:LICENSE_PUBLIC_KEY) { $defines += "--dart-define=LICENSE_PUBLIC_KEY=$env:LICENSE_PUBLIC_KEY" }
+          if ($env:LICENSE_PURCHASE_URL) { $defines += "--dart-define=LICENSE_PURCHASE_URL=$env:LICENSE_PURCHASE_URL" }
+          flutter build windows --release @defines
 
       # Flutter apps need the Visual C++ runtime. Ship it next to the exe
       # (app-local), so PCs without the redistributable still start it.
@@ -75,3 +87,8 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test --reporter expanded
+      - name: License protocol and server tests
+        shell: pwsh
+        run: |
+          cd packages/license_protocol; dart pub get; dart test
+          cd ../../server; dart pub get; dart test
