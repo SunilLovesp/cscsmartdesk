@@ -13,6 +13,7 @@ import '../../data/repositories/site_permissions_repository.dart';
 import '../../domain/browser_url_policy.dart';
 import '../../domain/models/browser_tab.dart';
 import '../../services/download_service.dart';
+import '../../services/native_web_views.dart';
 import '../providers/browser_tabs_provider.dart';
 import '../providers/downloads_provider.dart';
 
@@ -136,6 +137,8 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
 
   void _created(InAppWebViewController c) {
     _tabs.attach(_id, _commands = _WebPageCommands(c));
+    // A new native view starts visible: match the browser's current state.
+    NativeWebViews.setVisible(ref.read(webViewsVisibleProvider));
     // An address set between the first frame and now.
     final tab = ref.read(browserTabProvider(_id));
     if (tab != null && tab.loadRequest != _initial.loadRequest) _commands!.load(tab.url);

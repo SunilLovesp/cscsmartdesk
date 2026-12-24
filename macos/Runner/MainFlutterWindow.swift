@@ -18,8 +18,60 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     scannerBridge = ScannerBridge(messenger: flutterViewController.engine.binaryMessenger)
+    webViewsChannel = FlutterMethodChannel(
+      name: "cscsmartdesk/webviews", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    webViewsChannel?.setMethodCallHandler { [weak self] call, result in
+      if call.method == "describe" {
+        result(self?.describeWebViews() ?? [])
+        return
+      }
+      guard call.method == "setVisible", let args = call.arguments as? [String: Any],
+        let visible = args["visible"] as? Bool
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      result(self?.setWebViewsVisible(visible) ?? 0)
+    }
 
     super.awakeFromNib()
+  }
+
+  private var webViewsChannel: FlutterMethodChannel?
+
+  /// Smart Browser: shows or hides every web view (native WKWebViews). A web
+  /// view Flutter stops drawing (the browser behind another module) would
+  /// otherwise stay on screen over SmartDesk. Returns how many there are.
+  /// For checks in debug builds: each web view's state and place.
+  private func describeWebViews() -> [[String: Any]] {
+    var out: [[String: Any]] = []
+    func visit(_ view: NSView) {
+      if let web = view as? WKWebView {
+        let f = web.convert(web.bounds, to: nil)
+        out.append([
+          "hidden": web.isHiddenOrHasHiddenAncestor, "x": f.origin.x, "y": f.origin.y, "w": f.width,
+          "h": f.height, "url": web.url?.host ?? "",
+        ])
+        return
+      }
+      view.subviews.forEach(visit)
+    }
+    if let root = contentView { visit(root) }
+    return out
+  }
+
+  private func setWebViewsVisible(_ visible: Bool) -> Int {
+    var count = 0
+    func visit(_ view: NSView) {
+      if let web = view as? WKWebView {
+        web.isHidden = !visible
+        count += 1
+        return
+      }
+      view.subviews.forEach(visit)
+    }
+    if let root = contentView { visit(root) }
+    return count
   }
 
   /// Flutter's menu bar replaces the standard Edit menu, whose key

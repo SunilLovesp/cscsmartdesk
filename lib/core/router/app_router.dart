@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/debug_hooks.dart';
 import '../../features/applications/presentation/application_tracker_screen.dart';
 import '../../features/autofill/presentation/autofill_screen.dart';
 import '../../features/backup/presentation/backup_screen.dart';
@@ -158,6 +159,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 
+  registerDebugHooks(ref, router);
   ref.onDispose(() {
     router.dispose();
     refresh.dispose();

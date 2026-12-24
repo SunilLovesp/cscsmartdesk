@@ -13,6 +13,7 @@ import '../../../license/data/license_controller.dart';
 import '../../../license/domain/entitlements.dart';
 import '../../domain/internal_pages.dart';
 import '../../services/browser_service.dart';
+import '../../services/native_web_views.dart';
 import '../providers/browser_tabs_provider.dart';
 import '../widgets/bookmark_bar.dart';
 import '../widgets/browser_tab_bar.dart';
@@ -60,11 +61,24 @@ class _SmartBrowserHostState extends ConsumerState<SmartBrowserHost> {
     if (old.visible && !widget.visible) ref.read(browserTabsProvider.notifier).releaseFocus();
   }
 
+  /// Tells the rest of the browser whether it is on screen. Leaving the
+  /// browser hides the native web views at once (macOS); the provider is
+  /// updated right after this build (providers cannot change during it).
+  void _report(bool show) {
+    if (!show) NativeWebViews.setVisible(false);
+    Future.microtask(() {
+      if (mounted) ref.read(browserOnScreenProvider.notifier).set(show);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     // Same plan check as the route (LicenseGate shows the lock page there).
     final allowed = ref.watch(licenseProvider.select((s) => s.allows(tierFor(AppSections.smartBrowser))));
     final show = widget.visible && allowed;
+    if (show != ref.read(browserOnScreenProvider)) _report(show);
+    // macOS: hide the native web views whenever they are not drawn.
+    ref.listen(webViewsVisibleProvider, (_, visible) => NativeWebViews.setVisible(visible));
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -125,18 +139,32 @@ class _Pages extends ConsumerWidget {
     final tabs = ref.watch(
       browserTabsProvider.select((s) => [for (final t in s.tabs) (id: t.id, page: internalPageOf(t.url))]),
     );
-    final index = ref.watch(browserTabsProvider.select((s) => s.activeIndex));
-    return IndexedStack(
-      index: index,
-      sizing: StackFit.expand,
+    final activeId = ref.watch(browserTabsProvider.select((s) => s.activeId));
+    // Web pages are drawn exactly when their native views are shown (see
+    // NativeWebViews): all of them, stacked with the one in front on top, so
+    // no native web view is ever left on screen without being drawn.
+    final webVisible = ref.watch(webViewsVisibleProvider);
+    final ordered = [...tabs.where((t) => t.id != activeId), ...tabs.where((t) => t.id == activeId)];
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        for (final t in tabs)
+        for (final t in ordered)
           switch (t.page) {
-            InternalPage.history => BrowserHistoryScreen(key: ValueKey(t.id)),
-            InternalPage.bookmarks => BookmarksScreen(key: ValueKey(t.id)),
-            InternalPage.downloads => DownloadsScreen(key: ValueKey(t.id)),
-            InternalPage.settings => BrowserSettingsScreen(key: ValueKey(t.id)),
-            null => BrowserWebView(key: ValueKey(t.id), tabId: t.id, environment: environment),
+            null => Offstage(
+              key: ValueKey(t.id),
+              offstage: !webVisible,
+              child: BrowserWebView(tabId: t.id, environment: environment),
+            ),
+            final page => Offstage(
+              key: ValueKey(t.id),
+              offstage: t.id != activeId,
+              child: switch (page) {
+                InternalPage.history => const BrowserHistoryScreen(),
+                InternalPage.bookmarks => const BookmarksScreen(),
+                InternalPage.downloads => const DownloadsScreen(),
+                InternalPage.settings => const BrowserSettingsScreen(),
+              },
+            ),
           },
       ],
     );
