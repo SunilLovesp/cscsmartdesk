@@ -53,7 +53,7 @@ class _PresetEditorState extends State<_PresetEditor> {
     p.format,
     p.maxKb,
     p.minKb, //
-    p.jpegQuality, p.backgroundColor, p.cropPosition, p.kind,
+    p.jpegQuality, p.backgroundColor, p.cropPosition, p.kind, p.headMinPercent, p.headMaxPercent,
   ];
 
   void _save() {
@@ -62,6 +62,13 @@ class _PresetEditorState extends State<_PresetEditor> {
     }
     if (_p.minKb != null && _p.maxKb != null && _p.minKb! > _p.maxKb!) {
       return setState(() => _error = 'Minimum KB is larger than maximum KB');
+    }
+    if ((_p.headMinPercent == null) != (_p.headMaxPercent == null)) {
+      return setState(() => _error = 'Enter both head-size percentages, or neither');
+    }
+    if (_p.headMinPercent != null &&
+        (_p.headMinPercent! <= 0 || _p.headMaxPercent! > 100 || _p.headMinPercent! >= _p.headMaxPercent!)) {
+      return setState(() => _error = 'Head size: minimum must be below maximum, between 0 and 100%');
     }
     if ((_p.width == null) != (_p.height == null)) {
       return setState(() => _error = 'Enter both width and height, or neither');
@@ -144,6 +151,21 @@ class _PresetEditorState extends State<_PresetEditor> {
                   onChanged: (v) => setState(() => _p = _p.copyWith(cropPosition: v!)),
                 ),
               ]),
+              if (_p.kind == PresetKind.photo)
+                row([
+                  NumberField(
+                    label: 'Head height min %',
+                    hint: 'of photo height',
+                    value: _p.headMinPercent,
+                    onChanged: (v) => setState(() => _p = _p.copyWith(headMinPercent: v)),
+                  ),
+                  NumberField(
+                    label: 'Head height max %',
+                    hint: 'top of hair to chin',
+                    value: _p.headMaxPercent,
+                    onChanged: (v) => setState(() => _p = _p.copyWith(headMaxPercent: v)),
+                  ),
+                ]),
               section('Size'),
               row([
                 NumberField(

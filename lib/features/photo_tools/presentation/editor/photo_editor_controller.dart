@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import '../../../../core/errors/app_exception.dart';
 import '../../../../services/imaging/background_remover.dart';
 import '../../../../services/imaging/crop_math.dart';
+import '../../../../services/imaging/face_finder.dart';
+import '../../../../services/imaging/face_geometry.dart';
 import '../../../../services/imaging/photo_pipeline.dart';
 import '../../../../services/imaging/subject_segmenter.dart';
 import '../../../documents/data/drift_documents_repository.dart';
@@ -48,7 +50,46 @@ class PhotoEditorState {
     this.backgroundColor = 0xFFFFFFFF,
     this.result,
     this.exporting = false,
+    this.sourceSize,
+    this.faces,
+    this.head,
+    this.examBusy = false,
+    this.examMessage,
   });
+
+  /// The photo's size, upright (before the editor's turns and crop).
+  final (int, int)? sourceSize;
+
+  /// Faces found by "Make exam-ready", and the main head measured in pixels
+  /// of the upright photo; null until then.
+  final FaceScan? faces;
+  final HeadPoints? head;
+  final bool examBusy;
+
+  /// Why "Make exam-ready" could not finish.
+  final String? examMessage;
+
+  HeadRule get headRule => headRuleFor(preset);
+
+  /// The exam-photo checklist for the photo as it is set up now; null until
+  /// "Make exam-ready" has looked for the face.
+  List<ExamCheck>? get examChecks {
+    final size = sourceSize;
+    if (faces == null || size == null) return null;
+    final encoded = result?.value?.encoded;
+    return examChecklist(
+      scan: faces,
+      head: head,
+      width: size.$1,
+      height: size.$2,
+      orientation: orientation,
+      crop: crop,
+      whiteBackground: replaceBackground,
+      rule: headRule,
+      withinSize: encoded?.withinLimits,
+      sizeMessage: encoded?.message,
+    );
+  }
 
   /// True while an edited copy is being prepared for another tool.
   final bool exporting;
@@ -112,8 +153,18 @@ class PhotoEditorState {
     int? backgroundColor,
     ValueGetter<AsyncValue<PhotoResult>?>? result,
     bool? exporting,
+    ValueGetter<(int, int)?>? sourceSize,
+    ValueGetter<FaceScan?>? faces,
+    ValueGetter<HeadPoints?>? head,
+    bool? examBusy,
+    ValueGetter<String?>? examMessage,
   }) => PhotoEditorState(
     exporting: exporting ?? this.exporting,
+    sourceSize: sourceSize != null ? sourceSize() : this.sourceSize,
+    faces: faces != null ? faces() : this.faces,
+    head: head != null ? head() : this.head,
+    examBusy: examBusy ?? this.examBusy,
+    examMessage: examMessage != null ? examMessage() : this.examMessage,
     fileName: fileName != null ? fileName() : this.fileName,
     source: source != null ? source() : this.source,
     preview: preview != null ? preview() : this.preview,
@@ -189,10 +240,20 @@ class PhotoEditorController extends Notifier<PhotoEditorState> {
       preview: () => null,
       result: () => null,
       orientation: PhotoOrientation.none,
+      sourceSize: () => null,
+      faces: () => null,
+      head: () => null,
+      examBusy: false,
+      examMessage: () => null,
     );
     try {
       final preview = await buildEditPreview(bytes, PhotoOrientation.none);
-      state = state.copyWith(loading: false, preview: () => preview, crop: _autoCrop(preview, state));
+      state = state.copyWith(
+        loading: false,
+        preview: () => preview,
+        crop: _autoCrop(preview, state),
+        sourceSize: () => (preview.fullWidth, preview.fullHeight),
+      );
       _schedule();
     } catch (e) {
       state = state.copyWith(loading: false, source: () => null, loadError: () => '$e');
@@ -282,6 +343,70 @@ class PhotoEditorController extends Notifier<PhotoEditorState> {
     _schedule();
   }
 
+  // ---- Exam-ready ----
+
+  /// Sets the photo up for an exam or passport form: finds the face,
+  /// straightens it, replaces the background, and crops so the head has the
+  /// preset's size (see [examFraming]). The operator can still adjust it.
+  Future<void> makeExamReady() async {
+    final s = state;
+    final source = s.source, size = s.sourceSize;
+    if (source == null || size == null || s.examBusy) return;
+    state = state.copyWith(examBusy: true, examMessage: () => null);
+    try {
+      final finder = ref.read(faceFinderProvider);
+      if (!finder.isAvailable) throw const AppException('Face finding is not available on this computer.');
+      final scan = await finder.find(source);
+      if (!identical(state.source, source)) return;
+      final face = scan.main;
+      if (face == null) {
+        state = state.copyWith(
+          faces: () => scan,
+          head: () => null,
+          examBusy: false,
+          examMessage: () => 'No face found. Use a clear photo with the face looking at the camera.',
+        );
+        return;
+      }
+      // The person's outline gives the top of the hair and the new background.
+      final segmenter = ref.read(subjectSegmenterProvider);
+      SubjectMask? mask;
+      if (segmenter.isAvailable) {
+        try {
+          mask = await _masks.maskFor(source);
+        } catch (_) {
+          mask = null;
+        }
+      }
+      if (!identical(state.source, source)) return;
+      final head = HeadPoints.measure(face, size.$1, size.$2, mask: mask);
+      final now = state;
+      final framing = examFraming(
+        head: head,
+        width: size.$1,
+        height: size.$2,
+        aspect: now.output.aspect ?? 35 / 45,
+        rule: now.headRule,
+        quarterTurns: now.orientation.quarterTurns,
+        flip: now.orientation.flipHorizontal,
+      );
+      state = now.copyWith(
+        faces: () => scan,
+        head: () => head,
+        replaceBackground: true,
+        removerId: mask != null ? AiBackgroundRemover.kId : PlainBackgroundRemover.kId,
+        backgroundColor: now.preset?.backgroundColor ?? 0xFFFFFFFF,
+        crop: framing.crop,
+        examBusy: false,
+      );
+      await _reorient(framing.orientation, resetCrop: false);
+    } catch (e) {
+      if (identical(state.source, source)) {
+        state = state.copyWith(examBusy: false, examMessage: () => e is AppException ? e.message : '$e');
+      }
+    }
+  }
+
   // ---- Hand-over to other tools ----
 
   /// Renders the current photo with all edits, for Target KB, batch or the
@@ -341,6 +466,12 @@ class PhotoEditorController extends Notifier<PhotoEditorState> {
     aspect: s.output.aspect,
     position: s.preset?.cropPosition ?? CropPosition.center,
   );
+}
+
+/// The preset's head-size rule, or general guidance.
+HeadRule headRuleFor(ImagePreset? preset) {
+  final min = preset?.headMinPercent, max = preset?.headMaxPercent;
+  return min != null && max != null ? HeadRule(min / 100, max / 100) : HeadRule.general;
 }
 
 final photoEditorProvider = NotifierProvider<PhotoEditorController, PhotoEditorState>(PhotoEditorController.new);

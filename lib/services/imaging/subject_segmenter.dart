@@ -25,21 +25,27 @@ abstract interface class SubjectSegmenter {
   Future<SubjectMask?> segment(Uint8List imageBytes);
 }
 
-/// The AI files the Windows app ships with (see the Windows build).
+/// The AI files the Windows app ships with (see windows/ai/fetch.ps1).
 class MattingFiles {
-  const MattingFiles(this.runtime, this.model);
+  const MattingFiles(this.runtime, this.model, {this.faceModel});
   final String runtime;
+
+  /// MODNet, for finding the person.
   final String model;
+
+  /// YuNet, for finding faces; null if missing.
+  final String? faceModel;
 
   /// onnxruntime.dll and models\portrait_matting.onnx next to the app;
   /// null if either is missing (a build without them).
   static MattingFiles? nextToApp() {
     final dir = File(Platform.resolvedExecutable).parent.path;
-    final files = MattingFiles(
-      '$dir${Platform.pathSeparator}onnxruntime.dll',
-      '$dir${Platform.pathSeparator}models${Platform.pathSeparator}portrait_matting.onnx',
-    );
-    return File(files.runtime).existsSync() && File(files.model).existsSync() ? files : null;
+    final sep = Platform.pathSeparator;
+    final runtime = '$dir${sep}onnxruntime.dll';
+    final model = '$dir${sep}models${sep}portrait_matting.onnx';
+    final face = '$dir${sep}models${sep}face_detection_yunet.onnx';
+    if (!File(runtime).existsSync() || !File(model).existsSync()) return null;
+    return MattingFiles(runtime, model, faceModel: File(face).existsSync() ? face : null);
   }
 }
 

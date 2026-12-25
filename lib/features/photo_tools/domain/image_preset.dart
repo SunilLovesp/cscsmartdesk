@@ -83,6 +83,11 @@ abstract class ImagePreset with _$ImagePreset {
     int? backgroundColor,
     @Default(CropPosition.center) CropPosition cropPosition,
 
+    /// Photos: the head (top of the hair to the chin) as a percentage of the
+    /// photo's height, for "Make exam-ready" and its checklist.
+    double? headMinPercent,
+    double? headMaxPercent,
+
     /// URL or description of where these values came from.
     String? source,
     DateTime? lastVerified,

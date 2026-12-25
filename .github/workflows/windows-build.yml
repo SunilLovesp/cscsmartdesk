@@ -55,9 +55,9 @@ jobs:
           }
           Get-ChildItem $out
 
-      # Smart (AI) background removal: ONNX Runtime and the MODNet portrait
-      # model next to the exe, checked by hash (see windows/ai/fetch.ps1).
-      - name: Add the AI background model
+      # AI photo tools: ONNX Runtime, the MODNet portrait model and the YuNet
+      # face model next to the exe, checked by hash (see windows/ai/fetch.ps1).
+      - name: Add the AI models
         shell: pwsh
         run: ./windows/ai/fetch.ps1 -Out build\windows\x64\runner\Release
 
@@ -101,13 +101,14 @@ jobs:
           flutter-version: 3.47.1
           cache: true
       - run: flutter pub get
-      # The AI background model too, so its test runs the real thing on Windows.
-      - name: AI background model for the tests
+      # The AI models too, so their tests run the real thing on Windows.
+      - name: AI models for the tests
         shell: pwsh
         run: |
           ./windows/ai/fetch.ps1 -Out build\ai
           "CSC_ONNX_RUNTIME=$((Resolve-Path build\ai\onnxruntime.dll).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append
           "CSC_MATTING_MODEL=$((Resolve-Path build\ai\models\portrait_matting.onnx).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "CSC_FACE_MODEL=$((Resolve-Path build\ai\models\face_detection_yunet.onnx).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append
       - run: flutter test --reporter expanded
       - name: License protocol and server tests
         shell: pwsh

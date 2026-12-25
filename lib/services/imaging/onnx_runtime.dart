@@ -72,6 +72,8 @@ class OnnxRuntime {
       .asFunction<Pointer<Void> Function(Pointer<Void>, int)>();
   late final _setIntraOpNumThreads = _fn<Pointer<Void> Function(Pointer<Void>, Int32)>(24)
       .asFunction<Pointer<Void> Function(Pointer<Void>, int)>();
+  late final _sessionGetOutputCount = _fn<Pointer<Void> Function(Pointer<Void>, Pointer<Size>)>(31)
+      .asFunction<Pointer<Void> Function(Pointer<Void>, Pointer<Size>)>();
   late final _sessionGetInputName =
       _fn<Pointer<Void> Function(Pointer<Void>, Size, Pointer<Void>, Pointer<Pointer<Utf8>>)>(36)
           .asFunction<Pointer<Void> Function(Pointer<Void>, int, Pointer<Void>, Pointer<Pointer<Utf8>>)>();
@@ -127,8 +129,12 @@ class OnnxRuntime {
   }
 
   /// Runs [model] once on [input] (float32, shape [shape]) and returns the
-  /// first output with its shape.
-  ({Float32List data, List<int> shape}) runOnce(Uint8List model, Float32List input, List<int> shape) {
+  /// first output.
+  OnnxTensor runOnce(Uint8List model, Float32List input, List<int> shape) => runAll(model, input, shape).values.first;
+
+  /// Runs [model] once on [input] and returns every output by name, in the
+  /// model's order.
+  Map<String, OnnxTensor> runAll(Uint8List model, Float32List input, List<int> shape) {
     return using((arena) {
       final out = arena<Pointer<Void>>();
 
@@ -147,7 +153,7 @@ class OnnxRuntime {
         }
         final session = out.value;
         try {
-          return _run1(session, input, shape, arena);
+          return _runSession(session, input, shape, arena);
         } finally {
           _releaseSession(session);
         }
@@ -157,14 +163,23 @@ class OnnxRuntime {
     });
   }
 
-  ({Float32List data, List<int> shape}) _run1(Pointer<Void> session, Float32List input, List<int> shape, Arena arena) {
+  Map<String, OnnxTensor> _runSession(Pointer<Void> session, Float32List input, List<int> shape, Arena arena) {
     final out = arena<Pointer<Void>>();
     _check(_getDefaultAllocator(out));
     final allocator = out.value;
-    final names = arena<Pointer<Utf8>>(2);
-    _check(_sessionGetInputName(session, 0, allocator, names));
-    _check(_sessionGetOutputName(session, 0, allocator, names + 1));
+    final countOut = arena<Size>();
+    _check(_sessionGetOutputCount(session, countOut));
+    final outputCount = countOut.value;
+    final inputName = arena<Pointer<Utf8>>()..value = nullptr;
+    final outputNames = arena<Pointer<Utf8>>(outputCount);
+    for (var i = 0; i < outputCount; i++) {
+      outputNames[i] = nullptr;
+    }
     try {
+      _check(_sessionGetInputName(session, 0, allocator, inputName));
+      for (var i = 0; i < outputCount; i++) {
+        _check(_sessionGetOutputName(session, i, allocator, outputNames + i));
+      }
       _check(_createCpuMemoryInfo(_arenaAllocator, _memTypeDefault, out));
       final memory = out.value;
       try {
@@ -173,39 +188,48 @@ class OnnxRuntime {
         _check(_createTensorWithData(memory, data.cast(), input.length * 4, dims, shape.length, _float, out));
         final inputValue = out.value;
         final inputs = arena<Pointer<Void>>()..value = inputValue;
-        final outputs = arena<Pointer<Void>>()..value = nullptr;
+        final outputs = arena<Pointer<Void>>(outputCount);
+        for (var i = 0; i < outputCount; i++) {
+          outputs[i] = nullptr;
+        }
         try {
-          _check(_run(session, nullptr, names, inputs, 1, names + 1, 1, outputs));
-          final result = outputs.value;
-          try {
-            _check(_getTensorTypeAndShape(result, out));
-            final info = out.value;
-            final List<int> outShape;
-            try {
-              final count = arena<Size>();
-              _check(_getDimensionsCount(info, count));
-              final outDims = arena<Int64>(count.value);
-              _check(_getDimensions(info, outDims, count.value));
-              outShape = List.of(outDims.asTypedList(count.value));
-            } finally {
-              _releaseTensorInfo(info);
-            }
-            _check(_getTensorMutableData(result, out));
-            final length = outShape.fold(1, (a, b) => a * b);
-            return (data: Float32List.fromList(out.value.cast<Float>().asTypedList(length)), shape: outShape);
-          } finally {
-            _releaseValue(result);
-          }
+          _check(_run(session, nullptr, inputName, inputs, 1, outputNames, outputCount, outputs));
+          return {for (var i = 0; i < outputCount; i++) outputNames[i].toDartString(): _read(outputs[i], arena)};
         } finally {
+          for (var i = 0; i < outputCount; i++) {
+            if (outputs[i] != nullptr) _releaseValue(outputs[i]);
+          }
           _releaseValue(inputValue);
         }
       } finally {
         _releaseMemoryInfo(memory);
       }
     } finally {
-      _check(_allocatorFree(allocator, names[0].cast()));
-      _check(_allocatorFree(allocator, names[1].cast()));
+      if (inputName.value != nullptr) _check(_allocatorFree(allocator, inputName.value.cast()));
+      for (var i = 0; i < outputCount; i++) {
+        if (outputNames[i] != nullptr) _check(_allocatorFree(allocator, outputNames[i].cast()));
+      }
     }
+  }
+
+  /// A float output tensor copied into Dart.
+  OnnxTensor _read(Pointer<Void> value, Arena arena) {
+    final out = arena<Pointer<Void>>();
+    _check(_getTensorTypeAndShape(value, out));
+    final info = out.value;
+    final List<int> shape;
+    try {
+      final count = arena<Size>();
+      _check(_getDimensionsCount(info, count));
+      final dims = arena<Int64>(count.value);
+      _check(_getDimensions(info, dims, count.value));
+      shape = List.of(dims.asTypedList(count.value));
+    } finally {
+      _releaseTensorInfo(info);
+    }
+    _check(_getTensorMutableData(value, out));
+    final length = shape.fold(1, (a, b) => a * b);
+    return OnnxTensor(Float32List.fromList(out.value.cast<Float>().asTypedList(length)), shape);
   }
 
   static const _warning = 2; // ORT_LOGGING_LEVEL_WARNING
@@ -218,6 +242,13 @@ class OnnxRuntime {
 final class _OrtApiBase extends Struct {
   external Pointer<NativeFunction<Pointer<Pointer<Void>> Function(Uint32)>> getApi;
   external Pointer<NativeFunction<Pointer<Utf8> Function()>> getVersionString;
+}
+
+/// A float tensor: values in row-major order, and the shape.
+class OnnxTensor {
+  const OnnxTensor(this.data, this.shape);
+  final Float32List data;
+  final List<int> shape;
 }
 
 class OnnxException implements Exception {

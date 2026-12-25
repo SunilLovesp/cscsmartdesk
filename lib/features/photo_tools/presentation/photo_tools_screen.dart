@@ -12,6 +12,7 @@ import 'photo_tools_navigation.dart';
 import 'presets/presets_tab.dart';
 import 'sheet/photo_sheet_controller.dart';
 import 'sheet/photo_sheet_tab.dart';
+import 'signature/signature_tab.dart';
 
 export 'photo_tools_navigation.dart' show PhotoToolsTab;
 
@@ -111,6 +112,7 @@ class _PhotoToolsScreenState extends ConsumerState<PhotoToolsScreen> with Single
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 const PhotoEditorTab(),
+                const SignatureTab(),
                 const CompressorTab(),
                 const BatchTab(),
                 const PhotoSheetTab(),

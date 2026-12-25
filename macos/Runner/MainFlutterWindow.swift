@@ -60,16 +60,19 @@ class MainFlutterWindow: NSWindow {
     visionChannel = FlutterMethodChannel(
       name: "cscsmartdesk/vision", binaryMessenger: flutterViewController.engine.binaryMessenger)
     visionChannel?.setMethodCallHandler { call, result in
-      guard call.method == "subjectMask", let args = call.arguments as? [String: Any],
+      guard call.method == "subjectMask" || call.method == "faces", let args = call.arguments as? [String: Any],
         let bytes = args["bytes"] as? FlutterStandardTypedData
       else {
         result(FlutterMethodNotImplemented)
         return
       }
+      let method = call.method
       DispatchQueue.global(qos: .userInitiated).async {
         let reply: Any?
         do {
-          reply = try SubjectMasker.mask(imageData: bytes.data)
+          reply =
+            method == "faces"
+            ? try SubjectMasker.faces(imageData: bytes.data) : try SubjectMasker.mask(imageData: bytes.data)
         } catch {
           reply = FlutterError(code: "vision", message: error.localizedDescription, details: nil)
         }
@@ -330,25 +333,64 @@ enum SubjectMasker {
   /// Largest side sent to Vision; the mask is scaled up to the photo after.
   static let maxSide = 3072
 
-  /// `{width, height, mask}`: one byte per pixel (255 = subject), upright
-  /// like the photo after its orientation tag is applied. Nil if no subject
-  /// was found.
-  static func mask(imageData: Data) throws -> [String: Any]? {
+  /// The photo upright (orientation tag applied), at most [side] pixels.
+  static func uprightImage(_ imageData: Data, side: Int) throws -> CGImage {
     guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else {
       throw Failure(errorDescription: "The photo could not be read")
     }
     let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
-    let width = props?[kCGImagePropertyPixelWidth] as? Int ?? maxSide
-    let height = props?[kCGImagePropertyPixelHeight] as? Int ?? maxSide
+    let width = props?[kCGImagePropertyPixelWidth] as? Int ?? side
+    let height = props?[kCGImagePropertyPixelHeight] as? Int ?? side
     let options: [CFString: Any] = [
       kCGImageSourceCreateThumbnailFromImageAlways: true,
       kCGImageSourceCreateThumbnailWithTransform: true,
       kCGImageSourceShouldCacheImmediately: true,
-      kCGImageSourceThumbnailMaxPixelSize: min(max(width, height), maxSide),
+      kCGImageSourceThumbnailMaxPixelSize: min(max(width, height), side),
     ]
     guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
       throw Failure(errorDescription: "The photo could not be read")
     }
+    return image
+  }
+
+  /// `{aspect, faces: [{left, top, width, height, eyes: [x1, y1, x2, y2],
+  /// chin, score}]}`, normalised to the upright photo, y down.
+  static func faces(imageData: Data) throws -> [String: Any] {
+    let image = try uprightImage(imageData, side: 2048)
+    let request = VNDetectFaceLandmarksRequest()
+    try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+    var faces: [[String: Any]] = []
+    for face in request.results ?? [] {
+      let box = face.boundingBox  // normalised, origin bottom-left
+      // A landmark point (relative to the box) in the photo, y down.
+      func point(_ p: CGPoint) -> CGPoint {
+        CGPoint(x: box.minX + p.x * box.width, y: 1 - (box.minY + p.y * box.height))
+      }
+      func centre(_ region: VNFaceLandmarkRegion2D?) -> CGPoint? {
+        guard let region = region, region.pointCount > 0 else { return nil }
+        let pts = region.normalizedPoints.map(point)
+        return CGPoint(
+          x: pts.map(\.x).reduce(0, +) / CGFloat(pts.count), y: pts.map(\.y).reduce(0, +) / CGFloat(pts.count))
+      }
+      let marks = face.landmarks
+      guard let eye1 = centre(marks?.leftPupil) ?? centre(marks?.leftEye),
+        let eye2 = centre(marks?.rightPupil) ?? centre(marks?.rightEye)
+      else { continue }
+      // The lowest point of the face outline is the chin.
+      let chin = marks?.faceContour?.normalizedPoints.map(point).map(\.y).max() ?? (1 - box.minY)
+      faces.append([
+        "left": box.minX, "top": 1 - box.maxY, "width": box.width, "height": box.height,
+        "eyes": [eye1.x, eye1.y, eye2.x, eye2.y], "chin": chin, "score": face.confidence,
+      ])
+    }
+    return ["aspect": Double(image.width) / Double(image.height), "faces": faces]
+  }
+
+  /// `{width, height, mask}`: one byte per pixel (255 = subject), upright
+  /// like the photo after its orientation tag is applied. Nil if no subject
+  /// was found.
+  static func mask(imageData: Data) throws -> [String: Any]? {
+    let image = try uprightImage(imageData, side: maxSide)
     let handler = VNImageRequestHandler(cgImage: image, options: [:])
     if #available(macOS 14.0, *) {
       let request = VNGenerateForegroundInstanceMaskRequest()

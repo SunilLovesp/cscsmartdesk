@@ -1,5 +1,5 @@
-CSC SmartDesk uses these for Smart (AI) background removal in Photo tools.
-Photos are processed on this computer only.
+CSC SmartDesk uses these in Photo tools: Smart (AI) background removal and
+exam-ready photos. Photos are processed on this computer only.
 
 portrait_matting.onnx
   MODNet: Trimap-Free Portrait Matting in Real Time
@@ -7,6 +7,11 @@ portrait_matting.onnx
   https://github.com/ZHKKKe/MODNet
   ONNX conversion: https://huggingface.co/Xenova/modnet
   Licensed under the Apache License, Version 2.0 (see MODNet-LICENSE.txt).
+
+face_detection_yunet.onnx
+  YuNet face detector, Copyright (c) 2020 Shiqi Yu
+  https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+  Licensed under the MIT License (see YuNet-LICENSE.txt).
 
 onnxruntime.dll, onnxruntime_providers_shared.dll
   ONNX Runtime, Copyright (c) Microsoft Corporation

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum PhotoToolsTab {
   editor('Photo editor', Icons.tune),
+  signature('Signature', Icons.draw_outlined),
   compressor('Target KB', Icons.compress),
   batch('Batch resize', Icons.photo_library_outlined),
   sheet('Photo sheet', Icons.grid_view),

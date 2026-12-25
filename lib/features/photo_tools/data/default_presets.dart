@@ -85,6 +85,9 @@ List<ImagePreset> defaultPresets() => [
     jpegQuality: 95,
     backgroundColor: _white,
     cropPosition: CropPosition.face,
+    // ICAO 9303 passport photo guidance: head 70–80% of the photo height.
+    headMinPercent: 70,
+    headMaxPercent: 80,
     notes: _unverified,
     builtIn: true,
   ),

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../services/files/file_service.dart';
 import '../../../../services/imaging/background_remover.dart';
+import '../../../../services/imaging/face_finder.dart';
+import '../../../../services/imaging/face_geometry.dart';
 import '../../../../services/imaging/subject_segmenter.dart';
 import '../../../../utils/file_utils.dart';
 import '../../../../widgets/app_card.dart';
@@ -243,34 +246,42 @@ class _CanvasArea extends ConsumerWidget {
   }
 
   static Future<void> _pickFromStudio(BuildContext context, WidgetRef ref) async {
-    final docs = (await ref.read(documentsListProvider.future)).where((d) => d.isImage).toList();
-    if (!context.mounted) return;
-    if (docs.isEmpty) return showAppMessage('There are no images in the Document Studio yet.');
-    final picked = await showDialog<DocumentItem>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Choose an image'),
-        children: [
-          SizedBox(
-            width: 420,
-            height: 360,
-            child: ListView(
-              children: [
-                for (final d in docs)
-                  ListTile(
-                    leading: const Icon(Icons.image_outlined),
-                    title: Text(d.displayName, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(FileUtils.formatBytes(d.sizeBytes)),
-                    onTap: () => Navigator.pop(context, d),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+    final picked = await chooseStudioImage(context, ref);
     if (picked != null) await ref.read(photoEditorProvider.notifier).loadDocument(picked.id);
   }
+}
+
+/// Lets the operator pick an image from the Document Studio.
+Future<DocumentItem?> chooseStudioImage(BuildContext context, WidgetRef ref) async {
+  final docs = (await ref.read(documentsListProvider.future)).where((d) => d.isImage).toList();
+  if (!context.mounted) return null;
+  if (docs.isEmpty) {
+    showAppMessage('There are no images in the Document Studio yet.');
+    return null;
+  }
+  return showDialog<DocumentItem>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: const Text('Choose an image'),
+      children: [
+        SizedBox(
+          width: 420,
+          height: 360,
+          child: ListView(
+            children: [
+              for (final d in docs)
+                ListTile(
+                  leading: const Icon(Icons.image_outlined),
+                  title: Text(d.displayName, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(FileUtils.formatBytes(d.sizeBytes)),
+                  onTap: () => Navigator.pop(context, d),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _StraightenSlider extends StatefulWidget {
@@ -313,6 +324,78 @@ class _StraightenSliderState extends State<_StraightenSlider> {
   }
 }
 
+/// "Make exam-ready" and the checklist for the photo as it is now.
+class _ExamReadyCard extends ConsumerWidget {
+  const _ExamReadyCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(photoEditorProvider);
+    final c = ref.read(photoEditorProvider.notifier);
+    final available = ref.watch(faceFinderProvider).isAvailable;
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final checks = s.examChecks;
+    final rule = s.headRule;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Tooltip(
+          message: available
+              ? 'Finds the face, straightens it, makes the background plain and sizes the head '
+                    '(${(rule.min * 100).round()}–${(rule.max * 100).round()}% of the height)'
+              : 'Face finding is not available on this computer',
+          child: FilledButton.tonalIcon(
+            onPressed: available && !s.examBusy ? c.makeExamReady : null,
+            icon: s.examBusy
+                ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.auto_fix_high, size: 18),
+            label: Text(s.examBusy ? 'Finding the face…' : 'Make exam-ready'),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          s.preset?.kind == PresetKind.photo
+              ? 'Uses the ${s.preset!.name} preset: size, file size and head size.'
+              : 'Choose the portal\'s photo preset first, so size and file size match.',
+          style: theme.textTheme.bodySmall,
+        ),
+        if (s.examMessage != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(s.examMessage!, style: theme.textTheme.bodySmall?.copyWith(color: colors.danger)),
+        ],
+        if (checks != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          for (final check in checks)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    switch (check.level) {
+                      CheckLevel.ok => Icons.check_circle_rounded,
+                      CheckLevel.warn => Icons.warning_amber_rounded,
+                      CheckLevel.fail => Icons.cancel_rounded,
+                    },
+                    size: 16,
+                    color: switch (check.level) {
+                      CheckLevel.ok => colors.success,
+                      CheckLevel.warn => colors.warning,
+                      CheckLevel.fail => colors.danger,
+                    },
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: Text(check.text, style: theme.textTheme.bodySmall)),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
 class _SettingsPanel extends ConsumerWidget {
   const _SettingsPanel();
 
@@ -347,6 +430,7 @@ class _SettingsPanel extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             PresetProvenance(s.preset!),
           ],
+          if (s.hasImage) ...[header('Exam-ready'), const _ExamReadyCard()],
           header('Output'),
           OutputSettingsForm(value: s.output, onChanged: c.updateOutput),
           const SavePresetActions(),
