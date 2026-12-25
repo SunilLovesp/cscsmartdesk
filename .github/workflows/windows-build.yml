@@ -109,6 +109,10 @@ jobs:
           "CSC_ONNX_RUNTIME=$((Resolve-Path build\ai\onnxruntime.dll).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append
           "CSC_MATTING_MODEL=$((Resolve-Path build\ai\models\portrait_matting.onnx).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append
           "CSC_FACE_MODEL=$((Resolve-Path build\ai\models\face_detection_yunet.onnx).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          # A real portrait for the face tests (free Pexels photo, used in
+          # MODNet's examples): drawn faces are not recognised as faces.
+          Invoke-WebRequest -Uri "https://images.pexels.com/photos/5965592/pexels-photo-5965592.jpeg?auto=compress&cs=tinysrgb&w=1024" -OutFile build\ai\portrait.jpg
+          "CSC_MATTING_PHOTO=$((Resolve-Path build\ai\portrait.jpg).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append
       - run: flutter test --reporter expanded
       - name: License protocol and server tests
         shell: pwsh
