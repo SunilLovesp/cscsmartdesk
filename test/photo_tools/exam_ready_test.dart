@@ -19,7 +19,7 @@ import 'package:image/image.dart' as img;
 
 /// Set with the real runtime and models to run them (CI on Windows does):
 ///   CSC_ONNX_RUNTIME, CSC_MATTING_MODEL, CSC_FACE_MODEL
-///   CSC_MATTING_PHOTO (optional photo of a person), CSC_MATTING_OUT (folder)
+///   CSC_MATTING_PHOTO (a real photo of a person), CSC_MATTING_OUT (optional folder)
 final _env = Platform.environment;
 
 /// A face looking straight at the camera, in a 1000×800 photo.
@@ -234,8 +234,7 @@ void main() {
         ],
       );
       addTearDown(c.dispose);
-      final photoPath = _env['CSC_MATTING_PHOTO'];
-      final photo = photoPath != null ? File(photoPath).readAsBytesSync() : _drawnPortrait();
+      final photo = File(_env['CSC_MATTING_PHOTO']!).readAsBytesSync();
       final ctl = c.read(photoEditorProvider.notifier);
       await ctl.loadBytes(photo, 'portrait.jpg');
       ctl.applyPreset(defaultPresets().firstWhere((p) => p.id == 'passport-photo-print'));
@@ -264,31 +263,13 @@ void main() {
       expect(corner.r, greaterThan(240), reason: 'background made white');
     },
     timeout: const Timeout(Duration(minutes: 2)),
-    skip: _env['CSC_ONNX_RUNTIME'] == null || _env['CSC_MATTING_MODEL'] == null || _env['CSC_FACE_MODEL'] == null
-        ? 'Set CSC_ONNX_RUNTIME, CSC_MATTING_MODEL and CSC_FACE_MODEL to run the models'
+    // A real photo: face models do not recognise drawn faces.
+    skip:
+        _env['CSC_ONNX_RUNTIME'] == null ||
+            _env['CSC_MATTING_MODEL'] == null ||
+            _env['CSC_FACE_MODEL'] == null ||
+            _env['CSC_MATTING_PHOTO'] == null
+        ? 'Set CSC_ONNX_RUNTIME, CSC_MATTING_MODEL, CSC_FACE_MODEL and CSC_MATTING_PHOTO to run the models'
         : false,
   );
-}
-
-/// A simple drawn face: skin oval, dark eyes, hair, shoulders.
-Uint8List _drawnPortrait() {
-  final im = img.Image(width: 600, height: 800)..clear(img.ColorRgb8(120, 150, 110));
-  img.fillRect(im, x1: 120, y1: 560, x2: 480, y2: 799, color: img.ColorRgb8(40, 50, 90));
-  img.fillCircle(im, x: 300, y: 290, radius: 140, color: img.ColorRgb8(30, 25, 20));
-  _ellipse(im, 300, 340, 110, 145, img.ColorRgb8(205, 160, 130));
-  for (final x in [255, 345]) {
-    _ellipse(im, x, 310, 18, 9, img.ColorRgb8(250, 250, 250));
-    img.fillCircle(im, x: x, y: 310, radius: 7, color: img.ColorRgb8(40, 30, 20));
-  }
-  _ellipse(im, 300, 420, 35, 10, img.ColorRgb8(150, 70, 70));
-  return img.encodeJpg(im);
-}
-
-void _ellipse(img.Image im, int cx, int cy, int rx, int ry, img.Color colour) {
-  for (var y = cy - ry; y <= cy + ry; y++) {
-    for (var x = cx - rx; x <= cx + rx; x++) {
-      final dx = (x - cx) / rx, dy = (y - cy) / ry;
-      if (dx * dx + dy * dy <= 1) im.setPixel(x, y, colour);
-    }
-  }
 }
