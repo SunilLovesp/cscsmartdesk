@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../services/files/file_service.dart';
+import '../../../../services/imaging/subject_segmenter.dart';
 import '../../../../services/imaging/target_size_encoder.dart';
 import '../../../../widgets/app_card.dart';
 import '../../../../widgets/app_messenger.dart';
@@ -87,7 +88,12 @@ class BatchTab extends ConsumerWidget {
                 OutputSettingsForm(value: s.settings, onChanged: c.setSettings),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Replace plain backgrounds'),
+                  title: const Text('Replace backgrounds'),
+                  subtitle: Text(
+                    ref.watch(subjectSegmenterProvider).isAvailable
+                        ? 'Smart (AI) finds each person; plain walls work best'
+                        : 'Works best with a plain wall or sheet behind the person',
+                  ),
                   value: s.replaceBackground,
                   onChanged: c.setReplaceBackground,
                 ),

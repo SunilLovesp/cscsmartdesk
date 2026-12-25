@@ -5,8 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../core/errors/app_exception.dart';
+import '../../../../services/imaging/background_remover.dart';
 import '../../../../services/imaging/crop_math.dart';
 import '../../../../services/imaging/photo_pipeline.dart';
+import '../../../../services/imaging/subject_segmenter.dart';
 import '../../../documents/data/drift_documents_repository.dart';
 import '../../../documents/presentation/documents_controller.dart';
 import '../../domain/image_preset.dart';
@@ -136,11 +139,27 @@ class PhotoEditorController extends Notifier<PhotoEditorState> {
   static const debounce = Duration(milliseconds: 350);
   Timer? _timer;
   int _job = 0;
+  late SubjectMaskCache _masks;
 
   @override
   PhotoEditorState build() {
     ref.onDispose(() => _timer?.cancel());
-    return const PhotoEditorState();
+    final segmenter = ref.watch(subjectSegmenterProvider);
+    _masks = SubjectMaskCache(segmenter);
+    return PhotoEditorState(removerId: defaultRemoverId(segmenter));
+  }
+
+  /// Smart (AI) where it runs, otherwise plain.
+  static String defaultRemoverId(SubjectSegmenter segmenter) =>
+      segmenter.isAvailable ? AiBackgroundRemover.kId : PlainBackgroundRemover.kId;
+
+  /// The edits, with the subject's mask found first when AI removal is on.
+  Future<PhotoEdits> _editsFor(PhotoEditorState s, Uint8List source) async {
+    final edits = s.edits;
+    if (!edits.usesSubjectMask) return edits;
+    final mask = await _masks.maskFor(source);
+    if (mask == null) throw const AppException(noSubjectFound);
+    return edits.withSubjectMask(mask);
   }
 
   // ---- Loading ----
@@ -183,7 +202,13 @@ class PhotoEditorController extends Notifier<PhotoEditorState> {
   void clear() {
     _timer?.cancel();
     _job++;
-    state = PhotoEditorState(preset: state.preset, output: state.output, backgroundColor: state.backgroundColor);
+    state = PhotoEditorState(
+      preset: state.preset,
+      output: state.output,
+      backgroundColor: state.backgroundColor,
+      removerId: state.removerId,
+      tolerance: state.tolerance,
+    );
   }
 
   // ---- Presets and output ----
@@ -267,7 +292,7 @@ class PhotoEditorController extends Notifier<PhotoEditorState> {
     if (source == null) return null;
     state = state.copyWith(exporting: true);
     try {
-      final rendered = await renderEdited(source, s.edits, dpi: s.output.dpi);
+      final rendered = await renderEdited(source, await _editsFor(s, source), dpi: s.output.dpi);
       final base = s.fileName == null ? 'photo' : p.basenameWithoutExtension(s.fileName!);
       return EditedPhoto(
         bytes: rendered.encoded.bytes,
@@ -301,7 +326,9 @@ class PhotoEditorController extends Notifier<PhotoEditorState> {
     final source = s.source;
     if (source == null) return;
     try {
-      final result = await processPhoto(PhotoJob(source: source, edits: s.edits, encode: s.output.toEncodeSpec()));
+      final edits = await _editsFor(s, source);
+      if (job != _job) return;
+      final result = await processPhoto(PhotoJob(source: source, edits: edits, encode: s.output.toEncodeSpec()));
       if (job == _job) state = state.copyWith(result: () => AsyncData(result));
     } catch (e, st) {
       if (job == _job) state = state.copyWith(result: () => AsyncError(e, st));

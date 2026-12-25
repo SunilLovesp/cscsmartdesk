@@ -42,6 +42,7 @@ class PhotoEdits {
     this.backgroundRemoverId = 'plain',
     this.backgroundTolerance = 0.18,
     this.backgroundColor = 0xFFFFFFFF,
+    this.subjectMask,
   });
 
   final PhotoOrientation orientation;
@@ -60,6 +61,26 @@ class PhotoEdits {
   /// ARGB. Fills the replaced background and any transparent areas. JPEG
   /// has no transparency, so alpha is ignored there.
   final int backgroundColor;
+
+  /// For the AI remover: where the subject is, found beforehand (see
+  /// [SubjectMask]).
+  final SubjectMask? subjectMask;
+
+  PhotoEdits withSubjectMask(SubjectMask? mask) => PhotoEdits(
+    orientation: orientation,
+    crop: crop,
+    targetWidth: targetWidth,
+    targetHeight: targetHeight,
+    brightness: brightness,
+    contrast: contrast,
+    replaceBackground: replaceBackground,
+    backgroundRemoverId: backgroundRemoverId,
+    backgroundTolerance: backgroundTolerance,
+    backgroundColor: backgroundColor,
+    subjectMask: mask,
+  );
+
+  bool get usesSubjectMask => replaceBackground && backgroundRemoverId == AiBackgroundRemover.kId;
 }
 
 class PhotoJob {
@@ -116,7 +137,15 @@ img.Image applyOrientation(img.Image image, PhotoOrientation o) {
 PhotoResult processPhotoSync(PhotoJob job) {
   final source = decodeOriented(job.source);
   final e = job.edits;
-  var image = applyOrientation(source, e.orientation);
+  var image = source;
+  // The mask matches the upright photo, so it goes on before any turning,
+  // straightening or cropping and follows every step after.
+  if (e.usesSubjectMask) {
+    final mask = e.subjectMask;
+    if (mask == null) throw const AppException('The person in the photo has not been found yet.');
+    image = applySubjectMask(image, mask);
+  }
+  image = applyOrientation(image, e.orientation);
 
   final c = e.crop.clampToUnit();
   final cx = (c.left * image.width).round(), cy = (c.top * image.height).round();
@@ -138,9 +167,7 @@ PhotoResult processPhotoSync(PhotoJob job) {
   }
 
   if (e.replaceBackground) {
-    final remover = backgroundRemoverById(e.backgroundRemoverId);
-    if (!remover.isAvailable) throw AppException(remover.unavailableReason ?? 'Background removal unavailable');
-    image = remover.removeBackground(image, tolerance: e.backgroundTolerance);
+    image = backgroundRemoverById(e.backgroundRemoverId).removeBackground(image, tolerance: e.backgroundTolerance);
   }
 
   if (e.brightness != 0 || e.contrast != 0) {
@@ -230,6 +257,7 @@ Future<PhotoResult> processAutoCropped({
         backgroundRemoverId: edits.backgroundRemoverId,
         backgroundTolerance: edits.backgroundTolerance,
         backgroundColor: edits.backgroundColor,
+        subjectMask: edits.subjectMask,
       ),
     ),
   );
@@ -250,6 +278,7 @@ Future<PhotoResult> renderEdited(Uint8List source, PhotoEdits edits, {int dpi = 
       backgroundRemoverId: edits.backgroundRemoverId,
       backgroundTolerance: edits.backgroundTolerance,
       backgroundColor: edits.backgroundColor,
+      subjectMask: edits.subjectMask,
     ),
     encode: EncodeSpec(format: OutputFormat.png, dpi: dpi, pngLevel: 1),
   ),

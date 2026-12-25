@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
+import '../../../../services/imaging/background_remover.dart';
 import '../../../../services/imaging/photo_pipeline.dart';
+import '../../../../services/imaging/subject_segmenter.dart';
 import '../../../../utils/file_utils.dart';
 import '../../domain/image_preset.dart';
 import '../../domain/output_settings.dart';
@@ -148,12 +150,16 @@ class BatchController extends Notifier<BatchState> {
       _put(snapshot.copyWith(state: BatchItemState.working));
       final s = state;
       try {
+        final source = await snapshot.read();
+        final mask = s.replaceBackground ? await _subjectMask(source) : null;
         final r = await processAutoCropped(
-          source: await snapshot.read(),
+          source: source,
           edits: PhotoEdits(
             targetWidth: s.settings.widthPx,
             targetHeight: s.settings.heightPx,
             replaceBackground: s.replaceBackground,
+            backgroundRemoverId: mask == null ? PlainBackgroundRemover.kId : AiBackgroundRemover.kId,
+            subjectMask: mask,
             backgroundColor: s.background,
           ),
           encode: s.settings.toEncodeSpec(),
@@ -173,6 +179,18 @@ class BatchController extends Notifier<BatchState> {
       }
     }
     state = state.copyWith(running: false);
+  }
+
+  /// The person's mask by AI where available; null means use the plain
+  /// background method (no AI here, or nobody was found).
+  Future<SubjectMask?> _subjectMask(Uint8List source) async {
+    final segmenter = ref.read(subjectSegmenterProvider);
+    if (!segmenter.isAvailable) return null;
+    try {
+      return await segmenter.segment(source);
+    } catch (_) {
+      return null;
+    }
   }
 }
 

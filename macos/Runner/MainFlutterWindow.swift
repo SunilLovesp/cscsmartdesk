@@ -2,6 +2,7 @@ import Cocoa
 import FlutterMacOS
 import ImageCaptureCore
 import ImageIO
+import Vision
 import WebKit
 
 class MainFlutterWindow: NSWindow {
@@ -56,10 +57,31 @@ class MainFlutterWindow: NSWindow {
       }
     }
 
+    visionChannel = FlutterMethodChannel(
+      name: "cscsmartdesk/vision", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    visionChannel?.setMethodCallHandler { call, result in
+      guard call.method == "subjectMask", let args = call.arguments as? [String: Any],
+        let bytes = args["bytes"] as? FlutterStandardTypedData
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let reply: Any?
+        do {
+          reply = try SubjectMasker.mask(imageData: bytes.data)
+        } catch {
+          reply = FlutterError(code: "vision", message: error.localizedDescription, details: nil)
+        }
+        DispatchQueue.main.async { result(reply) }
+      }
+    }
+
     super.awakeFromNib()
   }
 
   private var heicChannel: FlutterMethodChannel?
+  private var visionChannel: FlutterMethodChannel?
 
   /// An iPhone photo (HEIC / HEIF) as a JPEG at full size, turned upright
   /// from its orientation tag (Apple's ImageIO reads HEIC natively).
@@ -294,5 +316,78 @@ final class ScannerBridge: NSObject, ICDeviceBrowserDelegate, ICScannerDeviceDel
 
   func scannerDevice(_ scanner: ICScannerDevice, didCompleteScanWithError error: (any Error)?) {
     finish(error: error?.localizedDescription)
+  }
+}
+
+/// Photo tools: finds the person (or main subject) in a photo with Apple's
+/// on-device Vision framework, so the background can be replaced whatever it
+/// is. Nothing leaves the Mac.
+enum SubjectMasker {
+  struct Failure: LocalizedError {
+    let errorDescription: String?
+  }
+
+  /// Largest side sent to Vision; the mask is scaled up to the photo after.
+  static let maxSide = 3072
+
+  /// `{width, height, mask}`: one byte per pixel (255 = subject), upright
+  /// like the photo after its orientation tag is applied. Nil if no subject
+  /// was found.
+  static func mask(imageData: Data) throws -> [String: Any]? {
+    guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else {
+      throw Failure(errorDescription: "The photo could not be read")
+    }
+    let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+    let width = props?[kCGImagePropertyPixelWidth] as? Int ?? maxSide
+    let height = props?[kCGImagePropertyPixelHeight] as? Int ?? maxSide
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceShouldCacheImmediately: true,
+      kCGImageSourceThumbnailMaxPixelSize: min(max(width, height), maxSide),
+    ]
+    guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+      throw Failure(errorDescription: "The photo could not be read")
+    }
+    let handler = VNImageRequestHandler(cgImage: image, options: [:])
+    if #available(macOS 14.0, *) {
+      let request = VNGenerateForegroundInstanceMaskRequest()
+      try handler.perform([request])
+      guard let observation = request.results?.first, !observation.allInstances.isEmpty else { return nil }
+      let buffer = try observation.generateScaledMaskForImage(
+        forInstances: observation.allInstances, from: handler)
+      return pack(buffer)
+    }
+    let request = VNGeneratePersonSegmentationRequest()
+    request.qualityLevel = .accurate
+    request.outputPixelFormat = kCVPixelFormatType_OneComponent8
+    try handler.perform([request])
+    guard let observation = request.results?.first else { return nil }
+    return pack(observation.pixelBuffer)
+  }
+
+  /// A one-channel mask (8-bit or float) as tightly packed bytes.
+  static func pack(_ buffer: CVPixelBuffer) -> [String: Any]? {
+    CVPixelBufferLockBaseAddress(buffer, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(buffer) else { return nil }
+    let w = CVPixelBufferGetWidth(buffer), h = CVPixelBufferGetHeight(buffer)
+    let rowBytes = CVPixelBufferGetBytesPerRow(buffer)
+    let format = CVPixelBufferGetPixelFormatType(buffer)
+    var out = Data(count: w * h)
+    out.withUnsafeMutableBytes { (dst: UnsafeMutableRawBufferPointer) in
+      let d = dst.bindMemory(to: UInt8.self)
+      for y in 0..<h {
+        let row = base.advanced(by: y * rowBytes)
+        if format == kCVPixelFormatType_OneComponent32Float {
+          let r = row.assumingMemoryBound(to: Float32.self)
+          for x in 0..<w { d[y * w + x] = UInt8(max(0, min(255, (r[x] * 255).rounded()))) }
+        } else {
+          let r = row.assumingMemoryBound(to: UInt8.self)
+          for x in 0..<w { d[y * w + x] = r[x] }
+        }
+      }
+    }
+    return ["width": w, "height": h, "mask": FlutterStandardTypedData(bytes: out)]
   }
 }

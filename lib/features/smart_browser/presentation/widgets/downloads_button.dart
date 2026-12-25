@@ -112,11 +112,16 @@ class _DownloadsPanel extends ConsumerWidget {
                 child: Text('Nothing downloaded yet.', textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
               )
             else
+              // Not a ListView: menus measure their contents, which a lazy
+              // list cannot report.
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 360),
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [for (final d in downloads.take(8)) DownloadRow(download: d)],
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [for (final d in downloads.take(8)) DownloadRow(download: d)],
+                  ),
                 ),
               ),
           ],

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../services/files/file_service.dart';
 import '../../../../services/imaging/background_remover.dart';
+import '../../../../services/imaging/subject_segmenter.dart';
 import '../../../../utils/file_utils.dart';
 import '../../../../widgets/app_card.dart';
 import '../../../../widgets/app_messenger.dart';
@@ -319,6 +320,8 @@ class _SettingsPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(photoEditorProvider);
     final c = ref.read(photoEditorProvider.notifier);
+    final segmenter = ref.watch(subjectSegmenterProvider);
+    final smart = s.removerId == AiBackgroundRemover.kId;
     final theme = Theme.of(context);
     Widget header(String text) => Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
@@ -351,7 +354,11 @@ class _SettingsPanel extends ConsumerWidget {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Replace background'),
-            subtitle: const Text('Works best with a plain wall or sheet behind the person'),
+            subtitle: Text(
+              segmenter.isAvailable
+                  ? 'Smart (AI) finds the person on any background'
+                  : 'Works best with a plain wall or sheet behind the person',
+            ),
             value: s.replaceBackground,
             onChanged: (v) => c.setBackground(replace: v),
           ),
@@ -360,28 +367,40 @@ class _SettingsPanel extends ConsumerWidget {
               spacing: AppSpacing.sm,
               children: [
                 for (final r in backgroundRemovers)
-                  Tooltip(
-                    message: r.isAvailable ? r.description : r.unavailableReason!,
-                    child: ChoiceChip(
-                      label: Text(r.label),
-                      selected: s.removerId == r.id,
-                      onSelected: r.isAvailable ? (_) => c.setBackground(removerId: r.id) : null,
+                  if (r is! AiBackgroundRemover || segmenter.isAvailable)
+                    Tooltip(
+                      message: r.description,
+                      child: ChoiceChip(
+                        label: Text(r.label),
+                        selected: s.removerId == r.id,
+                        onSelected: (_) => c.setBackground(removerId: r.id),
+                      ),
                     ),
-                  ),
               ],
             ),
-            _AdjustSlider(
-              label: 'Sensitivity',
-              icon: Icons.tune,
-              value: s.tolerance,
-              min: 0.05,
-              max: 0.4,
-              onChanged: (v) => c.setBackground(tolerance: v),
-            ),
-            Text(
-              'Raise sensitivity if background is left behind; lower it if hair or clothing is removed.',
-              style: theme.textTheme.bodySmall,
-            ),
+            if (smart)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Text(
+                  'Finds the person automatically, on this computer. If part of the person is cut off, '
+                  'try "Plain background".',
+                  style: theme.textTheme.bodySmall,
+                ),
+              )
+            else ...[
+              _AdjustSlider(
+                label: 'Sensitivity',
+                icon: Icons.tune,
+                value: s.tolerance,
+                min: 0.05,
+                max: 0.4,
+                onChanged: (v) => c.setBackground(tolerance: v),
+              ),
+              Text(
+                'Raise sensitivity if background is left behind; lower it if hair or clothing is removed.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
           ],
           Text('Background colour', style: theme.textTheme.bodySmall),
