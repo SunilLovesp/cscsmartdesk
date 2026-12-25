@@ -9,6 +9,8 @@ import 'package:uuid/uuid.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/providers/core_providers.dart';
 import '../../utils/file_utils.dart';
+import '../../widgets/app_messenger.dart';
+import '../imaging/heic_converter.dart';
 import '../storage/app_directories.dart';
 
 /// Result of copying an external file into app-managed storage.
@@ -36,26 +38,54 @@ class ManagedFile {
 /// not survive a restart, and on both platforms the original may be moved or
 /// deleted by the operator.
 class FileService {
-  FileService(this._dirs, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+  FileService(this._dirs, {Uuid? uuid, this.heic, this.onProblem}) : _uuid = uuid ?? const Uuid();
 
   final AppDirectories _dirs;
   final Uuid _uuid;
+
+  /// Turns iPhone (HEIC) photos into JPEGs; null: HEIC is not accepted.
+  final HeicConverter? heic;
+
+  /// Tells the operator about a photo that could not be converted.
+  final void Function(String problem)? onProblem;
 
   /// Opens the native picker. Returns local paths; empty if cancelled.
   Future<List<String>> pickImportableFiles() async {
     final files = await FilePicker.pickFiles(
       dialogTitle: 'Select documents or images',
       type: FileType.custom,
-      allowedExtensions: FileUtils.importableExtensions.toList(),
+      allowedExtensions: heic == null ? FileUtils.importableExtensions.toList() : FileUtils.pickableExtensions,
     );
-    return [for (final f in files) ?f.path];
+    final paths = [for (final f in files) ?f.path];
+    final converter = heic;
+    if (converter == null) return paths;
+    return prepareIncomingPaths(paths, converter: converter, supportDir: _dirs.support, report: onProblem);
   }
 
-  /// Copies [sourcePath] into managed storage.
+  /// Copies [sourcePath] into managed storage. An iPhone (HEIC) photo is
+  /// stored as a JPEG of the same name.
   Future<ManagedFile> importFile(String sourcePath, {bool deleteSource = false}) async {
     final source = File(sourcePath);
     if (!await source.exists()) {
       throw AppException('File not found: ${p.basename(sourcePath)}');
+    }
+    final converter = heic;
+    if (converter != null && FileUtils.isHeic(sourcePath)) {
+      final converted = await convertHeicPaths(
+        [sourcePath],
+        converter: converter,
+        outDir: convertedPhotosDir(_dirs.support),
+      );
+      if (converted.paths.isEmpty) throw AppException(converted.problems.first);
+      final managed = await importFile(converted.paths.single, deleteSource: true);
+      if (deleteSource) await source.delete();
+      return ManagedFile(
+        id: managed.id,
+        relativePath: managed.relativePath,
+        originalPath: deleteSource ? null : sourcePath,
+        displayName: managed.displayName,
+        sizeBytes: managed.sizeBytes,
+      );
     }
     if (!FileUtils.isImportable(sourcePath)) {
       throw AppException('Unsupported file type: ${p.basename(sourcePath)}');
@@ -122,4 +152,10 @@ extension SaveMany on FileService {
   }
 }
 
-final fileServiceProvider = Provider<FileService>((ref) => FileService(ref.watch(appDirectoriesProvider)));
+final fileServiceProvider = Provider<FileService>(
+  (ref) => FileService(
+    ref.watch(appDirectoriesProvider),
+    heic: ref.watch(heicConverterProvider),
+    onProblem: (problem) => showAppMessage(problem, error: true),
+  ),
+);

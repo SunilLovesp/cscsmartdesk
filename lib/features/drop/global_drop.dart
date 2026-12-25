@@ -7,9 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/navigation/app_sections.dart';
+import '../../core/providers/core_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../services/imaging/heic_converter.dart';
 import '../../utils/file_utils.dart';
+import '../../widgets/app_messenger.dart';
 import '../backup/data/backup_archive.dart';
 import '../crm/presentation/crm_dialogs.dart';
 import '../customers/presentation/customer_privacy.dart';
@@ -293,12 +296,20 @@ class _GlobalDropCatcherState extends ConsumerState<GlobalDropCatcher> {
       onDragDone: (details) {
         setState(() => _hovering = false);
         if (DropZoneRegistry.covers(details.globalPosition)) return; // a drop area took it
-        final paths = [
+        final dropped = [
           for (final f in details.files)
             if (f.path.isNotEmpty) f.path,
         ];
-        final ctx = rootNavigatorKey.currentContext;
-        if (paths.isNotEmpty && ctx != null) showOpenWith(ctx, ref, paths);
+        // iPhone (HEIC) photos become JPEGs before anything is offered.
+        prepareIncomingPaths(
+          dropped,
+          converter: ref.read(heicConverterProvider),
+          supportDir: ref.read(appDirectoriesProvider).support,
+          report: (problem) => showAppMessage(problem, error: true),
+        ).then((paths) {
+          final ctx = rootNavigatorKey.currentContext;
+          if (paths.isNotEmpty && ctx != null && ctx.mounted) showOpenWith(ctx, ref, paths);
+        });
       },
       child: Stack(
         children: [

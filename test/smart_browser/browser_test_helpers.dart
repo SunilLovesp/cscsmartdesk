@@ -87,6 +87,11 @@ class FakePage implements PageCommands {
 
   @override
   Future<Object?> evaluate(String js) async => null;
+
+  @override
+  Future<void> applyAdBlocking({required bool on, required Set<String> paused, bool reload = false}) async => calls.add(
+    'ads ${on ? 'on' : 'off'}${paused.isEmpty ? '' : ' paused:${paused.join(',')}'}${reload ? ' reload' : ''}',
+  );
 }
 
 /// Visits in memory.

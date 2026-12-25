@@ -15,6 +15,8 @@ class BrowserSettings {
     this.askWhereToSave = false,
     this.restoreTabs = true,
     this.startPage = true,
+    this.blockAds = true,
+    this.adBlockPaused = const {},
   });
 
   final HistoryRetention historyRetention;
@@ -29,18 +31,28 @@ class BrowserSettings {
   /// New tabs (and Home) show the SmartDesk start page; otherwise Google.
   final bool startPage;
 
+  /// Block ad networks and hide ad slots (never on government sites).
+  final bool blockAds;
+
+  /// Sites where the operator paused ad blocking (a site that misbehaves).
+  final Set<String> adBlockPaused;
+
   BrowserSettings copyWith({
     HistoryRetention? historyRetention,
     bool? showBookmarksBar,
     bool? askWhereToSave,
     bool? restoreTabs,
     bool? startPage,
+    bool? blockAds,
+    Set<String>? adBlockPaused,
   }) => BrowserSettings(
     historyRetention: historyRetention ?? this.historyRetention,
     showBookmarksBar: showBookmarksBar ?? this.showBookmarksBar,
     askWhereToSave: askWhereToSave ?? this.askWhereToSave,
     restoreTabs: restoreTabs ?? this.restoreTabs,
     startPage: startPage ?? this.startPage,
+    blockAds: blockAds ?? this.blockAds,
+    adBlockPaused: adBlockPaused ?? this.adBlockPaused,
   );
 
   Map<String, Object?> toJson() => {
@@ -49,6 +61,8 @@ class BrowserSettings {
     'askWhereToSave': askWhereToSave,
     'restoreTabs': restoreTabs,
     'startPage': startPage,
+    'blockAds': blockAds,
+    'adBlockPaused': adBlockPaused.toList()..sort(),
   };
 
   static BrowserSettings fromJson(Map<String, Object?> j) => BrowserSettings(
@@ -57,6 +71,8 @@ class BrowserSettings {
     askWhereToSave: j['askWhereToSave'] as bool? ?? false,
     restoreTabs: j['restoreTabs'] as bool? ?? true,
     startPage: j['startPage'] as bool? ?? true,
+    blockAds: j['blockAds'] as bool? ?? true,
+    adBlockPaused: {...?(j['adBlockPaused'] as List?)?.cast<String>()},
   );
 }
 
@@ -89,6 +105,13 @@ class BrowserSettingsController extends Notifier<BrowserSettings> {
   Future<void> setRestoreTabs(bool value) => _save(state.copyWith(restoreTabs: value));
 
   Future<void> setStartPage(bool value) => _save(state.copyWith(startPage: value));
+
+  Future<void> setBlockAds(bool value) => _save(state.copyWith(blockAds: value));
+
+  /// Pauses (or resumes) ad blocking on [host].
+  Future<void> setAdBlockPaused(String host, {required bool paused}) => _save(
+    state.copyWith(adBlockPaused: paused ? {...state.adBlockPaused, host} : ({...state.adBlockPaused}..remove(host))),
+  );
 }
 
 final browserSettingsProvider = NotifierProvider<BrowserSettingsController, BrowserSettings>(

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
@@ -15,6 +16,32 @@ final _log = Logger('NativeWebViews');
 /// Flutter, so nothing is needed there.
 abstract final class NativeWebViews {
   static const _channel = MethodChannel('cscsmartdesk/webviews');
+
+  /// Each [sync] bumps this; older pending re-sends then stop.
+  static var _generation = 0;
+
+  /// Delays after which [sync] sends the same state again.
+  @visibleForTesting
+  static const resendAfter = [Duration(milliseconds: 150), Duration(milliseconds: 600), Duration(milliseconds: 1500)];
+
+  /// Shows or hides the web views now, and again after the next frame and
+  /// shortly after. A web view being attached, moved or created while the
+  /// browser comes back (another module was in front) can miss a single
+  /// call and stay hidden over a blank browser; sending the state again
+  /// once things settle puts it right. A newer call cancels the re-sends.
+  static void sync(bool visible) {
+    if (defaultTargetPlatform != TargetPlatform.macOS) return;
+    final generation = ++_generation;
+    void send() {
+      if (generation == _generation) setVisible(visible);
+    }
+
+    send();
+    SchedulerBinding.instance.addPostFrameCallback((_) => send());
+    for (final delay in resendAfter) {
+      Future.delayed(delay, send);
+    }
+  }
 
   static Future<void> setVisible(bool visible) async {
     if (defaultTargetPlatform != TargetPlatform.macOS) return;

@@ -145,6 +145,32 @@ class BrowserSettingsScreen extends ConsumerWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           ),
+          section('Ads'),
+          SwitchListTile(
+            value: s.blockAds,
+            onChanged: (v) async {
+              await settings.setBlockAds(v);
+              ref.read(browserTabsProvider.notifier).applyAdBlocking();
+            },
+            title: const Text('Block ads and ad trackers'),
+            subtitle: const Text(
+              'Ad networks are blocked and ad boxes hidden (also YouTube banners and sponsored cards; video ads that '
+              'YouTube plays inside the video may still appear). Government sites are never changed.',
+            ),
+          ),
+          for (final host in (s.adBlockPaused.toList()..sort()))
+            ListTile(
+              leading: const Icon(Icons.remove_moderator_outlined),
+              title: Text(host),
+              subtitle: const Text('Ad blocking paused here'),
+              trailing: TextButton(
+                onPressed: () async {
+                  await settings.setAdBlockPaused(host, paused: false);
+                  ref.read(browserTabsProvider.notifier).applyAdBlocking();
+                },
+                child: const Text('Block again'),
+              ),
+            ),
           section('Downloads'),
           SwitchListTile(
             value: s.askWhereToSave,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -10,7 +11,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../widgets/app_messenger.dart';
+import '../../data/repositories/browser_settings_repository.dart';
 import '../../data/repositories/site_permissions_repository.dart';
+import '../../domain/ad_block_list.dart';
 import '../../domain/browser_url_policy.dart';
 import '../../domain/models/browser_tab.dart';
 import '../../services/download_service.dart';
@@ -20,33 +23,58 @@ import '../providers/downloads_provider.dart';
 
 final _log = Logger('SmartBrowser');
 
+/// macOS: requests to ad networks are refused, except on government sites
+/// and sites where ad blocking is paused.
+List<ContentBlocker> adContentBlockers(Set<String> paused) => [
+  for (final domain in adHosts)
+    ContentBlocker(
+      trigger: ContentBlockerTrigger(
+        urlFilter: adHostPattern(domain),
+        unlessDomain: ['*gov.in', '*nic.in', for (final h in paused) '*$h'],
+      ),
+      action: ContentBlockerAction(type: ContentBlockerActionType.BLOCK),
+    ),
+];
+
+/// The script that hides ad slots, as a user script.
+UserScript adHidingUserScript(Set<String> paused) => UserScript(
+  groupName: 'smartdesk-adblock',
+  source: adHidingScript(paused),
+  injectionTime: UserScriptInjectionTime.AT_DOCUMENT_END,
+  forMainFrameOnly: true,
+);
+
 /// What Safari 18 on macOS sends (Apple keeps the macOS version at 10_15_7).
 const safariUserAgent =
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15';
 
 /// Settings for a page; [private] keeps its cookies and site data in
 /// memory, apart from other tabs, dropped when it closes.
-InAppWebViewSettings browserSettings({bool private = false}) => InAppWebViewSettings(
-  incognito: private,
-  // macOS: identify as Safari. WKWebView's own name lacks the Safari part,
-  // and sites such as WhatsApp Web then refuse it ("works with Safari 15+").
-  userAgent: defaultTargetPlatform == TargetPlatform.macOS ? safariUserAgent : null,
-  // Every navigation goes through [decideUrl].
-  useShouldOverrideUrlLoading: true,
-  // Files go to Downloads and the Document Studio (see onDownloadStarting).
-  useOnDownloadStart: true,
-  // Pop-ups only from a click, never opened by a script on its own.
-  javaScriptCanOpenWindowsAutomatically: false,
-  mediaPlaybackRequiresUserGesture: true,
-  allowsBackForwardNavigationGestures: true,
-  // Web Inspector only in debug builds.
-  isInspectable: kDebugMode,
-  // WebView2: SmartDesk shows its own error page, and never saves
-  // passwords or form entries (Aadhaar numbers, OTPs) in the profile.
-  disableDefaultErrorPage: true,
-  generalAutofillEnabled: false,
-  passwordAutosaveEnabled: false,
-);
+InAppWebViewSettings browserSettings({bool private = false, bool blockAds = false, Set<String> paused = const {}}) =>
+    InAppWebViewSettings(
+      incognito: private,
+      // Ad blocking: WebKit content rules (macOS); request checks (Windows).
+      contentBlockers: defaultTargetPlatform == TargetPlatform.macOS && blockAds ? adContentBlockers(paused) : null,
+      useShouldInterceptRequest: defaultTargetPlatform == TargetPlatform.windows && blockAds,
+      // macOS: identify as Safari. WKWebView's own name lacks the Safari part,
+      // and sites such as WhatsApp Web then refuse it ("works with Safari 15+").
+      userAgent: defaultTargetPlatform == TargetPlatform.macOS ? safariUserAgent : null,
+      // Every navigation goes through [decideUrl].
+      useShouldOverrideUrlLoading: true,
+      // Files go to Downloads and the Document Studio (see onDownloadStarting).
+      useOnDownloadStart: true,
+      // Pop-ups only from a click, never opened by a script on its own.
+      javaScriptCanOpenWindowsAutomatically: false,
+      mediaPlaybackRequiresUserGesture: true,
+      allowsBackForwardNavigationGestures: true,
+      // Web Inspector only in debug builds.
+      isInspectable: kDebugMode,
+      // WebView2: SmartDesk shows its own error page, and never saves
+      // passwords or form entries (Aadhaar numbers, OTPs) in the profile.
+      disableDefaultErrorPage: true,
+      generalAutofillEnabled: false,
+      passwordAutosaveEnabled: false,
+    );
 
 /// One tab's page: the system web view plus SmartDesk's error page. Each
 /// tab has its own, so each keeps its own history.
@@ -85,6 +113,19 @@ class _WebPageCommands implements PageCommands {
 
   @override
   Future<Object?> evaluate(String js) => _web.evaluateJavascript(source: js);
+
+  @override
+  Future<void> applyAdBlocking({required bool on, required Set<String> paused, bool reload = false}) async {
+    await _web.setSettings(
+      settings: InAppWebViewSettings(
+        contentBlockers: defaultTargetPlatform == TargetPlatform.macOS ? (on ? adContentBlockers(paused) : []) : null,
+        useShouldInterceptRequest: defaultTargetPlatform == TargetPlatform.windows ? on : null,
+      ),
+    );
+    await _web.removeUserScriptsByGroupName(groupName: 'smartdesk-adblock');
+    if (on) await _web.addUserScript(userScript: adHidingUserScript(paused));
+    if (reload) await _web.reload();
+  }
 
   /// Builds the files in the page; then drops them on WhatsApp's open chat
   /// (its own drop handling shows the send preview), or puts them in the
@@ -224,12 +265,24 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
     },
   );
 
+  /// Ad-blocking settings when this page was created.
+  late final BrowserSettings _ads = ref.read(browserSettingsProvider);
+
+  /// Windows: refuses requests to ad networks (macOS uses content rules).
+  WebResourceResponse? _onRequest(InAppWebViewController c, WebResourceRequest request) {
+    final settings = ref.read(browserSettingsProvider);
+    if (!settings.blockAds || !isAdHost(request.url.host)) return null;
+    final page = ref.read(browserTabProvider(_id))?.url.host ?? '';
+    if (isProtectedHost(page) || settings.adBlockPaused.contains(page)) return null;
+    return WebResourceResponse(statusCode: 403, reasonPhrase: 'Blocked', contentType: 'text/plain', data: Uint8List(0));
+  }
+
   void _created(InAppWebViewController c) {
     _tabs.attach(_id, _commands = _WebPageCommands(c, _find));
     final zoom = ref.read(browserTabProvider(_id))?.zoom ?? 1.0;
     if (zoom != 1.0) _commands!.setZoom(zoom);
     // A new native view starts visible: match the browser's current state.
-    NativeWebViews.setVisible(ref.read(webViewsVisibleProvider));
+    NativeWebViews.sync(ref.read(webViewsVisibleProvider));
     // An address set between the first frame and now.
     final tab = ref.read(browserTabProvider(_id));
     if (tab != null && tab.loadRequest != _initial.loadRequest) _commands!.load(tab.url);
@@ -408,7 +461,13 @@ class _BrowserWebViewState extends ConsumerState<BrowserWebView> {
           // A pop-up takes over the engine's window; otherwise start at the tab's address.
           windowId: windowId,
           initialUrlRequest: windowId == null ? URLRequest(url: WebUri.uri(_initial.url)) : null,
-          initialSettings: browserSettings(private: _initial.private),
+          initialSettings: browserSettings(
+            private: _initial.private,
+            blockAds: _ads.blockAds,
+            paused: _ads.adBlockPaused,
+          ),
+          initialUserScripts: UnmodifiableListView([if (_ads.blockAds) adHidingUserScript(_ads.adBlockPaused)]),
+          shouldInterceptRequest: _onRequest,
           findInteractionController: _find,
           onWebViewCreated: _created,
           shouldOverrideUrlLoading: _onNavigate,

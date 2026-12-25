@@ -104,7 +104,7 @@ class DocumentsActions {
     final errors = <String>[];
     final duplicates = <String>[];
     for (final path in expandImportPaths(paths)) {
-      if (!FileUtils.isImportable(path)) {
+      if (!FileUtils.isImportable(path) && !FileUtils.isHeic(path)) {
         skipped.add(p.basename(path));
         continue;
       }

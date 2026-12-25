@@ -69,11 +69,12 @@ class _SmartBrowserHostState extends ConsumerState<SmartBrowserHost> {
     if (old.visible && !widget.visible) ref.read(browserTabsProvider.notifier).releaseFocus();
   }
 
-  /// Tells the rest of the browser whether it is on screen. Leaving the
-  /// browser hides the native web views at once (macOS); the provider is
-  /// updated right after this build (providers cannot change during it).
+  /// Tells the rest of the browser whether it is on screen. The native web
+  /// views (macOS) are shown or hidden at once, without waiting for the
+  /// provider, which is updated right after this build (providers cannot
+  /// change during it).
   void _report(bool show) {
-    if (!show) NativeWebViews.setVisible(false);
+    NativeWebViews.sync(show && internalPageOf(ref.read(browserProvider).url) == null);
     Future.microtask(() {
       if (mounted) ref.read(browserOnScreenProvider.notifier).set(show);
     });
@@ -94,7 +95,7 @@ class _SmartBrowserHostState extends ConsumerState<SmartBrowserHost> {
     }
     _wasWhatsApp = whatsapp;
     // macOS: hide the native web views whenever they are not drawn.
-    ref.listen(webViewsVisibleProvider, (_, visible) => NativeWebViews.setVisible(visible));
+    ref.listen(webViewsVisibleProvider, (_, visible) => NativeWebViews.sync(visible));
     return Stack(
       fit: StackFit.expand,
       children: [

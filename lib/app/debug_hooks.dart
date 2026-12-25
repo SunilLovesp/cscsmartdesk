@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image/image.dart' as img;
 
 import '../features/smart_browser/presentation/providers/browser_tabs_provider.dart';
+import '../services/imaging/heic_converter.dart';
 
 var _registered = false;
 
@@ -41,6 +43,18 @@ void registerDebugHooks(Ref ref, GoRouter router) {
       (name: params['name'] ?? 'test.pdf', mimeType: 'application/pdf', bytes: utf8.encode('%PDF-1.4 test')),
     ], whatsapp: params['whatsapp'] == 'true');
     return developer.ServiceExtensionResponse.result(jsonEncode({'result': result}));
+  });
+  // Converts a HEIC photo as SmartDesk would and describes the JPEG.
+  developer.registerExtension('ext.smartdesk.heic', (method, params) async {
+    try {
+      final jpeg = await ref.read(heicConverterProvider).toJpeg(params['path'] ?? '');
+      final image = img.decodeJpg(jpeg);
+      return developer.ServiceExtensionResponse.result(
+        jsonEncode({'bytes': jpeg.length, 'width': image?.width, 'height': image?.height}),
+      );
+    } catch (e) {
+      return developer.ServiceExtensionResponse.result(jsonEncode({'error': '$e'}));
+    }
   });
   // The native web views' state (macOS): hidden, place, site.
   developer.registerExtension('ext.smartdesk.webviews', (method, params) async {

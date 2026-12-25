@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,8 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../services/pdf/pdf_combiner.dart';
 import '../../../services/pdf/pdf_compressor.dart';
 import '../../../services/pdf/pdf_engine.dart';
+import '../../../services/pdf/stamp_geometry.dart';
+import '../../../services/pdf/stamp_image.dart';
 import '../../../utils/file_utils.dart';
 import '../../../widgets/app_messenger.dart';
 import '../../../widgets/pdf_password_dialog.dart';
@@ -316,6 +320,237 @@ class _MakePdfDialogState extends State<_MakePdfDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         FilledButton(onPressed: _done, child: const Text('Make PDF')),
+      ],
+    );
+  }
+}
+
+/// What the Self-attest dialog asks for.
+typedef AttestOptions = ({DocumentItem? signature, List<String> lines, bool allPages, StampCorner corner, double size});
+
+/// Self-attestation: the customer's signature with "Self-attested", the
+/// date and an optional purpose, on the document's pages. Saved as a new
+/// PDF "name (self-attested)" filed with the original; the original is
+/// kept as it is.
+Future<void> selfAttest(BuildContext context, WidgetRef ref, DocumentItem doc) async {
+  if (!doc.isPdf && !doc.isImage) {
+    showAppMessage('Choose a PDF or an image.');
+    return;
+  }
+  final all = ref.read(documentsListProvider).value ?? const <DocumentItem>[];
+  // Signatures of this customer first, then other signatures, then other images.
+  int rank(DocumentItem d) => switch ((d.docType == DocType.signature, d.customerId == doc.customerId)) {
+    (true, true) => 0,
+    (true, false) => 1,
+    (false, true) => 2,
+    _ => 3,
+  };
+  final candidates = [
+    for (final d in all)
+      if (d.isImage && d.id != doc.id) d,
+  ]..sort((a, b) => rank(a).compareTo(rank(b)));
+  final options = await showDialog<AttestOptions>(
+    context: context,
+    builder: (_) => _AttestDialog(signatures: candidates),
+  );
+  if (options == null || !context.mounted) return;
+
+  final repo = ref.read(documentsRepositoryProvider);
+  final engine = ref.read(pdfEngineProvider);
+  final busy = _Busy(context, 'Adding the stamp…');
+  try {
+    final source = await repo.fileFor(doc).readAsBytes();
+    var pdf = doc.isPdf ? source : await engine.imagesToPdf([source], fitA4: true, marginMm: 8);
+    final signature = options.signature == null ? null : await repo.fileFor(options.signature!).readAsBytes();
+    final stampPng = await Isolate.run(() => composeStamp(signature: signature, lines: options.lines));
+    // Pages to stamp; a protected PDF asks for its password.
+    String? password;
+    var wrong = false;
+    while (true) {
+      try {
+        final opened = await engine.open(pdf, name: doc.displayName, password: password);
+        final count = opened.pages.length;
+        await opened.dispose();
+        pdf = await engine.stamp(
+          pdf,
+          stampPng: stampPng,
+          pages: options.allPages ? {for (var i = 0; i < count; i++) i} : {0},
+          corner: options.corner,
+          widthFraction: options.size,
+          password: password,
+        );
+        break;
+      } on PdfPasswordRequired catch (e) {
+        busy.hide();
+        password = context.mounted
+            ? await askPdfPassword(context, doc.displayName, wrong: wrong || e.wrongPassword)
+            : null;
+        if (password == null) return;
+        if (context.mounted) busy.show();
+        wrong = true;
+      }
+    }
+    final stem = doc.displayName.contains('.')
+        ? doc.displayName.substring(0, doc.displayName.lastIndexOf('.'))
+        : doc.displayName;
+    final made = await ref
+        .read(documentsActionsProvider)
+        .importBytes(pdf, '$stem (self-attested).pdf', DocumentSource.photoTools);
+    if (doc.customerId != null) {
+      await repo.update(
+        made.id,
+        DocumentChanges(customerId: doc.customerId, serviceId: doc.serviceId, docType: doc.docType),
+      );
+    }
+    ref.read(docSelectionProvider.notifier).set({made.id});
+    showAppMessage('Saved "${made.displayName}" in Document Studio. The original is unchanged.');
+  } on AppException catch (e) {
+    showAppMessage(e.message, error: true);
+  } catch (e, st) {
+    _log.warning('Self-attesting failed', e, st);
+    showAppMessage('The stamp could not be added.', error: true);
+  } finally {
+    busy.hide();
+  }
+}
+
+class _AttestDialog extends StatefulWidget {
+  const _AttestDialog({required this.signatures});
+  final List<DocumentItem> signatures;
+
+  @override
+  State<_AttestDialog> createState() => _AttestDialogState();
+}
+
+class _AttestDialogState extends State<_AttestDialog> {
+  late DocumentItem? _signature = widget.signatures.where((d) => d.docType == DocType.signature).firstOrNull;
+  var _selfAttested = true;
+  var _date = true;
+  final _purpose = TextEditingController();
+  var _allPages = true;
+  var _corner = StampCorner.bottomRight;
+  var _size = 0.3;
+
+  @override
+  void dispose() {
+    _purpose.dispose();
+    super.dispose();
+  }
+
+  String get _today {
+    final n = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(n.day)}-${two(n.month)}-${n.year}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final purpose = _purpose.text.trim();
+    final lines = [if (_selfAttested) 'Self-attested', if (_date) _today, if (purpose.isNotEmpty) 'For $purpose only'];
+    return AlertDialog(
+      title: const Text('Self-attest'),
+      content: SizedBox(
+        width: 520,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonFormField<DocumentItem?>(
+                initialValue: _signature,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: "Customer's signature (from Document Studio)"),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('No signature (text only)')),
+                  for (final d in widget.signatures)
+                    DropdownMenuItem(
+                      value: d,
+                      child: Text(
+                        '${d.displayName}${d.docType == DocType.signature ? '  (signature)' : ''}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (d) => setState(() => _signature = d),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _selfAttested,
+                onChanged: (v) => setState(() => _selfAttested = v ?? false),
+                title: const Text('"Self-attested"'),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _date,
+                onChanged: (v) => setState(() => _date = v ?? false),
+                title: Text("Today's date ($_today)"),
+              ),
+              TextField(
+                controller: _purpose,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  labelText: 'Purpose (optional)',
+                  hintText: 'e.g. passport application',
+                  helperText: 'Adds "For … only", so the copy cannot be reused elsewhere',
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('All pages')),
+                      ButtonSegment(value: false, label: Text('First page')),
+                    ],
+                    selected: {_allPages},
+                    onSelectionChanged: (s) => setState(() => _allPages = s.first),
+                  ),
+                  SegmentedButton<StampCorner>(
+                    segments: const [
+                      ButtonSegment(value: StampCorner.bottomLeft, label: Text('Bottom left')),
+                      ButtonSegment(value: StampCorner.bottomRight, label: Text('Bottom right')),
+                    ],
+                    selected: {_corner},
+                    onSelectionChanged: (s) => setState(() => _corner = s.first),
+                  ),
+                  SegmentedButton<double>(
+                    segments: const [
+                      ButtonSegment(value: 0.22, label: Text('Small')),
+                      ButtonSegment(value: 0.3, label: Text('Medium')),
+                      ButtonSegment(value: 0.4, label: Text('Large')),
+                    ],
+                    selected: {_size},
+                    onSelectionChanged: (s) => setState(() => _size = s.first),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'A new PDF is saved next to the original (which is not changed). The page text stays as it is.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(
+          onPressed: lines.isEmpty && _signature == null
+              ? null
+              : () => Navigator.pop<AttestOptions>(context, (
+                  signature: _signature,
+                  lines: lines,
+                  allPages: _allPages,
+                  corner: _corner,
+                  size: _size,
+                )),
+          child: const Text('Add stamp'),
+        ),
       ],
     );
   }

@@ -339,6 +339,12 @@ class _DocumentArea extends ConsumerWidget {
             icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
             label: Text(selected.length == 1 ? 'Make PDF' : 'Combine into one PDF'),
           ),
+        if (selected.length == 1 && (selected.single.isPdf || selected.single.isImage))
+          TextButton.icon(
+            onPressed: () => selfAttest(context, ref, selected.single),
+            icon: const Icon(Icons.approval_outlined, size: 18),
+            label: const Text('Self-attest…'),
+          ),
         if (selected.length == 1 && selected.single.isPdf)
           TextButton.icon(
             onPressed: () => compressInPdfTools(context, ref, selected.single),
@@ -626,7 +632,7 @@ class _DetailPanelState extends ConsumerState<_DetailPanel> {
     final picked = await FilePicker.pickFiles(
       dialogTitle: 'Choose the new version of ${widget.doc.displayName}',
       type: FileType.custom,
-      allowedExtensions: FileUtils.importableExtensions.toList(),
+      allowedExtensions: FileUtils.pickableExtensions,
     );
     final path = picked.isEmpty ? null : picked.first.path;
     if (path == null) return;
@@ -635,7 +641,7 @@ class _DetailPanelState extends ConsumerState<_DetailPanel> {
   }
 
   Future<void> _dropVersion(String path) async {
-    if (FileSystemEntity.isDirectorySync(path) || !FileUtils.isImportable(path)) {
+    if (FileSystemEntity.isDirectorySync(path) || !(FileUtils.isImportable(path) || FileUtils.isHeic(path))) {
       return showAppMessage('Drop a PDF or image to save it as a new version', error: true);
     }
     final ok = await showDialog<bool>(

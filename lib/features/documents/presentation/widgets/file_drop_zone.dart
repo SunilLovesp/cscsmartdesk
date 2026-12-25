@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/core_providers.dart';
+import '../../../../services/imaging/heic_converter.dart';
+import '../../../../widgets/app_messenger.dart';
+
 /// Files dropped on the app outside any drop zone and sent to a zone by the
 /// "Open with" chooser: the zone with [id] receives them when it is shown.
 class PendingDrop {
@@ -99,7 +103,18 @@ class _FileDropZoneState extends ConsumerState<FileDropZone> {
     final id = widget.dropId;
     if (id == null || !mounted) return;
     final paths = ref.read(pendingDropProvider.notifier).take(id);
-    if (paths != null && paths.isNotEmpty) widget.onFiles(paths);
+    if (paths != null && paths.isNotEmpty) _deliver(paths);
+  }
+
+  /// Hands the files to the drop area, iPhone (HEIC) photos as JPEGs.
+  Future<void> _deliver(List<String> paths) async {
+    final ready = await prepareIncomingPaths(
+      paths,
+      converter: ref.read(heicConverterProvider),
+      supportDir: ref.read(appDirectoriesProvider).support,
+      report: (problem) => showAppMessage(problem, error: true),
+    );
+    if (ready.isNotEmpty && mounted) widget.onFiles(ready);
   }
 
   @override
@@ -125,7 +140,7 @@ class _FileDropZoneState extends ConsumerState<FileDropZone> {
           for (final f in details.files)
             if (f.path.isNotEmpty) f.path,
         ];
-        if (paths.isNotEmpty) widget.onFiles(paths);
+        if (paths.isNotEmpty) _deliver(paths);
       },
       child: Stack(
         children: [

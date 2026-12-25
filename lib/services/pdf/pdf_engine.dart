@@ -12,6 +12,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../imaging/crop_math.dart';
+import 'stamp_geometry.dart';
 
 /// The PDF needs a password, or the one given was wrong.
 class PdfPasswordRequired extends AppException {
@@ -162,6 +163,85 @@ class PdfEngine {
       });
       await doc.reloadPages();
       return await doc.encodePdf();
+    } finally {
+      await doc.dispose();
+    }
+  }
+
+  /// Puts [stampPng] (a PNG; transparency kept) on [pages] (0-based) at
+  /// [corner], upright as the page is seen. The page content is untouched:
+  /// text stays selectable. Returns the new PDF.
+  Future<Uint8List> stamp(
+    Uint8List pdf, {
+    required Uint8List stampPng,
+    required Set<int> pages,
+    StampCorner corner = StampCorner.bottomRight,
+    double widthFraction = 0.3,
+    String? password,
+  }) async {
+    final decoded = await Isolate.run(() => img.decodePng(stampPng));
+    if (decoded == null) throw const AppException('The stamp image could not be read.');
+    final rgba = decoded.convert(numChannels: 4);
+    final iw = rgba.width, ih = rgba.height;
+    // PDFium wants BGRA rows.
+    final bgra = Uint8List(iw * ih * 4);
+    var i = 0;
+    for (final px in rgba) {
+      bgra[i++] = px.b.toInt();
+      bgra[i++] = px.g.toInt();
+      bgra[i++] = px.r.toInt();
+      bgra[i++] = px.a.toInt();
+    }
+    final doc = await open(pdf, name: 'stamp', password: password);
+    try {
+      final api = pdfium.getPdfium(modulePath: Pdfrx.pdfiumModulePath);
+      await doc.useNativeDocumentHandle((handle) {
+        final d = pdfium.FPDF_DOCUMENT.fromAddress(handle);
+        final box = calloc<ffi.Float>(4);
+        final buffer = calloc<ffi.Uint8>(bgra.length);
+        buffer.asTypedList(bgra.length).setAll(0, bgra);
+        final bitmap = api.FPDFBitmap_CreateEx(iw, ih, pdfium.FPDFBitmap_BGRA, buffer.cast(), iw * 4);
+        try {
+          for (final index in pages) {
+            if (index < 0 || index >= doc.pages.length) continue;
+            final page = api.FPDF_LoadPage(d, index);
+            if (page == ffi.nullptr) continue;
+            try {
+              final has =
+                  api.FPDFPage_GetCropBox(page, box, box + 1, box + 2, box + 3) != 0 ||
+                  api.FPDFPage_GetMediaBox(page, box, box + 1, box + 2, box + 3) != 0;
+              if (!has) continue;
+              final m = stampMatrix(
+                left: box[0],
+                bottom: box[1],
+                right: box[2],
+                top: box[3],
+                quarterTurns: api.FPDFPage_GetRotation(page),
+                imageWidth: iw,
+                imageHeight: ih,
+                corner: corner,
+                widthFraction: widthFraction,
+              );
+              final image = api.FPDFPageObj_NewImageObj(d);
+              if (api.FPDFImageObj_SetBitmap(ffi.nullptr, 0, image, bitmap) == 0) {
+                api.FPDFPageObj_Destroy(image);
+                continue;
+              }
+              api.FPDFImageObj_SetMatrix(image, m[0], m[1], m[2], m[3], m[4], m[5]);
+              api.FPDFPage_InsertObject(page, image);
+              api.FPDFPage_GenerateContent(page);
+            } finally {
+              api.FPDF_ClosePage(page);
+            }
+          }
+        } finally {
+          api.FPDFBitmap_Destroy(bitmap);
+          calloc.free(buffer);
+          calloc.free(box);
+        }
+      });
+      await doc.reloadPages();
+      return await doc.encodePdf(removeSecurity: password != null);
     } finally {
       await doc.dispose();
     }

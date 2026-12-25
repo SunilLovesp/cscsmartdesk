@@ -298,7 +298,7 @@ class DownloadsController extends Notifier<List<BrowserDownload>> {
     final size = await file.length();
     var studio = StudioResult.notADocument;
     String? documentId;
-    if (FileUtils.isImportable(file.path)) {
+    if (FileUtils.isImportable(file.path) || FileUtils.isHeic(file.path)) {
       try {
         final result = await ref.read(documentsRepositoryProvider).importFile(file.path, DocumentSource.browser);
         documentId = (result.item ?? result.duplicateOf)?.id;

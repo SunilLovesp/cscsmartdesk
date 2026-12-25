@@ -60,6 +60,10 @@ abstract interface class PageCommands {
 
   /// Runs [js] in the page and returns its value (debug checks only).
   Future<Object?> evaluate(String js);
+
+  /// Turns ad blocking on or off for this page ([paused]: sites where it is
+  /// paused), and reloads it if [reload].
+  Future<void> applyAdBlocking({required bool on, required Set<String> paused, bool reload = false});
 }
 
 /// A file handed to a web page.
@@ -438,6 +442,15 @@ class BrowserTabsController extends Notifier<BrowserSession> {
     unawaited(_pages[previous]?.releaseFocus());
     await forgetSavedTabs();
     return n;
+  }
+
+  /// Ad blocking changed (turned on/off, paused for a site): every open page
+  /// takes the new setting; the page in front reloads to show it.
+  void applyAdBlocking() {
+    final s = ref.read(browserSettingsProvider);
+    for (final MapEntry(key: id, value: page) in _pages.entries) {
+      page.applyAdBlocking(on: s.blockAds, paused: s.adBlockPaused, reload: id == state.activeId);
+    }
   }
 
   /// Forgets the tabs saved for the next start.

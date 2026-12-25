@@ -1,6 +1,7 @@
 import Cocoa
 import FlutterMacOS
 import ImageCaptureCore
+import ImageIO
 import WebKit
 
 class MainFlutterWindow: NSWindow {
@@ -34,7 +35,53 @@ class MainFlutterWindow: NSWindow {
       result(self?.setWebViewsVisible(visible) ?? 0)
     }
 
+    heicChannel = FlutterMethodChannel(
+      name: "cscsmartdesk/heic", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    heicChannel?.setMethodCallHandler { call, result in
+      guard call.method == "toJpeg", let args = call.arguments as? [String: Any],
+        let path = args["path"] as? String
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let jpeg = MainFlutterWindow.heicToJpeg(path: path)
+        DispatchQueue.main.async {
+          if let jpeg = jpeg {
+            result(FlutterStandardTypedData(bytes: jpeg))
+          } else {
+            result(FlutterError(code: "unreadable", message: "The photo could not be read", details: nil))
+          }
+        }
+      }
+    }
+
     super.awakeFromNib()
+  }
+
+  private var heicChannel: FlutterMethodChannel?
+
+  /// An iPhone photo (HEIC / HEIF) as a JPEG at full size, turned upright
+  /// from its orientation tag (Apple's ImageIO reads HEIC natively).
+  static func heicToJpeg(path: String) -> Data? {
+    guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
+    let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+    let width = props?[kCGImagePropertyPixelWidth] as? Int ?? 4096
+    let height = props?[kCGImagePropertyPixelHeight] as? Int ?? 4096
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: max(width, height),
+    ]
+    guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+    let data = NSMutableData()
+    guard let destination = CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil) else {
+      return nil
+    }
+    CGImageDestinationAddImage(
+      destination, image, [kCGImageDestinationLossyCompressionQuality: 0.92] as CFDictionary)
+    guard CGImageDestinationFinalize(destination) else { return nil }
+    return data as Data
   }
 
   private var webViewsChannel: FlutterMethodChannel?
@@ -49,7 +96,8 @@ class MainFlutterWindow: NSWindow {
       if let web = view as? WKWebView {
         let f = web.convert(web.bounds, to: nil)
         out.append([
-          "hidden": web.isHiddenOrHasHiddenAncestor, "x": f.origin.x, "y": f.origin.y, "w": f.width,
+          "hidden": web.isHiddenOrHasHiddenAncestor, "selfHidden": web.isHidden,
+          "inWindow": web.window != nil, "x": f.origin.x, "y": f.origin.y, "w": f.width,
           "h": f.height, "url": web.url?.host ?? "",
         ])
         return

@@ -18,6 +18,13 @@ abstract final class FileUtils {
   static bool isPdf(String path) => pdfExtensions.contains(extensionOf(path));
   static bool isImportable(String path) => importableExtensions.contains(extensionOf(path));
 
+  /// iPhone photos (HEIC / HEIF): converted to JPEG when they come in.
+  static const heicExtensions = {'heic', 'heif'};
+  static bool isHeic(String path) => heicExtensions.contains(extensionOf(path));
+
+  /// What the file pickers offer: everything importable, and HEIC photos.
+  static List<String> get pickableExtensions => [...importableExtensions, ...heicExtensions];
+
   static String formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
     const units = ['KB', 'MB', 'GB', 'TB'];
