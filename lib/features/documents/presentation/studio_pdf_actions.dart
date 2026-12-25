@@ -1,0 +1,322 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:logging/logging.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/navigation/app_sections.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../services/pdf/pdf_combiner.dart';
+import '../../../services/pdf/pdf_compressor.dart';
+import '../../../services/pdf/pdf_engine.dart';
+import '../../../utils/file_utils.dart';
+import '../../../widgets/app_messenger.dart';
+import '../../../widgets/pdf_password_dialog.dart';
+import '../../pdf_tools/presentation/pdf_tools_navigation.dart';
+import '../../pdf_tools/presentation/pdf_workspace_controller.dart';
+import '../data/drift_documents_repository.dart';
+import '../domain/document_item.dart';
+import '../domain/documents_repository.dart';
+import 'documents_controller.dart';
+import 'organizer.dart';
+
+final _log = Logger('StudioPdf');
+
+/// Size limits portals commonly set, in KB.
+const sizeLimitsKb = [100, 200, 500, 1024, 2048];
+
+String _kb(int kb) => kb >= 1024 ? '${kb ~/ 1024} MB' : '$kb KB';
+
+/// What the Make PDF dialog asks for.
+typedef MakePdfOptions = ({List<DocumentItem> order, String name, int? limitKb, bool grayscale});
+
+/// Document Studio → one PDF: the selected PDFs and images, in the order
+/// chosen, optionally under a portal's size limit. Saved in the Studio and
+/// filed to the customer when all of them belong to one.
+Future<void> makePdfFromDocuments(BuildContext context, WidgetRef ref, List<DocumentItem> selected) async {
+  final usable = [
+    for (final d in selected)
+      if (d.isPdf || d.isImage) d,
+  ];
+  if (usable.isEmpty) {
+    showAppMessage('Choose PDFs or images.');
+    return;
+  }
+  final options = await showDialog<MakePdfOptions>(
+    context: context,
+    builder: (_) => _MakePdfDialog(docs: usable),
+  );
+  if (options == null || !context.mounted) return;
+
+  final repo = ref.read(documentsRepositoryProvider);
+  final engine = ref.read(pdfEngineProvider);
+  final busy = _Busy(context, options.limitKb == null ? 'Combining…' : 'Combining and compressing…');
+  try {
+    final inputs = <CombineInput>[
+      for (final d in options.order) (name: d.displayName, bytes: await repo.fileFor(d).readAsBytes(), isPdf: d.isPdf),
+    ];
+    var bytes = await combineDocuments(
+      engine,
+      inputs,
+      askPassword: (name, {required wrong}) async {
+        busy.hide();
+        final p = context.mounted ? await askPdfPassword(context, name, wrong: wrong) : null;
+        if (context.mounted) busy.show();
+        return p;
+      },
+    );
+    PdfCompressResult? compressed;
+    if (options.limitKb != null) {
+      compressed = await ref
+          .read(pdfCompressorProvider)
+          .compress(bytes, PdfCompressOptions(targetBytes: options.limitKb! * 1024, grayscale: options.grayscale));
+      bytes = compressed.bytes;
+    }
+    final doc = await ref
+        .read(documentsActionsProvider)
+        .importBytes(bytes, '${options.name}.pdf', DocumentSource.photoTools);
+    // All from one customer (and service): the new PDF is filed with them.
+    final customers = {for (final d in options.order) d.customerId};
+    final services = {for (final d in options.order) d.serviceId};
+    if (customers.length == 1 && customers.single != null) {
+      await repo.update(
+        doc.id,
+        DocumentChanges(customerId: customers.single, serviceId: services.length == 1 ? services.single : null),
+      );
+    }
+    ref.read(docSelectionProvider.notifier).set({doc.id});
+    final size = FileUtils.formatBytes(bytes.length);
+    showAppMessage(switch (compressed?.status) {
+      null || PdfCompressStatus.unchanged => 'Saved "${doc.displayName}" ($size) in Document Studio.',
+      PdfCompressStatus.ok => 'Saved "${doc.displayName}" ($size, under ${_kb(options.limitKb!)}) in Document Studio.',
+      PdfCompressStatus.aboveTarget =>
+        'Saved "${doc.displayName}" ($size). ${_kb(options.limitKb!)} could not be reached: this is the smallest. '
+            'Try black and white, or fewer pages.',
+    });
+  } on CombineCancelled {
+    // Password prompt cancelled.
+  } on AppException catch (e) {
+    showAppMessage(e.message, error: true);
+  } catch (e, st) {
+    _log.warning('Making the PDF failed', e, st);
+    showAppMessage('The PDF could not be made.', error: true);
+  } finally {
+    busy.hide();
+  }
+}
+
+/// Opens the selected PDFs and images in PDF Tools → Organise (to reorder,
+/// rotate, crop, split or merge pages).
+Future<void> openInPdfTools(BuildContext context, WidgetRef ref, List<DocumentItem> selected) async {
+  final repo = ref.read(documentsRepositoryProvider);
+  final paths = [
+    for (final d in selected)
+      if (d.isPdf || d.isImage) repo.fileFor(d).path,
+  ];
+  if (paths.isEmpty) {
+    showAppMessage('Choose PDFs or images.');
+    return;
+  }
+  ref.read(pdfToolsNavProvider.notifier).show(PdfToolsTab.organize);
+  context.go(AppSections.pdfTools.path);
+  await ref
+      .read(pdfWorkspaceProvider.notifier)
+      .addFiles(paths, askPassword: (name, {required wrong}) => askPdfPassword(context, name, wrong: wrong));
+}
+
+/// Opens one PDF in PDF Tools → Compress.
+Future<void> compressInPdfTools(BuildContext context, WidgetRef ref, DocumentItem doc) async {
+  final bytes = await ref.read(documentsRepositoryProvider).fileFor(doc).readAsBytes();
+  ref.read(pdfToolsNavProvider.notifier).compress(bytes, doc.displayName);
+  if (context.mounted) context.go(AppSections.pdfTools.path);
+}
+
+/// A "working…" dialog that can step aside for a password prompt.
+class _Busy {
+  _Busy(this._context, this._label) {
+    show();
+  }
+  final BuildContext _context;
+  final String _label;
+  var _shown = false;
+
+  void show() {
+    if (_shown) return;
+    _shown = true;
+    showDialog<void>(
+      context: _context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const SizedBox.square(dimension: 24, child: CircularProgressIndicator()),
+              const SizedBox(width: AppSpacing.lg),
+              Text(_label),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void hide() {
+    if (!_shown) return;
+    _shown = false;
+    if (_context.mounted) Navigator.of(_context, rootNavigator: true).pop();
+  }
+}
+
+class _MakePdfDialog extends StatefulWidget {
+  const _MakePdfDialog({required this.docs});
+  final List<DocumentItem> docs;
+
+  @override
+  State<_MakePdfDialog> createState() => _MakePdfDialogState();
+}
+
+class _MakePdfDialogState extends State<_MakePdfDialog> {
+  late final List<DocumentItem> _order = [...widget.docs];
+  late final _name = TextEditingController(text: _defaultName());
+  final _customKb = TextEditingController();
+  int? _limitKb;
+  var _custom = false;
+  var _grayscale = false;
+  String? _error;
+
+  String _defaultName() {
+    if (widget.docs.length == 1) return _stem(widget.docs.single.displayName);
+    final now = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return 'Documents ${now.year}-${two(now.month)}-${two(now.day)}';
+  }
+
+  static String _stem(String name) {
+    final dot = name.lastIndexOf('.');
+    return dot > 0 ? name.substring(0, dot) : name;
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _customKb.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final name = FileUtils.sanitizeFileName(_name.text.trim());
+    int? limit = _limitKb;
+    if (_custom) {
+      limit = int.tryParse(_customKb.text.trim());
+      if (limit == null || limit < 20) {
+        setState(() => _error = 'Enter a size in KB (at least 20).');
+        return;
+      }
+    }
+    Navigator.pop<MakePdfOptions>(context, (order: _order, name: name, limitKb: limit, grayscale: _grayscale));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AlertDialog(
+      title: const Text('Make one PDF'),
+      content: SizedBox(
+        width: 520,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Order (drag to change)', style: theme.textTheme.labelLarge),
+            const SizedBox(height: AppSpacing.xs),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 220),
+              child: ReorderableListView.builder(
+                shrinkWrap: true,
+                buildDefaultDragHandles: false,
+                itemCount: _order.length,
+                onReorderItem: (from, to) => setState(() => _order.insert(to, _order.removeAt(from))),
+                itemBuilder: (_, i) => ListTile(
+                  key: ValueKey(_order[i].id),
+                  dense: true,
+                  leading: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_indicator_rounded)),
+                  title: Text(_order[i].displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  trailing: Icon(_order[i].isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: 18),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'Name of the new PDF', suffixText: '.pdf'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text('Size limit (as the portal asks)', style: theme.textTheme.labelLarge),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                ChoiceChip(
+                  label: const Text('No limit'),
+                  selected: _limitKb == null && !_custom,
+                  onSelected: (_) => setState(() {
+                    _limitKb = null;
+                    _custom = false;
+                  }),
+                ),
+                for (final kb in sizeLimitsKb)
+                  ChoiceChip(
+                    label: Text('Under ${_kb(kb)}'),
+                    selected: _limitKb == kb && !_custom,
+                    onSelected: (_) => setState(() {
+                      _limitKb = kb;
+                      _custom = false;
+                    }),
+                  ),
+                ChoiceChip(
+                  label: const Text('Other…'),
+                  selected: _custom,
+                  onSelected: (_) => setState(() => _custom = true),
+                ),
+              ],
+            ),
+            if (_custom)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: SizedBox(
+                  width: 180,
+                  child: TextField(
+                    controller: _customKb,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: InputDecoration(labelText: 'Under', suffixText: 'KB', errorText: _error),
+                  ),
+                ),
+              ),
+            if (_limitKb != null || _custom) ...[
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _grayscale,
+                onChanged: (v) => setState(() => _grayscale = v ?? false),
+                title: const Text('Black and white'),
+                subtitle: const Text('Much smaller for scanned documents'),
+              ),
+              Text(
+                'To fit the limit, pages become images: text can no longer be selected. A PDF already under '
+                'the limit is kept as it is.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(onPressed: _done, child: const Text('Make PDF')),
+      ],
+    );
+  }
+}

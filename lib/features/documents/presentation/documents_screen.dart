@@ -31,6 +31,7 @@ import 'document_import.dart';
 import 'document_thumbnail.dart';
 import 'documents_controller.dart';
 import 'organizer.dart';
+import 'studio_pdf_actions.dart';
 import 'widgets/file_drop_zone.dart';
 
 /// Smart Document Studio: imported and scanned documents organised in
@@ -330,6 +331,26 @@ class _DocumentArea extends ConsumerWidget {
           icon: const Icon(Icons.usb, size: 18),
           label: const Text('Export to USB'),
         ),
+        // PDF: one combined PDF (optionally under a portal's size limit),
+        // or on to PDF Tools.
+        if (selected.any((d) => d.isPdf || d.isImage))
+          TextButton.icon(
+            onPressed: () => makePdfFromDocuments(context, ref, selected),
+            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+            label: Text(selected.length == 1 ? 'Make PDF' : 'Combine into one PDF'),
+          ),
+        if (selected.length == 1 && selected.single.isPdf)
+          TextButton.icon(
+            onPressed: () => compressInPdfTools(context, ref, selected.single),
+            icon: const Icon(Icons.compress, size: 18),
+            label: const Text('Compress'),
+          ),
+        if (selected.any((d) => d.isPdf || d.isImage))
+          TextButton.icon(
+            onPressed: () => openInPdfTools(context, ref, selected),
+            icon: const Icon(Icons.dashboard_customize_outlined, size: 18),
+            label: const Text('Open in PDF Tools'),
+          ),
         TextButton.icon(
           onPressed: () => _confirmDelete(context, ref, selected),
           icon: Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.error),
