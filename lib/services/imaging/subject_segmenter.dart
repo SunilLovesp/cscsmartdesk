@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:isolate';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
@@ -6,6 +9,7 @@ import '../../core/errors/app_exception.dart';
 import '../../core/platform/app_platform.dart';
 import '../../core/providers/core_providers.dart';
 import 'background_remover.dart';
+import 'portrait_matting.dart';
 
 final _log = Logger('SubjectSegmenter');
 
@@ -21,26 +25,66 @@ abstract interface class SubjectSegmenter {
   Future<SubjectMask?> segment(Uint8List imageBytes);
 }
 
-/// macOS: Apple's Vision framework, built in and on-device (macOS 14+ finds
-/// any subject; macOS 12–13 finds people).
+/// The AI files the Windows app ships with (see the Windows build).
+class MattingFiles {
+  const MattingFiles(this.runtime, this.model);
+  final String runtime;
+  final String model;
+
+  /// onnxruntime.dll and models\portrait_matting.onnx next to the app;
+  /// null if either is missing (a build without them).
+  static MattingFiles? nextToApp() {
+    final dir = File(Platform.resolvedExecutable).parent.path;
+    final files = MattingFiles(
+      '$dir${Platform.pathSeparator}onnxruntime.dll',
+      '$dir${Platform.pathSeparator}models${Platform.pathSeparator}portrait_matting.onnx',
+    );
+    return File(files.runtime).existsSync() && File(files.model).existsSync() ? files : null;
+  }
+}
+
+/// Everything runs on this computer; no photo leaves it.
+/// - macOS: Apple's Vision framework, built in (macOS 14+ finds any
+///   subject; macOS 12–13 finds people).
+/// - Windows: the MODNet portrait model with ONNX Runtime, shipped with the
+///   app ([MattingFiles]).
 class PlatformSubjectSegmenter implements SubjectSegmenter {
-  PlatformSubjectSegmenter(this._platform);
+  PlatformSubjectSegmenter(this._platform, {this.matting});
   final AppPlatform _platform;
+
+  /// The Windows AI files; null elsewhere or when missing.
+  final MattingFiles? matting;
 
   static const _channel = MethodChannel('cscsmartdesk/vision');
 
   @override
-  bool get isAvailable => _platform.isMacOS;
+  bool get isAvailable => _platform.isMacOS || (_platform.isWindows && matting != null);
 
   @override
   String? get unavailableReason => isAvailable
       ? null
-      : 'Smart removal is not available on this computer yet. Use "Plain background" with a plain wall or sheet '
+      : _platform.isWindows
+      ? 'The AI files for smart removal are missing. Reinstall SmartDesk with the latest installer, or use '
+            '"Plain background".'
+      : 'Smart removal is not available on this computer. Use "Plain background" with a plain wall or sheet '
             'behind the person.';
 
   @override
   Future<SubjectMask?> segment(Uint8List imageBytes) async {
     if (!isAvailable) throw AppException(unavailableReason!);
+    final matting = this.matting;
+    if (!_platform.isMacOS && matting != null) {
+      try {
+        return await Isolate.run(
+          () => PortraitMatting.run(runtimePath: matting.runtime, modelPath: matting.model, photoBytes: imageBytes),
+        );
+      } on AppException {
+        rethrow;
+      } catch (e) {
+        _log.warning('Portrait matting failed: $e');
+        throw const AppException('The person could not be found in this photo. Try "Plain background".');
+      }
+    }
     try {
       final reply = await _channel.invokeMapMethod<String, Object?>('subjectMask', {'bytes': imageBytes});
       if (reply == null) return null;
@@ -55,12 +99,13 @@ class PlatformSubjectSegmenter implements SubjectSegmenter {
   }
 }
 
-final subjectSegmenterProvider = Provider<SubjectSegmenter>(
-  (ref) => PlatformSubjectSegmenter(ref.watch(appPlatformProvider)),
-);
+final subjectSegmenterProvider = Provider<SubjectSegmenter>((ref) {
+  final platform = ref.watch(appPlatformProvider);
+  return PlatformSubjectSegmenter(platform, matting: platform.isWindows ? MattingFiles.nextToApp() : null);
+});
 
-/// Remembers the last photo's mask, so editing the photo does not ask
-/// Vision again. A failed search is not remembered.
+/// Remembers the last photo's mask, so editing the photo does not search
+/// again. A failed search is not remembered.
 class SubjectMaskCache {
   SubjectMaskCache(this._segmenter);
   final SubjectSegmenter _segmenter;
